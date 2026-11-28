@@ -1,0 +1,15 @@
+AJRASTORE LINT PATCH
+
+Perubahan:
+- Menunda pemanggilan pemuatan data awal dari effect ke callback timer yang dibersihkan saat unmount.
+- Mengganti navigasi internal ke beranda dari <a> menjadi next/link.
+- Mengganti tipe any pada botData pembayaran dan file homepage-content-route.ts.
+- Menghapus variabel table yang tidak digunakan pada API homepage-content.
+
+File rahasia (.env.local, .env, .env.production, .dev.vars), node_modules, .next, dan .git tidak disertakan.
+
+Setelah mengekstrak dan menimpa file proyek, jalankan:
+  npm.cmd run lint
+  npm.cmd run build
+
+Catatan: patch dibuat berdasarkan hasil lint yang dikirim. Jalankan kedua perintah di lingkungan proyek untuk verifikasi akhir.

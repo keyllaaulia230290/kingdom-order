@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Snowfall from "./snowfall";
+import SiteHeader from "./site-header";
+import CustomerChrome from "./customer-chrome";
+import SiteFooter from "./site-footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +20,7 @@ export const metadata: Metadata = {
   title: "AJRASTORE | Lords Mobile Service",
   description: "AJRASTORE - Order RSS, layanan bot, dan kebutuhan Lords Mobile.",
   icons: {
-    icon: "/favicon.ico",
+    icon: "/ajra-favicon.png",
     apple: "/apple-touch-icon.png",
   },
 };
@@ -27,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col"><Snowfall /><SiteHeader />{children}<SiteFooter /><CustomerChrome /></body>
     </html>
   );
 }

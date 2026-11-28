@@ -89,7 +89,8 @@ export default function OrderPage() {
   }
 
   useEffect(() => {
-    loadData();
+    const timer = window.setTimeout(() => { void loadData(); }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const customerMap = useMemo(() => {

@@ -1,0 +1,15 @@
+AJRASTORE CLEANUP PATCH
+=======================
+
+Perubahan:
+- customer-chrome: theme state menggunakan useSyncExternalStore; navigasi internal memakai next/link.
+- Menghapus beberapa variabel/fungsi yang tidak digunakan.
+- Memperbaiki dependency filteredOrders dengan menggunakan map langsung.
+- Mengganti elemen img yang terdeteksi ESLint menjadi next/image.
+- Menghapus state/function admin yang tidak lagi digunakan di manual-orders.
+
+Catatan:
+- ZIP sumber yang diunggah tidak menyertakan checkout-page.tsx di root project. File tersebut muncul pada output lint pengguna, sehingga warning pada file itu belum dapat diperbaiki dari arsip ini.
+- Folder components tidak ada pada arsip; tidak dibuatkan folder kosong.
+- Build dan lint belum dapat dijalankan di lingkungan ini karena node_modules tidak disertakan. Jalankan npm.cmd run lint dan npm.cmd run build setelah menyalin patch.
+- Pertahankan .env.local milik pengguna; file rahasia tidak disertakan.

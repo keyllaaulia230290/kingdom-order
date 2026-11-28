@@ -1,0 +1,35 @@
+AJRASTORE VISUAL UPGRADE
+
+Perubahan:
+- Header sticky dengan logo mark AJRASTORE transparan dan animasi emblem berputar/bergeser, wordmark muncul menyusul.
+- Favicon dan Apple touch icon memakai simbol AJRASTORE.
+- Artwork produk baru dan berbeda untuk RSS, Gems, Bot, Full Prison, dan GB Kills.
+- Artwork hero dan background ditingkatkan resolusinya.
+- Section Produk Populer dan Katalog diberi panel terpisah dengan palet warna yang lebih berkarakter.
+- Panel stok akun, keunggulan akun, Behind the Brand, dan CTA diberi pembeda warna.
+- Reveal animation saat section/card masuk viewport, dengan dukungan prefers-reduced-motion.
+- Product Management kini bisa upload gambar langsung; gambar tersimpan melalui Media Manager Supabase dan URL-nya otomatis masuk ke produk.
+
+File utama yang diubah:
+app/page.tsx
+app/globals.css
+app/layout.tsx
+app/favicon.ico
+app/calonpengusahasuksessebelum20tahun/products/page.tsx
+lib/catalog.ts
+public/ajra-mark.png
+public/ajra-favicon.png
+public/products/*
+public/art-hero.jpg
+public/art-background.jpg
+
+Tidak ada perubahan pada API pembayaran, QRIS, atau struktur database.
+
+Cara pakai patch:
+1. Ekstrak ZIP patch ke folder proyek dan izinkan overwrite.
+2. Jalankan npm.cmd run lint
+3. Jalankan npm.cmd run build
+4. Buka Admin > Product Management, edit produk, lalu upload gambar untuk mengganti artwork. Upload memakai token admin yang sudah disimpan di sessionStorage oleh panel admin.
+
+Catatan verifikasi:
+Build tidak dapat dijalankan di lingkungan penyusunan karena instalasi dependency terhenti timeout dan ESLint tidak tersedia. Jalankan lint/build pada komputer proyek sebelum deploy.

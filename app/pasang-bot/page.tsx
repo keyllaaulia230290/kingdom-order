@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -67,21 +68,7 @@ export default function PasangBot() {
   return (
     <main className="bot-page">
       <div className="bot-page-backdrop" aria-hidden="true" />
-      <div className="bot-snow-layer" aria-hidden="true">
-        {Array.from({ length: 72 }, (_, i) => (
-          <span
-            key={i}
-            className="bot-snow-particle"
-            style={{
-              left: `${(i * 31 + 5) % 100}%`,
-              animationDelay: `${(i % 17) * -0.8}s`,
-              animationDuration: `${3.2 + (i % 5) * 0.75}s`,
-              width: `${2 + (i % 4)}px`,
-              height: `${2 + (i % 4)}px`,
-            }}
-          />
-        ))}
-      </div>
+
       <div className="bot-bg-glow glow-one" />
       <div className="bot-bg-glow glow-two" />
 
@@ -94,9 +81,9 @@ export default function PasangBot() {
             <small>LORDSMOBILE BOT SERVICE</small>
           </div>
 
-          <a href="/" className="back-button">
+          <Link href="/"  className="back-button">
             ← HOME
-          </a>
+          </Link>
         </header>
 
         {/* HERO */}

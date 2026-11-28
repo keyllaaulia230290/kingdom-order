@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 
@@ -169,9 +170,9 @@ export default function AdminPage() {
             <p>Kelola layanan bot dan customer.</p>
           </div>
 
-          <a href="/" className="admin-back">
+          <Link href="/"  className="admin-back">
             ← HOME
-          </a>
+          </Link>
         </header>
 
         {/* STATS */}
@@ -242,6 +243,21 @@ export default function AdminPage() {
               <small>Masa aktif & status bot</small>
             </a>
 
+            <a href="/calonpengusahasuksessebelum20tahun/manual-orders" className="admin-menu-item">
+              <span className="text-icon">04</span><strong>Pesanan Manual</strong><small>Checkout dan status pengerjaan</small>
+            </a>
+            <a href="/calonpengusahasuksessebelum20tahun/all-orders" className="admin-menu-item">
+              <span className="text-icon">08</span><strong>Semua Pesanan</strong><small>Gabungan order lama dan baru</small>
+            </a>
+            <a href="/calonpengusahasuksessebelum20tahun/products" className="admin-menu-item">
+              <span className="text-icon">05</span><strong>Product Management</strong><small>Kelola katalog dan status produk</small>
+            </a>
+            <a href="/calonpengusahasuksessebelum20tahun/media" className="admin-menu-item">
+              <span className="text-icon">06</span><strong>Media Manager</strong><small>Upload dan kelola gambar website</small>
+            </a>
+            <a href="/calonpengusahasuksessebelum20tahun/homepage-content" className="admin-menu-item">
+              <span className="text-icon">07</span><strong>Homepage Content</strong><small>Banner slider dan popup promosi</small>
+            </a>
             <a
               href="/calonpengusahasuksessebelum20tahun/order"
               className="admin-menu-item"
@@ -253,16 +269,6 @@ export default function AdminPage() {
               <small>Pesanan & pembayaran</small>
             </a>
 
-            <a
-              href="/calonpengusahasuksessebelum20tahun/history-order-key"
-              className="admin-menu-item"
-            >
-              <span className="text-icon">04</span>
-
-              <strong>History Order Key</strong>
-
-              <small>Riwayat key bot</small>
-            </a>
           </div>
         </section>
 

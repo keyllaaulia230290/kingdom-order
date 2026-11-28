@@ -13,7 +13,7 @@ export function middleware(request: NextRequest) {
   }
 
   // Admin tetap bisa diakses walaupun website masih Coming Soon
-  if (pathname.startsWith("/admin")) {
+  if (pathname.startsWith("/calonpengusahasuksessebelum20tahun")) {
     return NextResponse.next();
   }
 

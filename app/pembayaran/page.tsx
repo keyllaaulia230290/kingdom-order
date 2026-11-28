@@ -12,6 +12,29 @@ const packages = {
 
 type PackageName = keyof typeof packages;
 
+type BotData = {
+  nickname?: string;
+  adminNick?: string;
+  mode?: string;
+  relogin?: string;
+  mining?: string[];
+  slot?: string | number;
+  darknestLevel?: string;
+  darknestMode?: string;
+  train?: string;
+  heal?: string;
+  research?: string;
+  building?: string;
+  monster?: string;
+  botCode?: string;
+  familiar?: string;
+  heroStage?: string;
+  shield?: string;
+  loginVia?: string;
+  email?: string;
+  selectedPackage?: string;
+};
+
 type QrisData = {
   transaction_id: string;
   qr_url?: string;
@@ -28,7 +51,7 @@ export default function Pembayaran() {
 
   const [qris, setQris] = useState<QrisData | null>(null);
   const [loadingQris, setLoadingQris] = useState(false);
-  const [botData, setBotData] = useState<any>(null);
+  const [botData, setBotData] = useState<BotData | null>(null);
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -76,19 +99,30 @@ export default function Pembayaran() {
   }
 
   useEffect(() => {
-    const saved = sessionStorage.getItem("ajra_bot_data");
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = sessionStorage.getItem("ajra_bot_data");
+        if (!saved) return;
 
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      setBotData(parsed);
-      if (parsed.selectedPackage && parsed.selectedPackage in packages) {
-        setSelectedPackage(parsed.selectedPackage as PackageName);
+        const parsed = JSON.parse(saved) as BotData;
+        setBotData(parsed);
+        if (parsed.selectedPackage && parsed.selectedPackage in packages) {
+          setSelectedPackage(parsed.selectedPackage as PackageName);
+        }
+      } catch (error) {
+        console.error("Gagal membaca data bot dari session storage:", error);
       }
-    }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    createQris(selectedPackage);
+    const timer = window.setTimeout(() => {
+      void createQris(selectedPackage);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [selectedPackage]);
 
   async function handlePaid() {

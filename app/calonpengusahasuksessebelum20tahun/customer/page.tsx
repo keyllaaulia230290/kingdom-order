@@ -47,7 +47,8 @@ export default function CustomerPage() {
   }
 
   useEffect(() => {
-    loadCustomers();
+    const timer = window.setTimeout(() => { void loadCustomers(); }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function resetForm() {

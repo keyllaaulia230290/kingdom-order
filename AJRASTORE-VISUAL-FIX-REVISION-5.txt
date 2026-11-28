@@ -1,0 +1,16 @@
+AJRASTORE — VISUAL FIX REVISION 5
+
+Perubahan:
+- Memperkuat logo AJRASTORE di topbar biru dengan glow terang dan animasi berulang: wordmark menghilang, mark bergerak/berputar ke tengah, lalu kembali dan wordmark muncul.
+- Mengganti hujan garis tipis menjadi tetesan air berbentuk droplet yang jatuh pada seluruh route melalui root layout.
+- Menambahkan aksen animasi highlight/underline pada judul section dan panel.
+- Memperbaiki kontras halaman checkout: label putih hanya di panel gelap; field putih memakai teks biru gelap; pilihan paket memiliki teks gelap yang jelas.
+- Merapikan jarak, ukuran, alignment, dan lebar label/input di form checkout.
+- Memperbaiki kontras kartu benefit dan form Pasang Bot.
+- Mempertahankan font Rajdhani/Oxanium yang sudah digunakan project, tidak mengganti font branding.
+- Tidak mengubah API, schema database, auth, payment flow, package.json, atau package-lock.json.
+
+Verifikasi:
+- Struktur CSS diperiksa dan jumlah kurung kurawal seimbang.
+- Build belum dapat dijalankan di lingkungan ini: npm ci gagal karena dependency tarball tidak tersedia dari registry (timeout / cache miss). Jalankan npm.cmd ci lalu npm.cmd run build di komputer lokal.
+- Tidak ada klaim bahwa build telah lulus.

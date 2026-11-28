@@ -1,0 +1,20 @@
+AJRASTORE REVISION 8 — ADMIN SESSION + CUSTOMER CHROME
+
+Changes:
+- Admin API routes now validate a signed HttpOnly session cookie.
+- Admin signs in once at /calonpengusahasuksessebelum20tahun using the existing server-side AJRA_ADMIN_API_TOKEN value as the admin password. The token is not sent in API request headers or stored in browser storage.
+- Session lifetime: 8 hours. Logout on the manual-orders page clears the cookie.
+- Admin API Token entry forms were removed from the admin subpages.
+- Customer pages now share a payment information band and global footer.
+- Customer pages have a persistent Light/Dark theme toggle.
+- Added a subtle geometric square grid background.
+- Improved admin text contrast on light surfaces.
+
+IMPORTANT CONFIGURATION:
+Keep AJRA_ADMIN_API_TOKEN only in server-side .env.local / deployment secrets. It is now used as the one-time admin password and signing secret. Do not prefix it with NEXT_PUBLIC_. Keep SUPABASE_SERVICE_ROLE_KEY server-side only.
+
+The uploaded source archive contained .env.local. It has NOT been copied into this output ZIP. Preserve your local .env.local yourself. Since it was included in an uploaded archive, rotate any exposed credentials before production use.
+
+Verification:
+- Source archive integrity checked.
+- npm install was attempted but timed out in this environment; Next.js production build could not be run here. Run npm.cmd run build locally before deployment.

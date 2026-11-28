@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useState } from "react";
 
@@ -129,14 +130,14 @@ export default function CekMasaAktifPage() {
 
       <div className="expiry-container">
         <header className="expiry-header">
-          <a href="/" className="expiry-brand" aria-label="AJRASTORE Beranda">
+          <Link href="/"  className="expiry-brand" aria-label="AJRASTORE Beranda">
             <img src="/ajra-logo.jpeg" alt="" />
             <span>
               <strong>AJRASTORE</strong>
               <small>LORDSMOBILE SERVICE</small>
             </span>
-          </a>
-          <a href="/" className="expiry-home">BERANDA</a>
+          </Link>
+          <Link href="/"  className="expiry-home">BERANDA</Link>
         </header>
 
         <section className="expiry-hero">
@@ -245,7 +246,7 @@ export default function CekMasaAktifPage() {
         </section>
 
         <footer className="expiry-footer">
-          <a href="/" className="expiry-footer-brand">AJRASTORE</a>
+          <Link href="/"  className="expiry-footer-brand">AJRASTORE</Link>
           <span>Solusi kebutuhan Lords Mobile</span>
           <small>© {new Date().getFullYear()} AJRASTORE. All rights reserved.</small>
         </footer>
