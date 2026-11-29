@@ -10033,3 +10033,73 @@ html[data-theme="dark"] .payment-ecosystem-global{background:linear-gradient(110
 .bot-account-page .customer-table tbody tr:hover {
   background: #edf7fc !important;
 }
+
+/* FINAL POPUP FIX: make the uploaded welcome artwork fill the entire modal */
+.promotion-modal {
+  display: block !important;
+  position: relative !important;
+  width: min(560px, 92vw) !important;
+  height: auto !important;
+  max-height: calc(100svh - 48px) !important;
+  aspect-ratio: 2 / 3 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  background: #071d43 !important;
+  isolation: isolate;
+}
+.promotion-art {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  z-index: 0 !important;
+}
+.promotion-art img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+.promotion-modal::after {
+  content: "";
+  position: absolute;
+  inset: 58% 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(3, 15, 42, .22) 100%);
+}
+.promotion-cta {
+  position: absolute !important;
+  z-index: 4 !important;
+  left: 50% !important;
+  bottom: 20px !important;
+  transform: translateX(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: max-content !important;
+  max-width: calc(100% - 36px) !important;
+  white-space: nowrap !important;
+}
+.promotion-close {
+  position: absolute !important;
+  z-index: 5 !important;
+  top: 12px !important;
+  right: 12px !important;
+}
+@media (max-width: 700px) {
+  .promotion-overlay { padding: 16px !important; }
+  .promotion-modal {
+    width: min(440px, 92vw) !important;
+    max-height: calc(100svh - 100px) !important;
+    aspect-ratio: 2 / 3 !important;
+    border-radius: 18px !important;
+  }
+  .promotion-cta { bottom: 16px !important; }
+}
