@@ -156,7 +156,7 @@ export default function Home() {
         </div>
         <div className="homepage-panel catalog-panel reveal-on-scroll">
           <div className="section-heading catalog-heading"><div><span className="section-kicker">AJRASTORE CATALOG</span><h2>KATALOG <em>PRODUK.</em></h2></div><p>Pilih kategori dan layanan sesuai kebutuhan akunmu.</p></div>
-          {(["RSS", "GEMS", "BOT", "FULL PRISON", "JASA GB KILLS"] as const).map((category) => <div className="catalog-category" key={category}><h3>{category}</h3><div className="catalog-grid">{products.filter((p) => p.category === category).map((product) => <a className="catalog-card reveal-item" href={`/produk/${product.slug}`} key={product.slug}><div className="catalog-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 30vw" /></div></a>)}</div></div>)}
+          {(["RSS", "GEMS", "BOT", "FULL PRISON", "JASA GB KILLS"] as const).map((category) => <div className="catalog-category" key={category}><h3>{category}</h3><div className="catalog-grid">{products.filter((p) => p.category === category).map((product) => <a className="catalog-card reveal-item" href={`/produk/${product.slug}`} key={product.slug}><div className="catalog-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 50vw, 30vw" /></div><span className="catalog-product-title">{product.name}</span></a>)}</div></div>)}
         </div>
       </section>
 

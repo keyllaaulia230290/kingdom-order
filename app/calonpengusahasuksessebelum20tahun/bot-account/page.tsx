@@ -27,6 +27,7 @@ export default function BotAccountPage() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [iggSort, setIggSort] = useState("none");
 
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -358,8 +359,28 @@ export default function BotAccountPage() {
     return matchesSearch && matchesStatus;
   });
 
+  const sortedBots = [...filteredBots].sort((a, b) => {
+    if (iggSort === "none") return 0;
+
+    const left = (a.bot_code || "").trim();
+    const right = (b.bot_code || "").trim();
+    const leftIsNumeric = /^\d+$/.test(left);
+    const rightIsNumeric = /^\d+$/.test(right);
+
+    let comparison = 0;
+    if (leftIsNumeric && rightIsNumeric) {
+      const leftValue = BigInt(left || "0");
+      const rightValue = BigInt(right || "0");
+      comparison = leftValue < rightValue ? -1 : leftValue > rightValue ? 1 : 0;
+    } else {
+      comparison = left.localeCompare(right, "en", { numeric: true });
+    }
+
+    return iggSort === "asc" ? comparison : -comparison;
+  });
+
   return (
-    <main className="admin-page">
+    <main className="admin-page bot-account-page">
       <div className="admin-container">
         {/* HEADER */}
 
@@ -417,6 +438,18 @@ export default function BotAccountPage() {
                     
                   </button>
                 )}
+              </div>
+
+              <div className="bot-filter-box">
+                <select
+                  aria-label="Urutkan IGG ID"
+                  value={iggSort}
+                  onChange={(e) => setIggSort(e.target.value)}
+                >
+                  <option value="none">Urutan IGG ID</option>
+                  <option value="asc">IGG ID: Terkecil ke Terbesar</option>
+                  <option value="desc">IGG ID: Terbesar ke Terkecil</option>
+                </select>
               </div>
 
               <div className="bot-filter-box">
@@ -611,7 +644,7 @@ export default function BotAccountPage() {
                 </thead>
 
                 <tbody>
-                  {filteredBots.map((bot) => {
+                  {sortedBots.map((bot) => {
                     const status = getStatus(bot);
                     const daysLeft = getDaysLeft(bot.expired_at);
 

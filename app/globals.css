@@ -9927,3 +9927,109 @@ html[data-theme="dark"] .payment-ecosystem-global{background:linear-gradient(110
   .popular-card { grid-template-columns:36% minmax(0,1fr); }
   .popular-card p { display:none; }
 }
+
+
+/* CATALOG GRID REVISION — two cards side by side, with product titles */
+.catalog-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:16px !important;
+}
+.catalog-card {
+  display:block !important;
+  position:relative !important;
+  width:100% !important;
+  min-height:0 !important;
+  aspect-ratio: 1 / 1.08 !important;
+  overflow:hidden !important;
+  border-radius:17px !important;
+  background:#061b3a !important;
+}
+.catalog-card .catalog-image {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+}
+.catalog-card .catalog-image::after {
+  content:"";
+  position:absolute;
+  inset:35% 0 0;
+  background:linear-gradient(180deg,transparent,rgba(1,12,34,.88));
+  z-index:1;
+}
+.catalog-card .catalog-image img { object-fit:cover !important; }
+.catalog-product-title {
+  position:absolute !important;
+  z-index:2 !important;
+  left:13px !important;
+  right:10px !important;
+  bottom:13px !important;
+  display:block !important;
+  color:#fff !important;
+  font-size:clamp(13px,2.2vw,17px) !important;
+  line-height:1.2 !important;
+  font-weight:900 !important;
+  text-shadow:0 2px 8px rgba(0,0,0,.65) !important;
+}
+@media(max-width:760px) {
+  .catalog-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:11px !important; }
+  .catalog-card { aspect-ratio:1 / 1.12 !important; border-radius:15px !important; }
+  .catalog-product-title { left:10px !important; bottom:10px !important; font-size:13px !important; }
+}
+@media(max-width:360px) {
+  .catalog-grid { gap:8px !important; }
+  .catalog-product-title { font-size:12px !important; }
+}
+
+
+/* BOT ACCOUNT: improve text contrast and readability */
+.bot-account-page {
+  color: #173b59 !important;
+}
+.bot-account-page .admin-header h1,
+.bot-account-page .admin-card h2,
+.bot-account-page .admin-card h3,
+.bot-account-page .admin-card strong,
+.bot-account-page .admin-card label,
+.bot-account-page .admin-card-header span {
+  color: #123b60 !important;
+}
+.bot-account-page .admin-header p,
+.bot-account-page .admin-card p,
+.bot-account-page .admin-card small,
+.bot-account-page .customer-table td,
+.bot-account-page .bot-name-cell small {
+  color: #45647e !important;
+}
+.bot-account-page .customer-table th {
+  color: #245778 !important;
+}
+.bot-account-page .customer-table td strong {
+  color: #123b60 !important;
+}
+.bot-account-page .bot-search-box input,
+.bot-account-page .bot-filter-box select {
+  color: #173b59 !important;
+  background: #f7fbff !important;
+  border-color: #b9d8e9 !important;
+}
+.bot-account-page .bot-search-box input::placeholder {
+  color: #718ba0 !important;
+}
+.bot-account-page .bot-filter-box select option {
+  color: #173b59;
+  background: #ffffff;
+}
+.bot-account-page .customer-table-wrapper {
+  background: #fafdff !important;
+  border-color: #c9dfeb !important;
+}
+.bot-account-page .customer-table th,
+.bot-account-page .customer-table td {
+  border-bottom-color: #dceaf1 !important;
+}
+.bot-account-page .customer-table tbody tr:hover {
+  background: #edf7fc !important;
+}
