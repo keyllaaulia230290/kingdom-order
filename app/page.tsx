@@ -25,7 +25,7 @@ export default function Home() {
   const [chatText, setChatText] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const defaultBanners = [
-    { id: "default-rss", title: "RSS SERVICE", image_url: "/art-order.jpg", target_url: "https://order.ajra.store", description: "Kebutuhan resource Lords Mobile, lebih praktis bersama AJRASTORE.", label: "RESOURCE DELIVERY" },
+    { id: "default-rss", title: "RSS SERVICE", image_url: "/art-order.jpg", target_url: "https://www.ajra.store/", description: "Kebutuhan resource Lords Mobile, lebih praktis bersama AJRASTORE.", label: "RESOURCE DELIVERY" },
     { id: "default-bot", title: "BOT SERVICE", image_url: "/art-bot.jpg", target_url: "/pasang-bot", description: "Dukungan bot untuk membantu aktivitas kerajaan dan guild.", label: "SMART GAME SUPPORT" },
     { id: "default-gaming", title: "GAMING SERVICE", image_url: "/art-stock.jpg", target_url: "#keunggulan-akun", description: "Temukan layanan dan dukungan untuk perjalanan gaming-mu.", label: "BUILT FOR PLAYERS" },
   ];
@@ -61,7 +61,7 @@ export default function Home() {
       if (!hasSeenPromo) {
         const promo = !promoResult.error && promoResult.data
           ? promoResult.data
-          : { title: "WELCOME TO AJRASTORE", image_url: "/art-check.jpg", target_url: "https://order.ajra.store" };
+          : { title: "WELCOME TO AJRASTORE", image_url: "/art-check.jpg", target_url: "https://www.ajra.store/" };
         setPromotion(promo);
         window.setTimeout(() => setShowPromotion(true), 1100);
         sessionStorage.setItem("ajra-promo-seen", "1");
@@ -156,7 +156,7 @@ export default function Home() {
         </div>
         <div className="homepage-panel catalog-panel reveal-on-scroll">
           <div className="section-heading catalog-heading"><div><span className="section-kicker">AJRASTORE CATALOG</span><h2>KATALOG <em>PRODUK.</em></h2></div><p>Pilih kategori dan layanan sesuai kebutuhan akunmu.</p></div>
-          {(["RSS", "GEMS", "BOT", "FULL PRISON", "JASA GB KILLS"] as const).map((category) => <div className="catalog-category" key={category}><h3>{category}</h3><div className="catalog-grid">{products.filter((p) => p.category === category).map((product) => <a className="catalog-card reveal-item" href={`/produk/${product.slug}`} key={product.slug}><div className="catalog-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 30vw" /></div><div className="catalog-card-copy"><span>{product.category}</span><h4>{product.name}</h4><p>{product.description}</p><div><b>{product.priceLabel}</b><strong>{product.comingSoon ? "SEGERA" : "DETAIL PRODUK ↗"}</strong></div></div></a>)}</div></div>)}
+          {(["RSS", "GEMS", "BOT", "FULL PRISON", "JASA GB KILLS"] as const).map((category) => <div className="catalog-category" key={category}><h3>{category}</h3><div className="catalog-grid">{products.filter((p) => p.category === category).map((product) => <a className="catalog-card reveal-item" href={`/produk/${product.slug}`} key={product.slug}><div className="catalog-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 30vw" /></div></a>)}</div></div>)}
         </div>
       </section>
 
@@ -239,7 +239,7 @@ export default function Home() {
         <span className="cs-online"><i /> LIVE SUPPORT</span>
       </a>
     
-      {showPromotion && promotion && <div className="promotion-overlay" role="dialog" aria-modal="true" aria-label="Promosi AJRASTORE" onClick={() => setShowPromotion(false)}><div className="promotion-modal" onClick={(event) => event.stopPropagation()}><button className="promotion-close" onClick={() => setShowPromotion(false)} aria-label="Tutup promosi">×</button><div className="promotion-art"><Image src={promotion.image_url} alt={promotion.title || "Promosi AJRASTORE"} fill unoptimized sizes="(max-width: 700px) 90vw, 440px" /></div><div className="promotion-copy"><span>AJRASTORE SPECIAL UPDATE</span><h2>{promotion.title || "WELCOME TO AJRASTORE"}</h2><p>Temukan layanan resource, bot, dan dukungan Lords Mobile dalam satu tempat.</p><a href={promotion.target_url || "https://order.ajra.store"} onClick={() => setShowPromotion(false)}>JELAJAHI SEKARANG <b>↗</b></a></div></div></div>}
+      {showPromotion && promotion && <div className="promotion-overlay" role="dialog" aria-modal="true" aria-label="Promosi AJRASTORE" onClick={() => setShowPromotion(false)}><div className="promotion-modal" onClick={(event) => event.stopPropagation()}><button className="promotion-close" onClick={() => setShowPromotion(false)} aria-label="Tutup promosi">×</button><div className="promotion-art"><Image src={promotion.image_url} alt={promotion.title || "Promosi AJRASTORE"} fill unoptimized sizes="(max-width: 700px) 90vw, 560px" /></div><a className="promotion-cta" href="https://www.ajra.store/" onClick={() => setShowPromotion(false)}>JELAJAHI SEKARANG <b>↗</b></a></div></div>}
 </main>
   );
 }

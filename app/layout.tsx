@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Snowfall from "./snowfall";
 import SiteHeader from "./site-header";
-import CustomerChrome from "./customer-chrome";
 import SiteFooter from "./site-footer";
 
 const geistSans = Geist({
@@ -31,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><Snowfall /><SiteHeader />{children}<SiteFooter /><CustomerChrome /></body>
+      <body className="min-h-full flex flex-col"><Snowfall /><SiteHeader />{children}<SiteFooter /></body>
     </html>
   );
 }
