@@ -1,10 +1,119 @@
 import { verifyAdminSession } from "@/lib/admin-auth";
+import { catalogProducts } from "@/lib/catalog";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-function db(){const u=process.env.NEXT_PUBLIC_SUPABASE_URL,k=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!u||!k)throw new Error("Konfigurasi Supabase server belum lengkap.");return createClient(u,k,{auth:{persistSession:false}})}
-function auth(r:Request){return verifyAdminSession(r)}
-export async function GET(r:Request){if(!auth(r))return NextResponse.json({success:false,error:"Akses admin ditolak."},{status:401});try{const {data,error}=await db().from("product_catalog").select("*").order("sort_order");if(error)throw error;return NextResponse.json({success:true,data});}catch(e){return NextResponse.json({success:false,error:e instanceof Error?e.message:"Gagal memuat produk."},{status:500});}}
-export async function POST(r:Request){if(!auth(r))return NextResponse.json({success:false,error:"Akses admin ditolak."},{status:401});try{const b=await r.json();const payload={slug:String(b.slug||"").trim(),name:String(b.name||"").trim(),category:String(b.category||"").trim(),description:String(b.description||""),image_url:String(b.image_url||""),price_label:String(b.price_label||""),is_active:Boolean(b.is_active),is_coming_soon:Boolean(b.is_coming_soon),sort_order:Number(b.sort_order||0),checkout_type:b.checkout_type||null};if(!payload.slug||!payload.name||!payload.category)throw new Error("Slug, nama, dan kategori wajib diisi.");const {data,error}=await db().from("product_catalog").insert(payload).select().single();if(error)throw error;return NextResponse.json({success:true,data});}catch(e){return NextResponse.json({success:false,error:e instanceof Error?e.message:"Gagal menyimpan produk."},{status:400});}}
-export async function PATCH(r:Request){if(!auth(r))return NextResponse.json({success:false,error:"Akses admin ditolak."},{status:401});try{const b=await r.json();const id=String(b.id||"");const fields=["slug","name","category","description","image_url","price_label","is_active","is_coming_soon","sort_order","checkout_type"];const patch:Record<string,unknown>={};for(const f of fields)if(f in b)patch[f]=b[f];if(!id)throw new Error("ID produk tidak ditemukan.");const {data,error}=await db().from("product_catalog").update(patch).eq("id",id).select().single();if(error)throw error;return NextResponse.json({success:true,data});}catch(e){return NextResponse.json({success:false,error:e instanceof Error?e.message:"Gagal memperbarui produk."},{status:400});}}
 
-export async function DELETE(r:Request){if(!auth(r))return NextResponse.json({success:false,error:"Akses admin ditolak."},{status:401});try{const b=await r.json();const id=String(b.id||"");if(!id)throw new Error("ID produk wajib diisi.");const {error}=await db().from("product_catalog").delete().eq("id",id);if(error)throw error;return NextResponse.json({success:true});}catch(e){return NextResponse.json({success:false,error:e instanceof Error?e.message:"Gagal menghapus produk."},{status:400});}}
+function db() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Konfigurasi Supabase server belum lengkap.");
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+function auth(request: Request) {
+  return verifyAdminSession(request);
+}
+
+// Jika katalog Supabase masih kosong, masukkan produk bawaan yang selama ini
+// ditampilkan dari lib/catalog.ts. Produk yang sudah ada tidak akan ditimpa.
+async function ensureDefaultCatalog(client: ReturnType<typeof db>) {
+  const { data: existing, error: readError } = await client
+    .from("product_catalog")
+    .select("id")
+    .limit(1);
+  if (readError) throw readError;
+  if (existing?.length) return;
+
+  const defaults = catalogProducts.map((product, index) => ({
+    slug: product.slug,
+    name: product.name,
+    category: product.category,
+    description: product.description,
+    image_url: product.image,
+    price_label: product.priceLabel,
+    is_active: true,
+    is_coming_soon: Boolean(product.comingSoon),
+    sort_order: index + 1,
+    checkout_type: product.checkoutType || null,
+  }));
+
+  const { error } = await client.from("product_catalog").insert(defaults);
+  if (error) throw error;
+}
+
+export async function GET(request: Request) {
+  if (!auth(request)) {
+    return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
+  }
+  try {
+    const client = db();
+    await ensureDefaultCatalog(client);
+    const { data, error } = await client
+      .from("product_catalog")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if (error) throw error;
+    return NextResponse.json({ success: true, data: data || [] });
+  } catch (error) {
+    return NextResponse.json({
+      success: false,
+      error: error instanceof Error ? error.message : "Gagal memuat produk.",
+    }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  if (!auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
+  try {
+    const body = await request.json();
+    const payload = {
+      slug: String(body.slug || "").trim(),
+      name: String(body.name || "").trim(),
+      category: String(body.category || "").trim(),
+      description: String(body.description || ""),
+      image_url: String(body.image_url || ""),
+      price_label: String(body.price_label || ""),
+      is_active: Boolean(body.is_active),
+      is_coming_soon: Boolean(body.is_coming_soon),
+      sort_order: Number(body.sort_order || 0),
+      checkout_type: body.checkout_type || null,
+    };
+    if (!payload.slug || !payload.name || !payload.category) throw new Error("Slug, nama, dan kategori wajib diisi.");
+    const { data, error } = await db().from("product_catalog").insert(payload).select().single();
+    if (error) throw error;
+    return NextResponse.json({ success: true, data });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Gagal menyimpan produk." }, { status: 400 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  if (!auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
+  try {
+    const body = await request.json();
+    const id = String(body.id || "");
+    const fields = ["slug", "name", "category", "description", "image_url", "price_label", "is_active", "is_coming_soon", "sort_order", "checkout_type"];
+    const patch: Record<string, unknown> = {};
+    for (const field of fields) if (field in body) patch[field] = body[field];
+    if (!id) throw new Error("ID produk tidak ditemukan.");
+    const { data, error } = await db().from("product_catalog").update(patch).eq("id", id).select().single();
+    if (error) throw error;
+    return NextResponse.json({ success: true, data });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Gagal memperbarui produk." }, { status: 400 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  if (!auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
+  try {
+    const body = await request.json();
+    const id = String(body.id || "");
+    if (!id) throw new Error("ID produk wajib diisi.");
+    const { error } = await db().from("product_catalog").delete().eq("id", id);
+    if (error) throw error;
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Gagal menghapus produk." }, { status: 400 });
+  }
+}
