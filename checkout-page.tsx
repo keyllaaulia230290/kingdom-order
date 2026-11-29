@@ -33,9 +33,9 @@ export default function CheckoutPage() {
   let amount = 0;
   if (selectedProduct.checkoutType === "rss-manual") amount = targets.reduce((sum, item) => sum + (rssManualPackages.find((p) => p.code === item.packageCode)?.price || 0), 0);
   if (selectedProduct.checkoutType === "bot-help") amount = botHelpPackages.find((p) => p.code === packageCode)?.price || 0;
-  if (selectedProduct.checkoutType === "prison-manual") amount = heads * 1000;
+  if (selectedProduct.checkoutType === "prison-manual") amount = heads * 1500;
   if (selectedProduct.checkoutType === "kills-manual") amount = Math.floor(kills / 100) * 5000;
-  const valid = name.trim().length >= 2 && /^62\d{8,13}$/.test(whatsapp) && accepted && (selectedProduct.checkoutType !== "rss-manual" || (targets.length > 0 && rssTargetData.every((item) => !!item && item.kingdom >= 1 && item.kingdom <= 1990))) && (selectedProduct.checkoutType !== "bot-help" || (Number(kingdom) >= 1 && (packageCode !== "full-features" || Number(kingdom) <= 1950) && !!target.trim() && !!clanScreenshot)) && (selectedProduct.checkoutType !== "prison-manual" || (!!parseTargetLine(target) && parseTargetLine(target)!.kingdom <= 1950 && heads >= 1 && heads <= 30)) && (selectedProduct.checkoutType !== "kills-manual" || (!!parseTargetLine(target) && parseTargetLine(target)!.kingdom <= 2017 && kills >= 300 && kills % 100 === 0));
+  const valid = name.trim().length >= 2 && /^62\d{8,13}$/.test(whatsapp) && accepted && (selectedProduct.checkoutType !== "rss-manual" || (targets.length > 0 && rssTargetData.every((item) => !!item && item.kingdom >= 1 && item.kingdom <= 1950))) && (selectedProduct.checkoutType !== "bot-help" || (Number(kingdom) >= 1 && (packageCode !== "full-features" || Number(kingdom) <= 1950) && !!target.trim() && !!clanScreenshot)) && (selectedProduct.checkoutType !== "prison-manual" || (!!parseTargetLine(target) && parseTargetLine(target)!.kingdom <= 1950 && heads >= 1 && heads <= 30)) && (selectedProduct.checkoutType !== "kills-manual" || (!!parseTargetLine(target) && parseTargetLine(target)!.kingdom <= 2017 && kills >= 300 && kills % 100 === 0));
   async function submit() {
     if (!valid) { setNotice("Periksa kembali data, persetujuan, dan batas layanan."); return; }
     setBusy(true); setNotice("");

@@ -28,7 +28,7 @@ function getAmount(slug: string, details: Record<string, unknown>) {
   if (slug === "full-prison-manual") {
     const heads = Number(details.heads);
     if (!Number.isInteger(heads) || heads < 1 || heads > 30) throw new Error("Jumlah kepala harus 1 sampai 30.");
-    return heads * 1000;
+    return heads * 1500;
   }
   if (slug === "gb-kills-manual") {
     const kills = Number(details.kills);
@@ -42,7 +42,7 @@ function validateTarget(slug: string, details: Record<string, unknown>) {
   if (slug === "rss-manual") {
     const targets = Array.isArray(details.targets) ? details.targets as { raw?: string }[] : [];
     if (!targets.length || targets.length > 20) throw new Error("Jumlah lokasi harus 1 sampai 20.");
-    for (const target of targets) { const parsed = parseTargetLine(String(target.raw || "")); if (!parsed) throw new Error("Format target RSS tidak valid."); if (parsed.kingdom < 1 || parsed.kingdom > 1990) throw new Error("Kingdom RSS harus berada pada rentang 1–1990."); }
+    for (const target of targets) { const parsed = parseTargetLine(String(target.raw || "")); if (!parsed) throw new Error("Format target RSS tidak valid."); if (parsed.kingdom < 1 || parsed.kingdom > 1950) throw new Error("Kingdom RSS harus berada pada rentang 1–1950."); }
   }
   if (slug === "full-prison-manual" || slug === "gb-kills-manual") {
     const parsed = parseTargetLine(String(details.target || ""));

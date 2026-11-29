@@ -18,12 +18,14 @@ type BotAccount = {
 type Customer = {
   id: string;
   name: string;
+  phone: string;
 };
 
 export default function BotAccountPage() {
   const [bots, setBots] = useState<BotAccount[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [noticeLogs, setNoticeLogs] = useState<{bot_account_id:string;event_key:string;status:string;sent_at:string|null;error:string|null}[]>([]);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -53,7 +55,7 @@ export default function BotAccountPage() {
 
       supabase
         .from("bot_customers")
-        .select("id, name")
+        .select("id, name, phone")
         .order("name", { ascending: true }),
     ]);
 
@@ -71,6 +73,9 @@ export default function BotAccountPage() {
       setCustomers(customerResult.data ?? []);
     }
 
+    const session = await fetch("/api/admin/bot-notifications", { credentials: "same-origin", cache: "no-store" });
+    const sessionJson = await session.json().catch(() => null);
+    if (session.ok && sessionJson?.success) setNoticeLogs(sessionJson.data || []);
     setLoading(false);
   }
 
@@ -198,6 +203,19 @@ export default function BotAccountPage() {
     setSaving(false);
 
     await loadData();
+  }
+
+  function getCustomerPhone(customerId: string) {
+    return customers.find((item) => item.id === customerId)?.phone || "Nomor belum tersedia";
+  }
+
+  async function sendBotNotice(bot: BotAccount, action: "INFO" | "REMINDER_MANUAL" | "EXPIRED_MANUAL") {
+    const label = action === "INFO" ? "informasi bot" : action === "REMINDER_MANUAL" ? "pengingat" : "notifikasi expired";
+    if (!confirm(`Kirim ${label} ke ${getCustomerName(bot.customer_id)} (${getCustomerPhone(bot.customer_id)})?`)) return;
+    const response = await fetch("/api/admin/bot-notifications", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ botId: bot.id, action }) });
+    const result = await response.json();
+    alert(response.ok && result.success ? result.message : (result.error || "Gagal mengirim notifikasi."));
+    if (response.ok) { const refreshed = await fetch("/api/admin/bot-notifications", { credentials: "same-origin", cache: "no-store" }); const data = await refreshed.json().catch(() => null); if (data?.success) setNoticeLogs(data.data || []); }
   }
 
   function getCustomerName(customerId: string) {
@@ -633,7 +651,7 @@ export default function BotAccountPage() {
                   <tr>
                     <th>BOT</th>
                     <th>IGG ID</th>
-                    <th>CUSTOMER</th>
+                    <th>CUSTOMER / WHATSAPP</th>
                     <th>PACKAGE</th>
                     <th>STATUS</th>
                     <th>MULAI</th>
@@ -668,7 +686,7 @@ export default function BotAccountPage() {
 
                         {/* CUSTOMER */}
 
-                        <td>{getCustomerName(bot.customer_id)}</td>
+                        <td><strong>{getCustomerName(bot.customer_id)}</strong><br /><small>{getCustomerPhone(bot.customer_id)}</small><br /><small>{(() => { const latest=noticeLogs.find((log)=>log.bot_account_id===bot.id); return latest ? `WA ${latest.status.toUpperCase()} · ${latest.event_key}` : "WA belum dikirim"; })()}</small></td>
 
                         {/* PACKAGE */}
 
@@ -712,6 +730,9 @@ export default function BotAccountPage() {
 
                         <td>
                           <div className="bot-actions">
+                            <button type="button" className="bot-action-extend" onClick={() => sendBotNotice(bot, "INFO")}>KIRIM INFO</button>
+                            <button type="button" className="bot-action-extend" onClick={() => sendBotNotice(bot, "REMINDER_MANUAL")}>REMINDER</button>
+                            <button type="button" className="bot-action-extend" onClick={() => sendBotNotice(bot, "EXPIRED_MANUAL")}>EXPIRED</button>
                             <button
                               type="button"
                               className="bot-action-extend"

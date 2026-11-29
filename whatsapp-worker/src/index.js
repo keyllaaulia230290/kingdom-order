@@ -83,6 +83,57 @@ async function processQueue() {
   }
 }
 
+
+function normalizePhone(value) { const digits=String(value||'').replace(/\D/g,''); return digits.startsWith('0')?`62${digits.slice(1)}`:digits; }
+function botMessage(bot, customer, days) {
+  const date=(v)=>v?new Date(v).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'-';
+  if(days<=0) return `🤖 *DATA BOT AJRASTORE*\n\n🤖 Nama Bot : ${bot.nickname||'-'}\n👤 Customer : ${customer.name}\n🆔 IGG ID : ${bot.bot_code||'-'}\n📦 Package : ${bot.package||'-'}\n📅 Expired : ${date(bot.expired_at)}\n\n🔴 *EXPIRED*\n⏳ Sisa Masa Aktif : Sudah Expired\n\n📞 *BOT SUDAH EXPIRED*\nSilakan hubungi Admin untuk perpanjangan.\n👉 https://wa.me/6285885385659`;
+  return `🤖 *DATA BOT AJRASTORE*\n\n🤖 Nama Bot : ${bot.nickname||'-'}\n👤 Customer : ${customer.name}\n🆔 IGG ID : ${bot.bot_code||'-'}\n📦 Package : ${bot.package||'-'}\n📅 Expired : ${date(bot.expired_at)}\n\n🟢 *ACTIVE*\n⏳ Sisa Masa Aktif : ${days} Hari`;
+}
+async function handleBotCommand(message, sender) {
+  const text=String(message||'').trim(); const match=text.match(/^#(find|list)\s+(.+)$/i); if(!match) return false;
+  const cmd=match[1].toLowerCase(), query=match[2].trim();
+  const {data:customers,error}=await db.from('bot_customers').select('id,name,phone'); if(error) throw error;
+  const customer=customers.find(c=>normalizePhone(c.phone)===normalizePhone(sender));
+  if(!customer){ await sock.sendMessage(`${sender}@s.whatsapp.net`,{text:'Nomor WhatsApp ini belum terverifikasi sebagai customer AJRASTORE. Hubungi admin untuk bantuan.'}); return true; }
+  let requestQuery=query;
+  if(cmd==='list' && query.toLowerCase()!==String(customer.name||'').toLowerCase()) { await sock.sendMessage(`${sender}@s.whatsapp.net`,{text:'Perintah #list hanya dapat digunakan untuk data akun milik nomor WhatsApp terverifikasi.'}); return true; }
+  let botsQuery=db.from('bot_accounts').select('id,customer_id,nickname,bot_code,package,started_at,expired_at,status').eq('customer_id',customer.id);
+  let bots=[];
+  if(cmd==='find') { const safe=requestQuery.replace(/[%,()]/g,' ').trim(); const [byCode,byName]=await Promise.all([botsQuery.ilike('bot_code',`%${safe}%`),db.from('bot_accounts').select('id,customer_id,nickname,bot_code,package,started_at,expired_at,status').eq('customer_id',customer.id).ilike('nickname',`%${safe}%`)]); if(byCode.error) throw byCode.error; if(byName.error) throw byName.error; bots=Array.from(new Map([...(byCode.data||[]),...(byName.data||[])].map(b=>[b.id,b])).values()).slice(0,50); } else { const result=await botsQuery.order('created_at',{ascending:false}).limit(50); if(result.error) throw result.error; bots=result.data||[]; }
+  if(!bots?.length){await sock.sendMessage(`${sender}@s.whatsapp.net`,{text:'Data not found.'});return true;}
+  const messages=bots.map(bot=>{const days=Math.ceil((new Date(bot.expired_at).getTime()-Date.now())/86400000);return botMessage(bot,customer,days);});
+  await sock.sendMessage(`${sender}@s.whatsapp.net`,{text:messages.join('\n\n━━━━━━━━━━━━━━\n\n')}); return true;
+}
+async function scheduleBotReminders() {
+  const now=new Date(); const today=new Date(now); today.setHours(0,0,0,0); const end=new Date(today); end.setDate(end.getDate()+1);
+  const {data:bots,error}=await db.from('bot_accounts').select('id,customer_id,nickname,bot_code,package,started_at,expired_at,status').not('expired_at','is',null).gte('expired_at',new Date(today.getTime()-86400000).toISOString()).lt('expired_at',new Date(today.getTime()+8*86400000).toISOString()).limit(300);
+  if(error) throw error;
+  for(const bot of bots||[]) {
+    const {data:customer}=await db.from('bot_customers').select('id,name,phone').eq('id',bot.customer_id).maybeSingle(); if(!customer?.phone) continue;
+    const days=Math.ceil((new Date(bot.expired_at).getTime()-now.getTime())/86400000);
+    const stage=days<=0?'EXPIRED':days===1?'H1':days===3?'H3':days===7?'H7':null; if(!stage) continue;
+    const recipient=normalizePhone(customer.phone); if(!/^62\d{8,13}$/.test(recipient)) continue;
+    const date=(v)=>new Date(v).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}); const message=`⚠️ *PENGINGAT MASA AKTIF BOT AJRASTORE*\n\nHalo Kak ${customer.name}!\n🤖 Bot: ${bot.nickname}\n🆔 IGG ID: ${bot.bot_code}\n📦 Paket: ${bot.package}\n📅 Expired: ${date(bot.expired_at)}\n⏳ ${days<=0?'Masa aktif telah berakhir.':`Sisa masa aktif ${days} hari.`}\n\nUntuk perpanjangan hubungi Admin: https://wa.me/6285885385659`; const {error:insertError}=await db.from('bot_notification_log').upsert({bot_account_id:bot.id,event_key:stage,recipient,message,status:'pending',error:null},{onConflict:'bot_account_id,event_key',ignoreDuplicates:true}); if(insertError) console.error('Reminder log:',insertError.message);
+  }
+  const {data:pending,error:pendingError}=await db.from('bot_notification_log').select('id,bot_account_id,event_key,recipient,message,status').in('status',['pending','failed']).limit(30); if(pendingError) throw pendingError;
+  for(const event of pending||[]) {
+    if(!event.message || !event.recipient) continue;
+    try { await db.from('bot_notification_log').update({status:'pending',error:null}).eq('id',event.id); const jid=`${normalizePhone(event.recipient)}@s.whatsapp.net`; if(!/^62\d{8,13}@s\.whatsapp\.net$/.test(jid)) throw new Error('Nomor penerima tidak valid'); const sent=await sock.sendMessage(jid,{text:event.message}); await db.from('bot_notification_log').update({status:'sent',sent_at:new Date().toISOString(),error:null}).eq('id',event.id); console.log('Bot notification sent',event.event_key,sent?.key?.id||''); }
+    catch(err){await db.from('bot_notification_log').update({status:'failed',error:err instanceof Error?err.message:'send failed'}).eq('id',event.id);}
+  }
+}
+async function handleIncomingMessages(upsert) {
+  if(upsert.type!=='notify') return;
+  for(const item of upsert.messages||[]) {
+    if(item.key.fromMe || item.key.remoteJid?.endsWith('@g.us')) continue;
+    const body=item.message?.conversation || item.message?.extendedTextMessage?.text || '';
+    if(!/^#(find|list)\s+/i.test(body)) continue;
+    const sender=String(item.key.remoteJid||'').replace(/@s\.whatsapp\.net$/,'');
+    try { await handleBotCommand(body,sender); } catch(err) { console.error('Bot command error:',err); await sock.sendMessage(item.key.remoteJid,{text:'Terjadi kendala saat mencari data bot. Silakan hubungi admin AJRASTORE.'}); }
+  }
+}
+
 async function connectWhatsApp() {
   const { state, saveCreds } = await useMultiFileAuthState('./auth_info');
   const { version } = await fetchLatestBaileysVersion();
@@ -96,6 +147,7 @@ async function connectWhatsApp() {
     getMessage: async () => ({ conversation: '' }),
   });
   sock.ev.on('creds.update', saveCreds);
+  sock.ev.on('messages.upsert', handleIncomingMessages);
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     if (qr) {
       console.log('\nScan QR berikut melalui WhatsApp > Perangkat tertaut > Tautkan perangkat:\n');
@@ -124,7 +176,9 @@ process.on('SIGINT', () => { stopping = true; console.log('Menghentikan worker..
 process.on('SIGTERM', () => { stopping = true; process.exit(0); });
 
 await connectWhatsApp();
+let lastReminderScan=0;
 while (!stopping) {
   await processQueue();
+  if (connected && Date.now()-lastReminderScan > 5*60*1000) { lastReminderScan=Date.now(); await scheduleBotReminders().catch((e)=>console.error('Reminder scheduler:',e.message)); }
   await delay(pollMs);
 }

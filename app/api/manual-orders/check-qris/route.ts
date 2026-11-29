@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!accountId || !secretToken || !url || !serviceKey) throw new Error("Konfigurasi server belum lengkap.");
     const db = createClient(url, serviceKey, { auth: { persistSession: false } });
-    const { data: order, error: findError } = await db.from("manual_orders").select("id,payment_status,work_status,promo_id,customer_name,whatsapp,product_name,amount").eq("transaction_id", transactionId).maybeSingle();
+    const { data: order, error: findError } = await db.from("manual_orders").select("id,payment_status,work_status,promo_id,customer_name,whatsapp,product_name,amount,details,created_at").eq("transaction_id", transactionId).maybeSingle();
     if (findError || !order) throw new Error("Pesanan transaksi tidak ditemukan.");
     if (order.payment_status === "paid") return NextResponse.json({ success: true, data: { status: "paid", workStatus: order.work_status } });
     const providerResponse = await fetch("https://api.buatqris.site", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "api_check_status", account_id: accountId, secret_token: secretToken, transaction_id: transactionId }), cache: "no-store" });
@@ -40,7 +40,15 @@ export async function POST(request: Request) {
             orderId: order.id,
             eventKey: "payment-paid-admin",
             recipient: adminPhone,
-            message: `PESANAN AJRASTORE BARU\nProduk: ${order.product_name}\nPelanggan: ${order.customer_name}\nWhatsApp: ${order.whatsapp}\nTotal: Rp${amount}\nID Pesanan: ${order.id}\nStatus: PENDING`,
+            message: (() => {
+              const d = (order.details || {}) as Record<string, unknown>;
+              const target = String(d.target || (Array.isArray(d.targets) ? (d.targets as {raw?:string}[]).map(x => x.raw || "").filter(Boolean).join("\n") : "") || "");
+              const packageCode = String(d.packageCode || "");
+              const heads = d.heads ? String(d.heads) : "";
+              const castle = target ? `\nDetail Target:\n${target}` : "";
+              const extra = [packageCode ? `Paket: ${packageCode}` : "", heads ? `Jumlah Kepala: ${heads}` : ""].filter(Boolean).join("\n");
+              return `🔔 PESANAN BARU AJRASTORE\n\nID: ${order.id}\nPelanggan: ${order.customer_name}\nWhatsApp: ${order.whatsapp}\nProduk: ${order.product_name}\n${extra ? extra + "\n" : ""}Total: Rp${amount}${castle}\n\nPembayaran: LUNAS\nStatus Pengerjaan: PENDING\nWaktu: ${new Date(order.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}`;
+            })(),
           }),
         ]);
       }

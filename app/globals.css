@@ -10103,3 +10103,15 @@ html[data-theme="dark"] .payment-ecosystem-global{background:linear-gradient(110
   }
   .promotion-cta { bottom: 16px !important; }
 }
+
+/* AJRASTORE checkout target inputs: keep readable white surface on focus/autofill. */
+.commerce-panel input:not([type=radio]):not([type=checkbox]),
+.commerce-panel textarea, .commerce-panel select,
+.commerce-panel input:not([type=radio]):not([type=checkbox]):focus,
+.commerce-panel textarea:focus, .commerce-panel select:focus,
+.commerce-panel input:-webkit-autofill, .commerce-panel input:-webkit-autofill:focus {
+  background-color:#fff !important; color:#173b61 !important; -webkit-text-fill-color:#173b61 !important;
+  box-shadow:0 0 0 1000px #fff inset !important;
+}
+
+.manual-detail-grid{margin-top:18px;padding:16px;border:1px solid rgba(120,140,170,.22);border-radius:14px;background:rgba(120,140,170,.06)}.manual-detail-grid>div>b{display:block;margin-bottom:10px;font-size:11px;letter-spacing:.12em;opacity:.72}.manual-detail-grid p{display:grid;grid-template-columns:minmax(110px, .7fr) minmax(0,1.3fr);gap:12px;margin:0;padding:8px 0;border-top:1px solid rgba(120,140,170,.16);font-size:13px}.manual-detail-grid p span{text-transform:capitalize;opacity:.7}.manual-detail-grid p strong{overflow-wrap:anywhere;font-weight:600}.manual-order-card pre{white-space:pre-wrap;overflow-wrap:anywhere}
