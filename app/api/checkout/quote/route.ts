@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getSupabaseServer } from "@/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
-const schema = z.object({ items: z.array(z.object({ productCode: z.enum(["44444", "44442", "44440", "22222"]) })).min(1).max(20), promo: z.string().trim().max(40).optional().default("") });
+const schema = z.object({ items: z.array(z.object({ productCode: z.enum(["44444", "44442", "44440", "22222"]), kingdom: z.number().int().min(1).max(2011) })).min(1).max(20), promo: z.string().trim().max(40).optional().default("") });
 export async function POST(request: Request) {
   try {
     const parsed = schema.safeParse(await request.json());
@@ -14,20 +14,20 @@ export async function POST(request: Request) {
     const { data: { user } } = await auth.auth.getUser();
     const memberId = user?.id ?? null;
     const codes = [...new Set(parsed.data.items.map((item) => item.productCode))];
-    const { data: products, error: productError } = await db.from("products").select("code,price,is_active").in("code", codes);
+    const { data: products, error: productError } = await db.schema("rss").from("products").select("code,price,price_kd_1,price_kd_2,price_kd_3,is_active").in("code", codes);
     if (productError) throw productError;
-    const productMap = new Map((products || []).map((p: any) => [String(p.code), p]));
+    const productMap = new Map((products || []).map((p) => [String(p.code), p]));
     const subtotal = parsed.data.items.reduce((sum, item) => {
-      const product: any = productMap.get(item.productCode);
+      const product = productMap.get(item.productCode);
       if (!product?.is_active) throw new Error(`Paket ${item.productCode} tidak tersedia.`);
-      return sum + Number(product.price || 0);
+      const kd = item.kingdom; const tier = kd <= 1959 ? 1 : kd <= 1999 ? 2 : kd >= 2001 ? 3 : 0; if (!tier) throw new Error(`KD ${kd} tidak tersedia.`); const tierPrice = product[`price_kd_${tier}`]; return sum + Number(tierPrice ?? product.price ?? 0);
     }, 0);
     const memberDiscount = memberId ? Math.round(subtotal * 0.10) : 0;
     let promoDiscount = 0;
     let promoCode: string | null = null;
     const code = parsed.data.promo.trim().toUpperCase();
     if (code) {
-      const { data: promo, error } = await db.from("promo_codes").select("*").eq("code", code).maybeSingle();
+      const { data: promo, error } = await db.schema("rss").from("promo_codes").select("*").eq("code", code).maybeSingle();
       if (error) throw error;
       if (!promo || !promo.is_active) throw new Error("Kode promo tidak valid atau tidak aktif.");
       const now = Date.now();
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     const total = subtotal - discount + tax;
     let balance = 0;
     if (memberId) {
-      const { data: wallet, error: walletError } = await db.from("member_wallets").select("balance").eq("user_id", memberId).maybeSingle();
+      const { data: wallet, error: walletError } = await db.schema("rss").from("member_wallets").select("balance").eq("user_id", memberId).maybeSingle();
       if (walletError) throw walletError;
       balance = Number(wallet?.balance || 0);
     }

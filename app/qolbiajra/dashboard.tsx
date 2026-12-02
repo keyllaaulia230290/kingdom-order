@@ -29,6 +29,8 @@ import {
   Settings,
 } from "lucide-react";
 
+// Dashboard rows are heterogeneous Supabase records; keep the dynamic row shape localized.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
 const money = (value: unknown) =>
@@ -85,6 +87,8 @@ export default function QolbiAjraDashboard({
   const [data, setData] = useState<Row[]>([]);
   const [stats, setStats] = useState<Row>({});
   const [loading, setLoading] = useState(true);
+  const [clockNow, setClockNow] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setClockNow(Date.now()), 30000); return () => window.clearInterval(timer); }, []);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -111,7 +115,7 @@ export default function QolbiAjraDashboard({
   const [heartbeats, setHeartbeats] = useState<Row[]>([]);
   const [workerLogs, setWorkerLogs] = useState<Row[]>([]);
   const [financeTransactions, setFinanceTransactions] = useState<Row[]>([]);
-  const [generalSettings, setGeneralSettings] = useState({ store_name: "AJRASTORE", support_whatsapp: "", max_kingdom: 1940, member_enabled: true, member_registration_enabled: true, member_discount_percent: 10, deposit_cashback_percent: 5, minimum_deposit: 20000, member_popup_enabled: true, member_popup_title: "Gabung Member AJRASTORE", member_popup_message: "Nikmati diskon RSS member dan cashback deposit JraPay." });
+  const [generalSettings, setGeneralSettings] = useState({ store_name: "AJRASTORE", support_whatsapp: "", max_kingdom: 2011, member_enabled: true, member_registration_enabled: true, member_discount_percent: 10, deposit_cashback_percent: 5, minimum_deposit: 20000, member_popup_enabled: true, member_popup_title: "Gabung Member AJRASTORE", member_popup_message: "Nikmati diskon RSS member dan cashback deposit JraPay." });
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [expenseForm, setExpenseForm] = useState({ category: "Server", amount: "", note: "", spent_at: new Date().toISOString().slice(0, 10) });
   const [expenseSaving, setExpenseSaving] = useState(false);
@@ -156,7 +160,8 @@ export default function QolbiAjraDashboard({
   }, [section, router]);
 
   useEffect(() => {
-    void load();
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [load]);
 
   // MAINTENANCE
@@ -244,7 +249,8 @@ export default function QolbiAjraDashboard({
   useEffect(() => {
     if (section !== "supplier-keys") return;
 
-    void loadSupplierKeys();
+    const timer = window.setTimeout(() => { void loadSupplierKeys(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [section, loadSupplierKeys]);
 
   // SAVE SUPPLIER KEY
@@ -507,7 +513,8 @@ export default function QolbiAjraDashboard({
           <button
             onClick={() => {
               if (section === "supplier-keys") {
-                void loadSupplierKeys();
+                const timer = window.setTimeout(() => { void loadSupplierKeys(); }, 0);
+    return () => window.clearTimeout(timer);
               } else {
                 void load();
               }
@@ -838,12 +845,12 @@ export default function QolbiAjraDashboard({
               <input value={generalSettings.store_name} onChange={(e) => setGeneralSettings({ ...generalSettings, store_name: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" />
               <label className="mt-4 block text-sm font-semibold">WhatsApp support</label>
               <input value={generalSettings.support_whatsapp} onChange={(e) => setGeneralSettings({ ...generalSettings, support_whatsapp: e.target.value })} placeholder="628xxxxxxxxxx" className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" />
-              <label className="mt-4 block text-sm font-semibold">Maksimum Kingdom</label>
-              <input value="KD 1940" disabled className="mt-2 w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-slate-400" />
+              <label className="mt-4 block text-sm font-semibold">Rentang Kingdom RSS</label>
+              <input value="KD 1–1959 · 1960–1999 · 2001–2011 (KD 2000 tidak tersedia)" disabled className="mt-2 w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-slate-400" />
               <div className="mt-8 border-t border-slate-700 pt-6">
                 <h3 className="text-lg font-extrabold text-cyan-200">Member Management</h3>
                 <p className="mt-1 text-sm text-slate-400">Atur benefit dan popup promosi member. Perubahan disimpan ke Supabase.</p>
-                {[ ["Sistem member aktif", "member_enabled"], ["Pendaftaran member dibuka", "member_registration_enabled"], ["Tampilkan popup saat kunjungan pertama", "member_popup_enabled"] ].map(([label,key]) => <label key={key} className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm"><span>{label}</span><input type="checkbox" checked={Boolean((generalSettings as any)[key])} onChange={e=>setGeneralSettings({...generalSettings,[key]:e.target.checked})} className="h-5 w-5 accent-cyan-400" /></label>)}
+                {[ ["Sistem member aktif", "member_enabled"], ["Pendaftaran member dibuka", "member_registration_enabled"], ["Tampilkan popup saat kunjungan pertama", "member_popup_enabled"] ].map(([label,key]) => <label key={key} className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm"><span>{label}</span><input type="checkbox" checked={Boolean((generalSettings as Record<string, boolean | string | number | null>)[key])} onChange={e=>setGeneralSettings({...generalSettings,[key]:e.target.checked})} className="h-5 w-5 accent-cyan-400" /></label>)}
                 <div className="mt-4 grid gap-4 sm:grid-cols-3">
                   <label className="text-sm">Diskon RSS member (%)<input type="number" min="0" max="50" value={generalSettings.member_discount_percent} onChange={e=>setGeneralSettings({...generalSettings,member_discount_percent:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
                   <label className="text-sm">Cashback deposit (%)<input type="number" min="0" max="30" value={generalSettings.deposit_cashback_percent} onChange={e=>setGeneralSettings({...generalSettings,deposit_cashback_percent:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
@@ -887,7 +894,7 @@ export default function QolbiAjraDashboard({
             </section>
           ) : section === "worker" ? (
             <section>
-              <div className="grid gap-4 md:grid-cols-2">{heartbeats.map((row) => <div key={row.worker_id} className="rounded-2xl border border-slate-800 bg-[#0d1b2d] p-5"><div className="flex items-center justify-between"><h3 className="font-bold">{row.worker_id}</h3><Status value={new Date(row.last_seen_at).getTime() > Date.now() - 60000 ? "online" : "offline"} /></div><p className="mt-2 text-sm text-slate-400">Heartbeat: {date(row.last_seen_at)}</p><p className="mt-1 text-sm text-slate-400">Order aktif: {row.current_order_id || "-"}</p></div>)}{heartbeats.length === 0 && <div className="rounded-2xl border border-amber-900/60 bg-amber-950/20 p-5 text-amber-200">Belum ada heartbeat worker. Pastikan migration dan worker sudah dijalankan.</div>}</div>
+              <div className="grid gap-4 md:grid-cols-2">{heartbeats.map((row) => <div key={row.worker_id} className="rounded-2xl border border-slate-800 bg-[#0d1b2d] p-5"><div className="flex items-center justify-between"><h3 className="font-bold">{row.worker_id}</h3><Status value={clockNow > 0 && new Date(row.last_seen_at).getTime() > clockNow - 60000 ? "online" : "offline"} /></div><p className="mt-2 text-sm text-slate-400">Heartbeat: {date(row.last_seen_at)}</p><p className="mt-1 text-sm text-slate-400">Order aktif: {row.current_order_id || "-"}</p></div>)}{heartbeats.length === 0 && <div className="rounded-2xl border border-amber-900/60 bg-amber-950/20 p-5 text-amber-200">Belum ada heartbeat worker. Pastikan migration dan worker sudah dijalankan.</div>}</div>
               <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-800 bg-[#0d1b2d]"><h3 className="p-5 font-bold">Antrean supplier</h3><table className="w-full min-w-[650px] text-left text-sm"><thead className="bg-slate-900/70 text-slate-400"><tr><th className="p-4">Job</th><th className="p-4">Order</th><th className="p-4">Status</th><th className="p-4">Dibuat</th><th className="p-4">Error</th></tr></thead><tbody>{data.map((row) => <tr key={row.id} className="border-t border-slate-800"><td className="p-4">{row.id}</td><td className="p-4">{row.order_id}</td><td className="p-4"><Status value={row.state} /></td><td className="p-4">{date(row.created_at)}</td><td className="p-4 text-amber-200">{row.error_message || "-"}</td></tr>)}</tbody></table></div>
               <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-800 bg-[#0d1b2d]"><h3 className="p-5 font-bold">Log supplier terbaru</h3><table className="w-full min-w-[650px] text-left text-sm"><thead className="bg-slate-900/70 text-slate-400"><tr><th className="p-4">Waktu</th><th className="p-4">Order</th><th className="p-4">Event</th><th className="p-4">Detail</th></tr></thead><tbody>{workerLogs.map((row) => <tr key={row.id} className="border-t border-slate-800"><td className="p-4">{date(row.created_at)}</td><td className="p-4">{row.order_id || "-"}</td><td className="p-4">{row.event_type}</td><td className="max-w-md truncate p-4">{JSON.stringify(row.response || {})}</td></tr>)}</tbody></table></div>
             </section>

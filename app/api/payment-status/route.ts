@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     const supabase = getSupabaseAdmin();
 
     const { data: transaction, error } = await supabase
-      .from("transactions")
+      .schema("rss").from("transactions")
       .select("id,order_number,payment_status,total,paid_at")
       .eq("id", transactionId)
       .maybeSingle();
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     }
 
     const { data: orders, error: ordersError } = await supabase
-      .from("orders")
+      .schema("rss").from("orders")
       .select("delivery_status")
       .eq("transaction_id", transaction.id);
 

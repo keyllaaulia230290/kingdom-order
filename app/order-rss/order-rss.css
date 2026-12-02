@@ -85,12 +85,10 @@ button { cursor:pointer; }
 .example-tag { margin-left:auto; border:1px solid #4bdab866; border-radius:99px; padding:5px 9px; color:#70ebcb; font-size:9px; letter-spacing:.14em; font-weight:900; }
 .example-image-wrap { position:relative; border-radius:14px; overflow:hidden; border:1px solid #4c8e8a88; box-shadow:0 9px 26px #0008; background:#071522; }
 .example-image-wrap img { display:block; width:100%; height:auto; }
-.image-scan-line { pointer-events:none; position:absolute; left:0;right:0;top:0;height:2px; background:linear-gradient(90deg,transparent,#7effe0,transparent); box-shadow:0 0 14px #60f3d9; animation:scanDown 4s ease-in-out infinite; opacity:.7; }
 .example-coords { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .example-coords span { border:1px solid #31586a; background:#071a2b; border-radius:9px; padding:7px 10px; color:#9bb7c6; font-size:11px; }
 .example-coords b { color:#67e9c8; margin-left:4px; }
 .example-note { color:#8ca8b8; font-size:11px; line-height:1.5; margin:10px 1px 0; }
-@keyframes scanDown { 0%{top:0;opacity:0} 12%{opacity:.8} 88%{opacity:.8} 100%{top:100%;opacity:0} }
 @keyframes pulseDot { 0%,100%{box-shadow:0 0 0 4px #56edc71c,0 0 12px #56edc7} 50%{box-shadow:0 0 0 8px #56edc710,0 0 20px #56edc7} }
 
 /* AJRASTORE fantasy-game visual layer */

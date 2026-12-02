@@ -25,7 +25,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         if (settings.member_enabled === false || settings.member_registration_enabled === false) {
           throw new Error("Pendaftaran member sedang ditutup. Silakan coba lagi nanti.");
         }
-        const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent("/member/confirmed")}`;
+        const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\/$/, "");
+        const emailRedirectTo = `${siteUrl}/auth/callback?next=${encodeURIComponent("/member/confirmed")}`;
         const { data, error } = await supabase.auth.signUp({
           email,
           password,

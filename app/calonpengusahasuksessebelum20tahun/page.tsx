@@ -221,8 +221,8 @@ export default function AdminPage() {
           </div>
 
           <div className="admin-menu-grid">
-            <a href="/calonpengusahasuksessebelum20tahun/giveaway" className="admin-menu-item"><span className="text-icon">GW</span><strong>Giveaway</strong><small>Kelola tiket Tahun Baru</small></a>
-            <a href="/qolbiajra" className="admin-menu-item"><span className="text-icon">RSS</span><strong>Order RSS Admin</strong><small>Kelola member, pesanan dan JraPay</small></a>
+            <Link href="/calonpengusahasuksessebelum20tahun/giveaway" className="admin-menu-item"><span className="text-icon">GW</span><strong>Giveaway</strong><small>Kelola tiket Tahun Baru</small></Link>
+            <Link href="/qolbiajra" className="admin-menu-item"><span className="text-icon">RSS</span><strong>Order RSS Admin</strong><small>Kelola member, pesanan dan JraPay</small></Link>
             <a
               href="/calonpengusahasuksessebelum20tahun/customer"
               className="admin-menu-item"

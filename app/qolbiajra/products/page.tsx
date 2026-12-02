@@ -16,6 +16,9 @@ type Product = {
   code: string;
   name: string;
   price: number;
+  price_kd_1: number | null;
+  price_kd_2: number | null;
+  price_kd_3: number | null;
   cost_price: number;
   description: string;
   is_active: boolean;
@@ -25,6 +28,9 @@ type ProductForm = {
   code: string;
   name: string;
   price: number;
+  price_kd_1: number | null;
+  price_kd_2: number | null;
+  price_kd_3: number | null;
   cost_price: number;
   description: string;
   is_active: boolean;
@@ -34,6 +40,9 @@ const emptyForm: ProductForm = {
   code: "",
   name: "",
   price: 0,
+  price_kd_1: null,
+  price_kd_2: null,
+  price_kd_3: null,
   cost_price: 0,
   description: "",
   is_active: true,
@@ -52,6 +61,9 @@ function normalizeProduct(item: Record<string, unknown>): Product {
     code: String(item.code ?? ""),
     name: String(item.name ?? ""),
     price: Number(item.price) || 0,
+    price_kd_1: item.price_kd_1 == null ? null : Number(item.price_kd_1),
+    price_kd_2: item.price_kd_2 == null ? null : Number(item.price_kd_2),
+    price_kd_3: item.price_kd_3 == null ? null : Number(item.price_kd_3),
     cost_price: Number(item.cost_price) || 0,
     description: String(item.description ?? ""),
     is_active: item.is_active === true,
@@ -103,7 +115,8 @@ export default function ProductsPage() {
   }, []);
 
   useEffect(() => {
-    void load();
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [load]);
 
   function resetForm() {
@@ -136,6 +149,9 @@ export default function ProductsPage() {
         code: form.code.trim(),
         name: form.name.trim(),
         price: Number(form.price),
+        price_kd_1: form.price_kd_1 == null ? null : Number(form.price_kd_1),
+        price_kd_2: form.price_kd_2 == null ? null : Number(form.price_kd_2),
+        price_kd_3: form.price_kd_3 == null ? null : Number(form.price_kd_3),
         cost_price: Number(form.cost_price),
         description: form.description.trim(),
         is_active: Boolean(form.is_active),
@@ -186,6 +202,9 @@ export default function ProductsPage() {
       code: product.code || "",
       name: product.name || "",
       price: Number(product.price) || 0,
+      price_kd_1: product.price_kd_1 == null ? null : Number(product.price_kd_1),
+      price_kd_2: product.price_kd_2 == null ? null : Number(product.price_kd_2),
+      price_kd_3: product.price_kd_3 == null ? null : Number(product.price_kd_3),
       cost_price: Number(product.cost_price) || 0,
       description: product.description || "",
       is_active: product.is_active === true,
@@ -385,6 +404,10 @@ export default function ProductsPage() {
             />
           </label>
 
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:col-span-2">
+            {([['price_kd_1','Harga KD 1–1959'],['price_kd_2','Harga KD 1960–1999'],['price_kd_3','Harga KD 2001–2011']] as const).map(([key,label]) => <label key={key} className="block text-sm text-slate-300">{label}<input type="number" min="0" step="1" placeholder="Kosong = pakai harga dasar" value={form[key] ?? ''} onChange={(e)=>setForm((current)=>({...current,[key]:e.target.value===''?null:Number(e.target.value)}))} className="mt-2 w-full rounded-lg bg-slate-800 p-3 text-white" /></label>)}
+          </div>
+
           <label className="block text-sm text-slate-300">
             HPP / Modal per order (Rupiah)
             <input required type="number" min="0" step="1" placeholder="Modal produk" value={form.cost_price}
@@ -458,7 +481,7 @@ export default function ProductsPage() {
               <tr>
                 <th className="p-4">Produk</th>
                 <th className="p-4">Kode</th>
-                <th className="p-4">Harga Jual</th>
+                <th className="p-4">Harga KD 1 / 2 / 3</th>
                 <th className="p-4">HPP</th>
                 <th className="p-4">Status</th>
                 <th className="p-4">Aksi</th>
@@ -478,7 +501,7 @@ export default function ProductsPage() {
 
                   <td className="p-4">{product.code}</td>
 
-                  <td className="p-4 font-semibold">{money(product.price)}</td>
+                  <td className="p-4 font-semibold">{money(product.price_kd_1 ?? product.price)} / {money(product.price_kd_2 ?? product.price)} / {money(product.price_kd_3 ?? product.price)}</td>
                   <td className="p-4">{money(product.cost_price)}</td>
 
                   <td className="p-4">

@@ -12,7 +12,7 @@ export async function PATCH(request: NextRequest) {
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: "Data status pembayaran tidak valid." }, { status: 400 });
   const db = getSupabaseAdmin();
-  const { data: result, error } = await db.rpc("admin_set_payment_status", {
+  const { data: result, error } = await db.schema("rss").rpc("admin_set_payment_status", {
     p_transaction_id: parsed.data.id,
     p_status: parsed.data.status,
     p_admin_email: process.env.ADMIN_EMAIL || null,
@@ -21,14 +21,14 @@ export async function PATCH(request: NextRequest) {
   if (!result?.success) return NextResponse.json({ error: `Status tidak dapat diubah: ${result?.reason || "UNKNOWN"}` }, { status: 409 });
 
   if (parsed.data.status === "paid") {
-    const { data: tx } = await db.from("transactions")
+    const { data: tx } = await db.schema("rss").from("transactions")
       .select("id,order_number,customers(name,whatsapp)")
       .eq("id", parsed.data.id).single();
     const customer = Array.isArray(tx?.customers) ? tx?.customers[0] : tx?.customers;
     if (tx && customer?.whatsapp) {
-      const { data: orders } = await db.from("orders").select("id,player_name,product_code").eq("transaction_id", tx.id);
+      const { data: orders } = await db.schema("rss").from("orders").select("id,player_name,product_code").eq("transaction_id", tx.id);
       if (orders?.length) {
-        const { error: outboxError } = await db.from("whatsapp_event_outbox").upsert(orders.map((order) => ({
+        const { error: outboxError } = await db.schema("rss").from("whatsapp_event_outbox").upsert(orders.map((order) => ({
           order_id: order.id,
           event_type: "payment_confirmed",
           recipient: customer.whatsapp,

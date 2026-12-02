@@ -24,7 +24,7 @@ const schema = z.object({
         data: z.object({
           player: z.string().trim().min(1).max(100),
           guild: z.string().trim().min(1).max(30),
-          kingdom: z.coerce.number().int().min(1).max(1940),
+          kingdom: z.coerce.number().int().min(1).max(2011).refine((v) => v !== 2000, "KD 2000 tidak tersedia."),
           x: z.coerce.number().int().min(0).max(999),
           y: z.coerce.number().int().min(0).max(999),
         }),
@@ -75,16 +75,16 @@ export async function POST(request: Request) {
     const codes = [...new Set(items.map((item) => item.productCode))];
 
     const { data: products, error: productError } = await db
-      .from("products")
-      .select("code,name,price,is_active")
+      .schema("rss").from("products")
+      .select("code,name,price,price_kd_1,price_kd_2,price_kd_3,is_active")
       .in("code", codes);
 
     if (productError) {
       throw new Error(`Gagal membaca produk: ${productError.message}`);
     }
 
-    const productMap = new Map<string, any>(
-      (products || []).map((product: any) => [String(product.code), product]),
+    const productMap = new Map(
+      (products || []).map((product) => [String(product.code), product]),
     );
 
     const priced = items.map((item) => {
@@ -94,7 +94,10 @@ export async function POST(request: Request) {
         throw new Error(`Paket ${item.productCode} tidak tersedia.`);
       }
 
-      const price = Number(product.price);
+      const kd = Number(item.data.kingdom);
+      const tier = kd <= 1959 ? 1 : kd <= 1999 ? 2 : kd >= 2001 && kd <= 2011 ? 3 : 0;
+      if (!tier) throw new Error(`KD ${kd} tidak tersedia.`);
+      const price = Number(product[`price_kd_${tier}`] ?? product.price);
 
       if (!Number.isSafeInteger(price) || price < 0) {
         throw new Error(`Harga produk ${item.productCode} tidak valid.`);
@@ -117,7 +120,7 @@ export async function POST(request: Request) {
     // 3. Validasi kode promo.
     if (promoCode) {
       const { data: promo, error: promoError } = await db
-        .from("promo_codes")
+        .schema("rss").from("promo_codes")
         .select("*")
         .eq("code", promoCode)
         .maybeSingle();
@@ -192,7 +195,7 @@ export async function POST(request: Request) {
 
     // 7. Simpan pelanggan.
     const { data: customer, error: customerError } = await db
-      .from("customers")
+      .schema("rss").from("customers")
       .insert({
         name: buyer.name,
         whatsapp: buyer.whatsapp,
@@ -204,7 +207,7 @@ export async function POST(request: Request) {
 
     // 8. Simpan transaksi.
     const { data: transaction, error: transactionError } = await db
-      .from("transactions")
+      .schema("rss").from("transactions")
       .insert({
         order_number: orderNumber,
         customer_id: customer.id,
@@ -238,12 +241,12 @@ export async function POST(request: Request) {
       delivery_status: "waiting_payment",
     }));
 
-    const { error: orderError } = await db.from("orders").insert(orderRows);
+    const { error: orderError } = await db.schema("rss").from("orders").insert(orderRows);
 
     if (orderError) throw orderError;
 
     // WhatsApp is an optional notification channel; a queue failure must not block checkout.
-    const { data: createdOrders } = await db.from("orders")
+    const { data: createdOrders } = await db.schema("rss").from("orders")
       .select("id,player_name,product_code")
       .eq("transaction_id", transaction.id);
 
@@ -251,19 +254,19 @@ export async function POST(request: Request) {
     // 10. JraPay: saldo dipotong secara atomik oleh RPC database. RPC yang sama
     // mengonfirmasi transaksi dan membuat supplier_jobs seperti alur QRIS.
     if (paymentMethod === "jrapay") {
-      const { data: walletResult, error: walletError } = await db.rpc("pay_order_with_jrapay", {
+      const { data: walletResult, error: walletError } = await db.schema("rss").rpc("pay_order_with_jrapay", {
         p_user_id: memberId,
         p_transaction_id: transaction.id,
       });
       if (walletError) {
-        await db.from("transactions").update({ payment_status: "failed" }).eq("id", transaction.id).eq("payment_status", "waiting_payment");
-        await db.from("orders").update({ delivery_status: "cancelled", supplier_status: "CANCELLED" }).eq("transaction_id", transaction.id);
+        await db.schema("rss").from("transactions").update({ payment_status: "failed" }).eq("id", transaction.id).eq("payment_status", "waiting_payment");
+        await db.schema("rss").from("orders").update({ delivery_status: "cancelled", supplier_status: "CANCELLED" }).eq("transaction_id", transaction.id);
         throw new Error(`Pembayaran JraPay gagal diproses: ${walletError.message}`);
       }
       if (!walletResult?.success) {
-        await db.from("whatsapp_event_outbox").update({ state: "FAILED", last_error: "Pembayaran JraPay tidak berhasil." }).eq("event_type", "order_created").in("order_id", (createdOrders || []).map((order) => order.id));
-        await db.from("transactions").update({ payment_status: "failed" }).eq("id", transaction.id).eq("payment_status", "waiting_payment");
-        await db.from("orders").update({ delivery_status: "cancelled", supplier_status: "CANCELLED" }).eq("transaction_id", transaction.id);
+        await db.schema("rss").from("whatsapp_event_outbox").update({ state: "FAILED", last_error: "Pembayaran JraPay tidak berhasil." }).eq("event_type", "order_created").in("order_id", (createdOrders || []).map((order) => order.id));
+        await db.schema("rss").from("transactions").update({ payment_status: "failed" }).eq("id", transaction.id).eq("payment_status", "waiting_payment");
+        await db.schema("rss").from("orders").update({ delivery_status: "cancelled", supplier_status: "CANCELLED" }).eq("transaction_id", transaction.id);
         if (walletResult?.reason === "INSUFFICIENT_BALANCE") {
           return NextResponse.json({ error: `Saldo JraPay tidak cukup. Saldo: Rp${Number(walletResult.balance || 0).toLocaleString("id-ID")}, dibutuhkan: Rp${total.toLocaleString("id-ID")}.`, balance: Number(walletResult.balance || 0), required: total }, { status: 409 });
         }
@@ -276,17 +279,17 @@ export async function POST(request: Request) {
       } catch (supplierError) {
         console.error("JualanRSS submission needs admin review", supplierError);
       }
-      const { data: paidOrders } = await db.from("orders").select("id,player_name,product_code").eq("transaction_id", transaction.id);
+      const { data: paidOrders } = await db.schema("rss").from("orders").select("id,player_name,product_code").eq("transaction_id", transaction.id);
       if (paidOrders?.length) {
-        const { error: paidNoticeError } = await db.from("whatsapp_event_outbox").upsert(paidOrders.map((order) => ({
+        const { error: paidNoticeError } = await db.schema("rss").from("whatsapp_event_outbox").upsert(paidOrders.map((order) => ({
           order_id: order.id, event_type: "payment_confirmed", recipient: buyer.whatsapp,
           message: `✅ *AJRASTORE — PEMBAYARAN BERHASIL*\n\nHalo ${buyer.name}! Pembayaran JraPay kamu sudah berhasil.\n\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${orderNumber}*\n🎮 Player: ${order.player_name}\n📦 Paket: ${order.product_code}\n💰 Dibayar: *Rp ${total.toLocaleString("id-ID")}*\n💳 Metode: *JraPay*\n📌 Status: *LUNAS*\n━━━━━━━━━━━━━━━━━━\n\n⚡ Pesanan sudah masuk antrean pengiriman. Mohon tunggu proses selanjutnya.\n\n💙 Terima kasih telah mempercayai AJRASTORE!`, state: "PENDING",
         })), { onConflict: "order_id,event_type", ignoreDuplicates: true });
         if (paidNoticeError) console.error("JraPay payment notification queue failed", paidNoticeError.message);
       }
       if (promoId) {
-        const { data: currentPromo } = await db.from("promo_codes").select("usage_count").eq("id", promoId).single();
-        if (currentPromo) await db.from("promo_codes").update({ usage_count: Number(currentPromo.usage_count || 0) + 1 }).eq("id", promoId);
+        const { data: currentPromo } = await db.schema("rss").from("promo_codes").select("usage_count").eq("id", promoId).single();
+        if (currentPromo) await db.schema("rss").from("promo_codes").update({ usage_count: Number(currentPromo.usage_count || 0) + 1 }).eq("id", promoId);
       }
       return NextResponse.json({ ok: true, orderNumber: transaction.order_number, transactionId: transaction.id, subtotal, tax, discount, total, promoCode: normalizedPromo, memberDiscount: Math.round(subtotal * 0.10), paymentStatus: "paid", paymentReady: true, paymentMethod: "jrapay", balance: Number(walletResult.balance || 0), message: "Pembayaran JraPay berhasil. Pesanan masuk antrean pengiriman." });
     }
@@ -319,7 +322,7 @@ export async function POST(request: Request) {
 
     if (!response.ok || !result.success || !result.data?.transaction_id) {
       await db
-        .from("transactions")
+        .schema("rss").from("transactions")
         .update({ payment_status: "failed" })
         .eq("id", transaction.id);
 
@@ -336,7 +339,7 @@ export async function POST(request: Request) {
 
     // 12. Simpan informasi pembayaran.
     const { error: updateError } = await db
-      .from("transactions")
+      .schema("rss").from("transactions")
       .update({
         payment_reference: String(q.transaction_id),
         payment_url: q.payment_url || q.qr_url || null,
@@ -349,7 +352,7 @@ export async function POST(request: Request) {
 
     // Notifikasi order-created dikirim setelah QRIS benar-benar berhasil dibuat.
     if (createdOrders?.length) {
-      const { error: notificationError } = await db.from("whatsapp_event_outbox").upsert(
+      const { error: notificationError } = await db.schema("rss").from("whatsapp_event_outbox").upsert(
         createdOrders.map((order) => ({
           order_id: order.id, event_type: "order_created", recipient: buyer.whatsapp,
           message: `🧊 *AJRASTORE — PESANAN DIBUAT*\n\nHalo ${buyer.name}! 👋\nPesanan kamu berhasil kami catat.\n\n━━━━━━━━━━━━━━━━━━\n📦 *DETAIL PESANAN*\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${orderNumber}*\n🎮 Player: ${order.player_name}\n📦 Paket: ${order.product_code}\n\n🧾 Subtotal: Rp ${subtotal.toLocaleString("id-ID")}\n🏷️ Diskon: -Rp ${discount.toLocaleString("id-ID")}\n🧮 Pajak: Rp ${tax.toLocaleString("id-ID")}\n💰 Total: *Rp ${total.toLocaleString("id-ID")}*\n💳 Metode: *QRIS*\n📌 Status: *Menunggu pembayaran*\n\nSilakan selesaikan pembayaran QRIS untuk memulai pengiriman.\n\n💙 Terima kasih telah memilih AJRASTORE!`,
@@ -364,7 +367,7 @@ export async function POST(request: Request) {
     // Catatan: penghitungan ini belum atomik terhadap checkout bersamaan.
     if (promoId) {
       const { data: currentPromo, error: currentError } = await db
-        .from("promo_codes")
+        .schema("rss").from("promo_codes")
         .select("usage_count")
         .eq("id", promoId)
         .single();
@@ -372,7 +375,7 @@ export async function POST(request: Request) {
       if (currentError) throw currentError;
 
       const { error: usageError } = await db
-        .from("promo_codes")
+        .schema("rss").from("promo_codes")
         .update({
           usage_count: Number(currentPromo.usage_count || 0) + 1,
         })

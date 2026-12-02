@@ -3,7 +3,7 @@ import makeWASocket, {
   Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
-  useMultiFileAuthState,
+  useMultiFileAuthState as loadMultiFileAuthState,
 } from '@whiskeysockets/baileys';
 import { createClient } from '@supabase/supabase-js';
 import pino from 'pino';
@@ -135,7 +135,7 @@ async function handleIncomingMessages(upsert) {
 }
 
 async function connectWhatsApp() {
-  const { state, saveCreds } = await useMultiFileAuthState('./auth_info');
+  const { state, saveCreds } = await loadMultiFileAuthState('./auth_info');
   const { version } = await fetchLatestBaileysVersion();
   sock = makeWASocket({
     version,

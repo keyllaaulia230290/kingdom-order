@@ -1,0 +1,5 @@
+AJRASTORE LINT FIX STATUS
+
+Patch applied to the reported lint locations: typed API payloads, deferred initial client data loads, internal Link navigation, Baileys auth-state alias, callback const, and heartbeat clock state.
+
+IMPORTANT: Full ESLint and Next.js build verification could not be completed in the packaging environment because npm dependency installation timed out. Run `npm.cmd run lint` and `npm.cmd run build` locally after replacing files. If errors remain, send the new output; do not deploy until both pass.

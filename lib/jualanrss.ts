@@ -41,24 +41,24 @@ export async function lookupJualanRssCoordinate(input: { kingdom: number; x: num
  * after the customer payment has already been confirmed.
  */
 export async function submitPaidOrderToJualanRss(db: SupabaseClient, orderId: string) {
-  const { data: order, error: readError } = await db.from("orders")
+  const { data: order, error: readError } = await db.schema("rss").from("orders")
     .select("id,product_code,kingdom,x,y,guild,player_name,transaction_id,supplier_order_id,delivery_status")
     .eq("id", orderId).single();
   if (readError || !order) throw new Error(readError?.message || "Pesanan tidak ditemukan.");
   if (order.supplier_order_id) return { duplicate: true, supplierOrderId: order.supplier_order_id };
 
   let claimId = "";
-  const { data: existingClaim, error: existingError } = await db.from("supplier_api_submissions")
+  const { data: existingClaim, error: existingError } = await db.schema("rss").from("supplier_api_submissions")
     .select("id,status,supplier_order_id").eq("order_id", orderId).maybeSingle();
   if (existingError) throw new Error(`Gagal memeriksa status supplier: ${existingError.message}`);
   if (existingClaim?.status === "submitted" || existingClaim?.status === "submitting") return { duplicate: true, supplierOrderId: existingClaim.supplier_order_id || undefined };
   if (existingClaim?.status === "failed") {
-    const { data: claimed, error } = await db.from("supplier_api_submissions").update({ status: "submitting", error_message: null }).eq("id", existingClaim.id).eq("status", "failed").select("id").maybeSingle();
+    const { data: claimed, error } = await db.schema("rss").from("supplier_api_submissions").update({ status: "submitting", error_message: null }).eq("id", existingClaim.id).eq("status", "failed").select("id").maybeSingle();
     if (error) throw new Error(`Gagal membuka retry supplier: ${error.message}`);
     if (!claimed) return { duplicate: true };
     claimId = claimed.id;
   } else {
-    const { data: claim, error: claimError } = await db.from("supplier_api_submissions")
+    const { data: claim, error: claimError } = await db.schema("rss").from("supplier_api_submissions")
       .insert({ order_id: orderId, status: "submitting" }).select("id").single();
     if (claimError) {
       if (claimError.code === "23505") return { duplicate: true };
@@ -75,21 +75,21 @@ export async function submitPaidOrderToJualanRss(db: SupabaseClient, orderId: st
     const supplierOrder: JualanRssOrder = result.order || {};
     const supplierId = String(supplierOrder.id || supplierOrder.orderNumber || "");
     if (!supplierId) throw new Error("JualanRSS menerima respons tetapi tidak mengembalikan ID/order number.");
-    await db.from("supplier_api_submissions").update({ status: "submitted", supplier_order_id: supplierId, response: result, submitted_at: new Date().toISOString() }).eq("id", claimId);
-    await db.from("orders").update({ supplier_order_id: supplierId, delivery_status: "queued" }).eq("id", orderId);
-    await db.from("supplier_logs").insert({ order_id: orderId, event_type: "jualanrss_submitted", response: result });
+    await db.schema("rss").from("supplier_api_submissions").update({ status: "submitted", supplier_order_id: supplierId, response: result, submitted_at: new Date().toISOString() }).eq("id", claimId);
+    await db.schema("rss").from("orders").update({ supplier_order_id: supplierId, delivery_status: "queued" }).eq("id", orderId);
+    await db.schema("rss").from("supplier_logs").insert({ order_id: orderId, event_type: "jualanrss_submitted", response: result });
     return { submitted: true, supplierOrderId: supplierId };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Gagal mengirim order ke JualanRSS.";
-    await db.from("supplier_api_submissions").update({ status: "failed", error_message: message }).eq("id", claimId);
-    await db.from("orders").update({ delivery_status: "manual_review" }).eq("id", orderId);
-    await db.from("supplier_logs").insert({ order_id: orderId, event_type: "jualanrss_submit_failed", response: { error: message } });
+    await db.schema("rss").from("supplier_api_submissions").update({ status: "failed", error_message: message }).eq("id", claimId);
+    await db.schema("rss").from("orders").update({ delivery_status: "manual_review" }).eq("id", orderId);
+    await db.schema("rss").from("supplier_logs").insert({ order_id: orderId, event_type: "jualanrss_submit_failed", response: { error: message } });
     throw error;
   }
 }
 
 export async function submitPaidTransactionToJualanRss(db: SupabaseClient, transactionId: string) {
-  const { data, error } = await db.from("orders").select("id").eq("transaction_id", transactionId);
+  const { data, error } = await db.schema("rss").from("orders").select("id").eq("transaction_id", transactionId);
   if (error) throw error;
   const results = [];
   for (const order of data || []) {

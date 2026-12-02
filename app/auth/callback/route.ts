@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  let response = NextResponse.redirect(new URL(next, requestUrl.origin));
+  const response = NextResponse.redirect(new URL(next, requestUrl.origin));
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
           cookiesToSet: {
             name: string;
             value: string;
-            options?: any;
+            options?: import("@supabase/ssr").CookieOptions;
           }[],
         ) {
           cookiesToSet.forEach(({ name, value, options }) => {

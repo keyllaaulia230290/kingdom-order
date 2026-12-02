@@ -9,9 +9,9 @@ let memberPayloadCache: Payload | null = null;
 const money=(n:number)=>`Rp ${Math.round(n||0).toLocaleString("id-ID")}`;
 const nav=[{href:"/member",label:"Overview",icon:"◈"},{href:"/member/order",label:"Order RSS",icon:"✦"},{href:"/member/orders",label:"Riwayat pesanan",icon:"▤"},{href:"/member/wallet",label:"JraPay",icon:"◉"},{href:"/member/profile",label:"Profil",icon:"◎"}];
 export default function MemberPortal({section="overview"}:{section?:string}){
- const [data,setData]=useState<Payload|null>(memberPayloadCache); const [loading,setLoading]=useState(!memberPayloadCache); const [amount,setAmount]=useState("20000"); const [deposit,setDeposit]=useState<any>(null); const [notice,setNotice]=useState(""); const [busy,setBusy]=useState(false); const router=useRouter(); const path=usePathname();
+ const [data,setData]=useState<Payload|null>(memberPayloadCache); const [loading,setLoading]=useState(!memberPayloadCache); const [amount,setAmount]=useState("20000"); const [deposit,setDeposit]=useState<{ amount:number; cashback:number; qrImage?:string; paymentUrl?:string }|null>(null); const [notice,setNotice]=useState(""); const [busy,setBusy]=useState(false); const router=useRouter(); const path=usePathname();
  async function load(){setLoading(true);const r=await fetch("/api/member/overview",{cache:"no-store"});const j=await r.json();if(r.status===401){router.replace("/member/login?next="+encodeURIComponent(path));return;}if(!r.ok){setNotice(j.error||"Gagal memuat portal");setLoading(false);return;}memberPayloadCache=j;setData(j);setLoading(false);}
- useEffect(()=>{void load();},[]);
+ useEffect(()=>{const timer=window.setTimeout(()=>{void load();},0);return()=>window.clearTimeout(timer);},[]);
  async function signOut(){memberPayloadCache=null;await getSupabaseBrowser().auth.signOut();router.push("/");router.refresh();}
  async function createDeposit(){setBusy(true);setNotice("");try{const r=await fetch("/api/member/deposit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:Number(amount)})});const j=await r.json();if(!r.ok)throw new Error(j.error);setDeposit(j);}catch(e){setNotice(e instanceof Error?e.message:"Deposit gagal");}finally{setBusy(false);}}
  if(loading)return <main className="member-portal"><div className="member-loading">Memuat portal member...</div></main>;

@@ -5,9 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { X, Sparkles } from "lucide-react";
 export default function MemberPromoPopup(){
- const path=usePathname(); const [open,setOpen]=useState(false); const [settings,setSettings]=useState<any>(null);
+ const path=usePathname(); const [open,setOpen]=useState(false); const [settings,setSettings]=useState<Record<string, string | number | boolean | null> | null>(null);
  useEffect(()=>{ if(path.startsWith('/qolbiajra')||path.startsWith('/member')) return; let seen=false; try{seen=localStorage.getItem('ajra-member-popup-seen-v1')==='1'}catch{}; if(seen)return;
- fetch('/api/public-settings').then(r=>r.json()).then(s=>{setSettings(s); if(s.member_enabled!==false&&s.member_popup_enabled!==false)setOpen(true)}).catch(()=>{});
+ fetch('/api/public-settings').then(r=>r.json()).then((s: Record<string, string | number | boolean | null>)=>{setSettings(s); if(s.member_enabled!==false&&s.member_popup_enabled!==false)setOpen(true)}).catch(()=>{});
  },[path]);
  function close(){setOpen(false);try{localStorage.setItem('ajra-member-popup-seen-v1','1')}catch{}}
  if(!open)return null;

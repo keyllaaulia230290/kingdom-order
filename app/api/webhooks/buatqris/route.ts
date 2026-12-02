@@ -20,8 +20,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Signature tidak valid" }, { status: 401 });
   }
 
-  let event: any;
-  try { event = JSON.parse(rawBody.toString("utf8")); }
+  let event: Record<string, unknown>;
+  try { const parsed: unknown = JSON.parse(rawBody.toString("utf8")); if (!parsed || typeof parsed !== "object") throw new Error("Invalid event"); event = parsed as Record<string, unknown>; }
   catch { return NextResponse.json({ error: "JSON tidak valid" }, { status: 400 }); }
 
   const eventName = String(event.event || "");
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   // JraPay deposits use the same QRIS webhook, but are credited through a
   // separate idempotent RPC so a retry can never award cashback twice.
   const { data: deposit, error: depositLookupError } = await db
-    .from("wallet_deposits")
+    .schema("rss").from("wallet_deposits")
     .select("id,amount,status,payment_provider_total")
     .eq("payment_reference", providerId)
     .maybeSingle();
@@ -52,9 +52,9 @@ export async function POST(request: Request) {
       if (Number(event.total_amount) !== Number(deposit.payment_provider_total)) {
         return NextResponse.json({ error: "Nominal deposit tidak cocok" }, { status: 409 });
       }
-      const { data: credited, error: creditError } = await db.rpc("confirm_wallet_deposit", {
+      const { data: credited, error: creditError } = await db.schema("rss").rpc("confirm_wallet_deposit", {
         p_deposit_id: deposit.id,
-        p_paid_at: event.paid_at || new Date().toISOString(),
+        p_paid_at: (typeof event.paid_at === "string" ? event.paid_at : new Date().toISOString()),
       });
       if (creditError || !credited?.success) {
         console.error("JraPay deposit confirmation failed", creditError || credited);
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       }
     } else {
       const nextStatus = eventName === "payment.expired" ? "expired" : "failed";
-      const { error: depositStatusError } = await db.from("wallet_deposits")
+      const { error: depositStatusError } = await db.schema("rss").from("wallet_deposits")
         .update({ status: nextStatus })
         .eq("id", deposit.id)
         .eq("status", "waiting_payment");
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, type: "jrapay_deposit" });
   }
 
-  const { data: tx, error } = await db.from("transactions")
+  const { data: tx, error } = await db.schema("rss").from("transactions")
     .select("id,order_number,customer_id,payment_status,payment_provider_total,total,customers(name,whatsapp)")
     .eq("payment_reference", providerId).maybeSingle();
   if (error || !tx) return NextResponse.json({ error: "Transaksi tidak ditemukan" }, { status: 404 });
@@ -84,9 +84,9 @@ export async function POST(request: Request) {
 
   let paymentConfirmed = false;
   if (eventName === "payment.success") {
-    const { data: result, error: rpcError } = await db.rpc("confirm_transaction_paid", {
+    const { data: result, error: rpcError } = await db.schema("rss").rpc("confirm_transaction_paid", {
       p_transaction_id: tx.id,
-      p_paid_at: event.paid_at || new Date().toISOString(),
+      p_paid_at: (typeof event.paid_at === "string" ? event.paid_at : new Date().toISOString()),
       p_source: "buatqris_webhook",
       p_admin_email: null,
     });
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
     }
   } else {
     const nextStatus = eventName === "payment.expired" ? "expired" : "failed";
-    const { error: updateError } = await db.from("transactions")
+    const { error: updateError } = await db.schema("rss").from("transactions")
       .update({ payment_status: nextStatus })
       .eq("id", tx.id)
       .eq("payment_status", "waiting_payment");
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
   // Log only after the business transition succeeds. If the RPC fails, provider
   // retries remain processable. Duplicate delivery is safe because the RPC is idempotent.
   const eventId = `${providerId}:${eventName}`;
-  const { error: logError } = await db.from("payment_logs").insert({
+  const { error: logError } = await db.schema("rss").from("payment_logs").insert({
     transaction_id: tx.id, provider: "buatqris", event_id: eventId, payload: event,
   });
   if (logError && logError.code !== "23505") {
@@ -126,11 +126,11 @@ export async function POST(request: Request) {
     const customer = Array.isArray(tx.customers) ? tx.customers[0] : tx.customers;
     const whatsapp = String(customer?.whatsapp || "").trim();
     if (whatsapp) {
-      const { data: paidOrders, error: paidOrdersError } = await db.from("orders")
+      const { data: paidOrders, error: paidOrdersError } = await db.schema("rss").from("orders")
         .select("id,player_name,product_code")
         .eq("transaction_id", tx.id);
       if (!paidOrdersError && paidOrders?.length) {
-        const { error: eventQueueError } = await db.from("whatsapp_event_outbox").upsert(
+        const { error: eventQueueError } = await db.schema("rss").from("whatsapp_event_outbox").upsert(
           paidOrders.map((order) => ({
             order_id: order.id,
             event_type: "payment_confirmed",

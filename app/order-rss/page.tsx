@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  UploadCloud,
   ShoppingCart,
   X,
-  ScanLine,
   Sparkles,
   Clock,
   Loader2,
-  CheckCircle2,
   AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 
 type Product = {
@@ -18,6 +16,9 @@ type Product = {
   code: string;
   name: string;
   price: number;
+  price_kd_1?: number | null;
+  price_kd_2?: number | null;
+  price_kd_3?: number | null;
   description: string;
   is_active: boolean;
 };
@@ -34,7 +35,6 @@ type CartItem = {
   id: string;
   data: GameData;
   productCode: string;
-  screenshotFile: File | null;
 };
 
 type PaymentData = {
@@ -67,6 +67,27 @@ const blank: GameData = {
   y: "",
 };
 
+function priceForKingdom(product: Product, kingdom: string | number): number {
+  const kd = Number(kingdom);
+  const tier =
+    kd >= 1 && kd <= 1959
+      ? 1
+      : kd >= 1960 && kd <= 1999
+        ? 2
+        : kd >= 2001 && kd <= 2011
+          ? 3
+          : 0;
+  const tierPrice =
+    tier === 1
+      ? product.price_kd_1
+      : tier === 2
+        ? product.price_kd_2
+        : tier === 3
+          ? product.price_kd_3
+          : null;
+  return Number(tierPrice ?? product.price ?? 0);
+}
+
 function formatIDR(value: number): string {
   const amount = Math.round(Number(value) || 0);
   const formatted = String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -84,8 +105,6 @@ function isValidPaymentStatus(value: unknown): value is PaymentStatus {
 }
 
 export default function Home() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [products, setProducts] = useState<Product[]>([]);
   const [supportNumber, setSupportNumber] = useState(
     process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "",
@@ -106,11 +125,9 @@ export default function Home() {
   const [step, setStep] = useState<"upload" | "confirm" | "packages">("upload");
 
   const [data, setData] = useState<GameData>(blank);
-  const [fileName, setFileName] = useState("");
-  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
 
-  const [scanning, setScanning] = useState(false);
-  const [scanSuccess, setScanSuccess] = useState(false);
+  const [targetText, setTargetText] = useState("");
+  const [targetRead, setTargetRead] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const [items, setItems] = useState<CartItem[]>([]);
@@ -147,15 +164,18 @@ export default function Home() {
   const [paymentTotal, setPaymentTotal] = useState(0);
 
   // Memuat produk aktif dari database.
-  async function loadProducts() {
+  async function loadProducts(kingdom?: string) {
     try {
       setProductsLoading(true);
       setProductsError("");
 
-      const response = await fetch("/api/products", {
-        method: "GET",
-        cache: "no-store",
-      });
+      const response = await fetch(
+        `/api/products${kingdom ? `?kd=${encodeURIComponent(kingdom)}` : ""}`,
+        {
+          method: "GET",
+          cache: "no-store",
+        },
+      );
 
       const result = await response.json();
 
@@ -184,8 +204,10 @@ export default function Home() {
 
   // Memuat produk ketika halaman dibuka.
   useEffect(() => {
-    void loadProducts();
     let active = true;
+    const initialTimer = window.setTimeout(() => {
+      void loadProducts();
+    }, 0);
     fetch("/api/member/overview", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) return null;
@@ -197,42 +219,48 @@ export default function Home() {
         setWalletBalance(Number(result.balance) || 0);
       })
       .catch(() => {});
-    return () => { active = false; };
+    return () => {
+      active = false;
+      window.clearTimeout(initialTimer);
+    };
   }, []);
 
   // Memuat aturan dan transaksi tersimpan setelah halaman siap.
   useEffect(() => {
-    // Ketentuan ditampilkan setelah pelanggan mengonfirmasi data lokasi.
-    setAccepted(false);
+    const restoreTimer = window.setTimeout(() => {
+      // Ketentuan ditampilkan setelah pelanggan mengonfirmasi data lokasi.
+      setAccepted(false);
 
-    try {
-      const saved = localStorage.getItem(PAYMENT_STORAGE_KEY);
+      try {
+        const saved = localStorage.getItem(PAYMENT_STORAGE_KEY);
 
-      if (saved) {
-        const session = JSON.parse(saved) as SavedPaymentSession;
+        if (saved) {
+          const session = JSON.parse(saved) as SavedPaymentSession;
 
-        if (
-          session.transactionId &&
-          session.orderNumber &&
-          session.payment &&
-          isValidPaymentStatus(session.paymentStatus)
-        ) {
-          setTransactionId(session.transactionId);
-          setOrderNumber(session.orderNumber);
-          setPayment(session.payment);
-          setPaymentStatus(session.paymentStatus);
-          setPaymentTotal(Number(session.total) || 0);
-          setCheckoutTotal(Number(session.total) || 0);
-          setPaymentCreated(true);
+          if (
+            session.transactionId &&
+            session.orderNumber &&
+            session.payment &&
+            isValidPaymentStatus(session.paymentStatus)
+          ) {
+            setTransactionId(session.transactionId);
+            setOrderNumber(session.orderNumber);
+            setPayment(session.payment);
+            setPaymentStatus(session.paymentStatus);
+            setPaymentTotal(Number(session.total) || 0);
+            setCheckoutTotal(Number(session.total) || 0);
+            setPaymentCreated(true);
+          }
         }
+      } catch (error) {
+        console.error("Gagal memulihkan sesi pembayaran:", error);
+
+        localStorage.removeItem(PAYMENT_STORAGE_KEY);
       }
-    } catch (error) {
-      console.error("Gagal memulihkan sesi pembayaran:", error);
 
-      localStorage.removeItem(PAYMENT_STORAGE_KEY);
-    }
-
-    setReady(true);
+      setReady(true);
+    }, 0);
+    return () => window.clearTimeout(restoreTimer);
   }, []);
 
   // Menyimpan informasi pembayaran agar tidak hilang saat refresh.
@@ -345,7 +373,9 @@ export default function Home() {
       items.reduce((sum, item) => {
         const product = products.find((p) => p.code === item.productCode);
 
-        return sum + (product?.price ?? 0);
+        return (
+          sum + (product ? priceForKingdom(product, item.data.kingdom) : 0)
+        );
       }, 0),
     [items, products],
   );
@@ -358,22 +388,39 @@ export default function Home() {
   useEffect(() => {
     if (!items.length || paymentCreated) {
       if (!items.length) {
-        setCheckoutDiscount(0); setCheckoutTotal(null); setCheckoutSubtotal(null); setCheckoutTax(null);
-        setQuoteError(""); setAppliedPromo(""); setQuoteLoading(false);
+        const resetTimer = window.setTimeout(() => {
+          setCheckoutDiscount(0);
+          setCheckoutTotal(null);
+          setCheckoutSubtotal(null);
+          setCheckoutTax(null);
+          setQuoteError("");
+          setAppliedPromo("");
+          setQuoteLoading(false);
+        }, 0);
+        return () => window.clearTimeout(resetTimer);
       }
       return;
     }
     let active = true;
     const timer = window.setTimeout(async () => {
-      setQuoteLoading(true); setQuoteError("");
+      setQuoteLoading(true);
+      setQuoteError("");
       try {
         const response = await fetch("/api/checkout/quote", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: items.map((item) => ({ productCode: item.productCode })), promo: promo.trim().toUpperCase() }),
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: items.map((item) => ({
+              productCode: item.productCode,
+              kingdom: Number(item.data.kingdom),
+            })),
+            promo: promo.trim().toUpperCase(),
+          }),
           cache: "no-store",
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Gagal menghitung diskon.");
+        if (!response.ok)
+          throw new Error(result.error || "Gagal menghitung diskon.");
         if (!active) return;
         setCheckoutDiscount(Number(result.discount) || 0);
         setCheckoutSubtotal(Number(result.subtotal) || 0);
@@ -384,125 +431,53 @@ export default function Home() {
         setAppliedPromo(result.promoCode || "");
       } catch (error) {
         if (!active) return;
-        setQuoteError(error instanceof Error ? error.message : "Gagal menghitung diskon.");
-        setCheckoutDiscount(0); setCheckoutTotal(null); setCheckoutSubtotal(null); setCheckoutTax(null); setAppliedPromo("");
-      } finally { if (active) setQuoteLoading(false); }
+        setQuoteError(
+          error instanceof Error ? error.message : "Gagal menghitung diskon.",
+        );
+        setCheckoutDiscount(0);
+        setCheckoutTotal(null);
+        setCheckoutSubtotal(null);
+        setCheckoutTax(null);
+        setAppliedPromo("");
+      } finally {
+        if (active) setQuoteLoading(false);
+      }
     }, 350);
-    return () => { active = false; window.clearTimeout(timer); };
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [items, promo, paymentCreated]);
 
-  function upd(key: keyof GameData, value: string) {
-    setData((current) => ({
-      ...current,
-      [key]: value,
-    }));
-  }
-
-  function openManual() {
-    setData(blank);
-    setFileName("");
-    setScreenshotFile(null);
-    setScanSuccess(false);
-    setStep("confirm");
-    setNotice("Silakan isi data lokasi secara manual.");
-  }
-
-  async function chooseFile(file?: File) {
-    if (!file || scanning) return;
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setNotice("Format gambar harus JPG, PNG, atau WEBP.");
-      return;
-    }
-
-    if (file.size === 0 || file.size > 8 * 1024 * 1024) {
-      setNotice("Ukuran screenshot harus lebih dari 0 dan maksimal 8 MB.");
-      return;
-    }
-
-    setFileName(file.name);
-    setScreenshotFile(file);
-    setData(blank);
-    setScanSuccess(false);
-    setScanning(true);
-    setStep("confirm");
-    setNotice("Mengirim screenshot ke AI Scanner...");
-
-    try {
-      const form = new FormData();
-      form.append("file", file);
-
-      const response = await fetch("/api/ai/scan", {
-        method: "POST",
-        body: form,
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success || !result.valid) {
-        throw new Error(
-          result.message || `AI Scanner gagal (${response.status}).`,
-        );
-      }
-
-      const scanned = result.data ?? result;
-
-      if (!scanned) {
-        throw new Error("AI tidak mengembalikan data lokasi.");
-      }
-
-      const kingdom = Number(scanned.kingdom);
-      const x = Number(scanned.x);
-      const y = Number(scanned.y);
-
-      if (
-        !Number.isInteger(kingdom) ||
-        !Number.isInteger(x) ||
-        !Number.isInteger(y) ||
-        typeof scanned.player !== "string" ||
-        typeof scanned.guild !== "string" ||
-        !scanned.player.trim() ||
-        !scanned.guild.trim()
-      ) {
-        throw new Error(
-          "Data lokasi tidak lengkap. Coba screenshot yang lebih jelas.",
-        );
-      }
-
-      if (kingdom > 1940) {
-        setNotice(`KD ${kingdom} tidak tersedia. Maksimal KD 1940.`);
-
-        setData(blank);
-        setScreenshotFile(null);
-        return;
-      }
-
-      if (kingdom < 1 || x < 0 || y < 0) {
-        throw new Error("Data Kingdom atau koordinat tidak valid.");
-      }
-
-      setData({
-        player: scanned.player.trim(),
-        guild: scanned.guild.trim(),
-        kingdom: String(kingdom),
-        x: String(x),
-        y: String(y),
-      });
-
-      setScanSuccess(true);
-
-      setNotice("Screenshot berhasil dibaca AI. Periksa kembali datanya.");
-    } catch (error) {
-      setScanSuccess(false);
-
+  function parseTarget() {
+    const raw = targetText.trim();
+    const match = raw.match(
+      /^\s*\[([^\]]{1,30})\]\s*(.+?)\s+K\s*:\s*(\d{1,4})\s+X\s*:\s*(\d{1,3})\s+Y\s*:\s*(\d{1,3})\s*$/i,
+    );
+    if (!match) {
       setNotice(
-        error instanceof Error
-          ? error.message
-          : "AI Scanner gagal membaca screenshot.",
+        "Format target tidak sesuai. Contoh: [Jra]Aicnelav K:1725 X:165 Y:715",
       );
-    } finally {
-      setScanning(false);
+      return;
     }
+    const [, guild, player, kingdom, x, y] = match;
+    const kd = Number(kingdom);
+    if (kd < 1 || kd > 2011 || kd === 2000) {
+      setNotice(`KD ${kd} tidak termasuk rentang layanan.`);
+      return;
+    }
+    setData({
+      guild: guild.trim(),
+      player: player.trim(),
+      kingdom: String(kd),
+      x,
+      y,
+    });
+    setTargetRead(true);
+    void loadProducts(String(kd));
+    setNotice(
+      `Target berhasil dibaca. Harga akan mengikuti kelompok KD ${kd}.`,
+    );
   }
 
   function add(code: string) {
@@ -528,8 +503,8 @@ export default function Home() {
       return;
     }
 
-    if (kd < 1 || kd > 1940) {
-      setNotice("KD hanya dapat dilayani dari 1 sampai 1940.");
+    if (kd < 1 || kd > 2011 || kd === 2000) {
+      setNotice("KD yang dilayani: 1–1959, 1960–1999, dan 2001–2011.");
       return;
     }
 
@@ -544,14 +519,11 @@ export default function Home() {
         id: crypto.randomUUID(),
         data: { ...data },
         productCode: code,
-        screenshotFile,
       },
     ]);
 
     setData(blank);
-    setFileName("");
-    setScreenshotFile(null);
-    setScanSuccess(false);
+    setTargetRead(false);
     setStep("upload");
 
     setNotice("Paket berhasil ditambahkan. Kamu bisa menambahkan akun lain.");
@@ -570,36 +542,18 @@ export default function Home() {
       return;
     }
 
-    if (paymentMethod === "jrapay" && !isMember) { setNotice("Login sebagai member untuk menggunakan JraPay."); return; }
+    if (paymentMethod === "jrapay" && !isMember) {
+      setNotice("Login sebagai member untuk menggunakan JraPay.");
+      return;
+    }
     setBusy(true);
-    setNotice(paymentMethod === "jrapay" ? "Memproses pembayaran JraPay..." : "Menghitung total akhir dan membuat QRIS...");
+    setNotice(
+      paymentMethod === "jrapay"
+        ? "Memproses pembayaran JraPay..."
+        : "Menghitung total akhir dan membuat QRIS...",
+    );
 
     try {
-      const screenshotPaths: string[] = [];
-
-      for (const item of items) {
-        if (!item.screenshotFile) {
-          screenshotPaths.push("");
-          continue;
-        }
-
-        const form = new FormData();
-        form.append("file", item.screenshotFile);
-
-        const upload = await fetch("/api/upload", {
-          method: "POST",
-          body: form,
-        });
-
-        const uploaded = await upload.json();
-
-        if (!upload.ok) {
-          throw new Error(uploaded.error || "Upload screenshot gagal.");
-        }
-
-        screenshotPaths.push(uploaded.path || "");
-      }
-
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: {
@@ -610,11 +564,9 @@ export default function Home() {
           promo: promo.trim().toUpperCase(),
           paymentMethod,
           termsAccepted: accepted,
-          screenshotPath: screenshotPaths[0] || null,
-          items: items.map((item, index) => ({
+          items: items.map((item) => ({
             productCode: item.productCode,
             data: item.data,
-            screenshotPath: screenshotPaths[index] || null,
           })),
         }),
       });
@@ -630,9 +582,13 @@ export default function Home() {
       }
 
       const newPayment: PaymentData = result.payment || {
-        providerTransactionId: "JRAPAY", amount: Number(result.total) || 0,
-        totalAmount: Number(result.total) || 0, adminFee: 0, qrImage: null,
-        paymentUrl: null, expiresAt: null,
+        providerTransactionId: "JRAPAY",
+        amount: Number(result.total) || 0,
+        totalAmount: Number(result.total) || 0,
+        adminFee: 0,
+        qrImage: null,
+        paymentUrl: null,
+        expiresAt: null,
       };
 
       const serverDiscount = Number(result.discount) || 0;
@@ -650,7 +606,8 @@ export default function Home() {
         orderNumber: result.orderNumber,
         total: serverTotal,
         payment: newPayment,
-        paymentStatus: result.paymentStatus === "paid" ? "paid" : "waiting_payment",
+        paymentStatus:
+          result.paymentStatus === "paid" ? "paid" : "waiting_payment",
       };
 
       localStorage.setItem(PAYMENT_STORAGE_KEY, JSON.stringify(newSession));
@@ -659,13 +616,18 @@ export default function Home() {
       setOrderNumber(result.orderNumber);
       setPaymentTotal(serverTotal);
       setPayment(newPayment);
-      setPaymentStatus(result.paymentStatus === "paid" ? "paid" : "waiting_payment");
-      if (result.paymentMethod === "jrapay") setWalletBalance(Number(result.balance) || 0);
+      setPaymentStatus(
+        result.paymentStatus === "paid" ? "paid" : "waiting_payment",
+      );
+      if (result.paymentMethod === "jrapay")
+        setWalletBalance(Number(result.balance) || 0);
       setPaymentCreated(true);
 
-      setNotice(result.paymentMethod === "jrapay"
-        ? "Pembayaran JraPay berhasil. Pesanan masuk antrean pengiriman."
-        : "QRIS berhasil dibuat. Silakan selesaikan pembayaran.");
+      setNotice(
+        result.paymentMethod === "jrapay"
+          ? "Pembayaran JraPay berhasil. Pesanan masuk antrean pengiriman."
+          : "QRIS berhasil dibuat. Silakan selesaikan pembayaran.",
+      );
     } catch (error) {
       setNotice(
         error instanceof Error
@@ -716,9 +678,7 @@ export default function Home() {
     setCheckoutTotal(null);
 
     setData(blank);
-    setFileName("");
-    setScreenshotFile(null);
-    setScanSuccess(false);
+    setTargetRead(false);
     setStep("upload");
 
     setNotice("Siap membuat pesanan baru.");
@@ -798,7 +758,9 @@ export default function Home() {
         </div>
 
         <div className="flex items-center gap-3">
-          <a className="top-link" href="/member">Portal Member</a>
+          <a className="top-link" href="/member">
+            Portal Member
+          </a>
           <a className="top-link" href="/track">
             Lacak Pesanan
           </a>
@@ -829,19 +791,21 @@ export default function Home() {
         </h1>
 
         <p>
-          Upload screenshot lokasi Castle dari map Lords Mobile. AI membaca nama
-          pemain, guild, Kingdom, serta koordinat X dan Y sebelum kamu memilih
-          paket RSS.
+          Tempel data target Castle Lords Mobile. Sistem membaca guild, nama
+          pemain, Kingdom, dan koordinat sebelum memilih paket RSS.
         </p>
 
         <div className="hero-badges">
           <span className="hero-badge">✦ Tanpa login</span>
-          <span className="hero-badge">✦ Maksimum KD 1940</span>
-          <span className="hero-badge">✦ AI Vision Scanner</span>
+          <span className="hero-badge">✦ KD 1–2011 (sesuai kategori)</span>
+          <span className="hero-badge">✦ Paste Target</span>
         </div>
         <a href="/member/register" className="member-promo-cta">
           <span className="member-promo-icon">✦</span>
-          <span><b>Gabung Member AJRASTORE</b><small>Diskon RSS 10% · Cashback deposit JraPay 5%</small></span>
+          <span>
+            <b>Gabung Member AJRASTORE</b>
+            <small>Diskon RSS 10% · Cashback deposit JraPay 5%</small>
+          </span>
           <strong>Daftar Gratis →</strong>
         </a>
       </section>
@@ -850,207 +814,51 @@ export default function Home() {
         <section className="panel panel-pad">
           <div className="step-label">Langkah pemesanan</div>
 
-          {step === "upload" && (
+          {(step === "upload" || step === "confirm") && (
             <>
-              <h2 className="panel-title mt-2">1. Upload screenshot lokasi</h2>
-
+              <h2 className="panel-title mt-2">1. Paste Target</h2>
               <p className="panel-desc">
-                Buka map Lords Mobile, ketuk Castle pemain sampai jendela lokasi
-                tampil. Screenshot harus memperlihatkan nama pemain, guild,
-                Kingdom (K), X, dan Y.
+                Salin lokasi Castle dari Lords Mobile, lalu tempel dengan format
+                berikut:
               </p>
-
               <div className="example-location">
                 <div className="example-heading">
-                  <span className="example-pulse" />
-
-                  <div>
-                    <b>Contoh screenshot yang benar</b>
-                    <small>Lokasi Castle dari map Lords Mobile</small>
-                  </div>
-
+                  <b>FORMAT TARGET</b>
                   <span className="example-tag">CONTOH</span>
                 </div>
-
-                <div className="example-image-wrap">
-                  <img
-                    src="/images/contoh-lokasi.jpg"
-                    alt="Contoh lokasi Castle"
-                  />
-
-                  <div className="image-scan-line" />
-                </div>
-
-                <div className="example-coords">
-                  <span>
-                    Guild <b>[rRy]</b>
-                  </span>
-
-                  <span>
-                    Kingdom <b>K:1616</b>
-                  </span>
-
-                  <span>
-                    X <b>405</b>
-                  </span>
-
-                  <span>
-                    Y <b>5</b>
-                  </span>
-                </div>
-
-                <p className="example-note">
-                  Pastikan bagian koordinat ikut terlihat.
-                </p>
+                <code>[Jra]Aicnelav K:1725 X:165 Y:715</code>
               </div>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(e) => {
-                  void chooseFile(e.target.files?.[0]);
-                  e.currentTarget.value = "";
-                }}
+              <textarea
+                value={targetText}
+                onChange={(e) => setTargetText(e.target.value)}
+                rows={3}
+                placeholder="[Guild]Nama K:1725 X:165 Y:715"
+                className="w-full rounded-xl border border-slate-600 bg-slate-900 p-4 text-white"
               />
-
               <button
                 type="button"
-                className="upload-zone"
-                disabled={scanning}
-                onClick={() => fileInputRef.current?.click()}
+                className="primary mt-3 w-full"
+                onClick={parseTarget}
               >
-                <div className="upload-icon">
-                  {scanning ? (
-                    <Loader2 size={27} className="animate-spin" />
-                  ) : (
-                    <UploadCloud size={27} />
-                  )}
-                </div>
-
-                <b>
-                  {scanning
-                    ? "AI sedang membaca screenshot..."
-                    : "Pilih screenshot lokasi Castle"}
-                </b>
-
-                <span className="muted text-xs">
-                  JPG, PNG, atau WEBP · Maksimal 8 MB
-                </span>
+                Baca Target
               </button>
-
-              <button
-                type="button"
-                className="secondary mt-3 w-full relative z-20"
-                onClick={openManual}
-              >
-                Isi data secara manual
-              </button>
-            </>
-          )}
-
-          {step === "confirm" && (
-            <>
-              <h2 className="panel-title mt-2">
-                <ScanLine className="mr-2 inline text-emerald-300" />
-                2. Konfirmasi data akun
-              </h2>
-
-              <p className="panel-desc mb-4">
-                {fileName
-                  ? `Screenshot: ${fileName}`
-                  : "Masukkan data lokasi Castle."}
-              </p>
-
-              {scanning && (
-                <div className="mb-4 flex items-center gap-3 rounded-xl border border-blue-400/30 bg-blue-400/10 p-4 text-sm">
-                  <Loader2 className="animate-spin text-blue-300" />
-                  AI sedang menganalisis screenshot...
+              {targetRead && (
+                <div className="mt-4 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-200">
+                  Target terbaca: [{data.guild}]{data.player} · K:{data.kingdom}{" "}
+                  X:{data.x} Y:{data.y}
                 </div>
               )}
-
-              {scanSuccess && (
-                <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-200">
-                  <CheckCircle2 size={19} />
-                  Data berhasil dibaca oleh AI Vision.
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {(
-                  [
-                    ["player", "Nama pemain"],
-                    ["guild", "Guild"],
-                    ["kingdom", "Kingdom (KD)"],
-                    ["x", "Koordinat X"],
-                    ["y", "Koordinat Y"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <label key={key} className="field-label">
-                    {label}
-
-                    <input
-                      className="field mt-2"
-                      value={data[key]}
-                      disabled={scanning}
-                      onChange={(e) => upd(key, e.target.value)}
-                      placeholder={label}
-                    />
-                  </label>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                className="primary mt-5 w-full"
-                disabled={scanning}
-                onClick={() => {
-                  const kd = Number(data.kingdom);
-                  const x = Number(data.x);
-                  const y = Number(data.y);
-
-                  if (!Number.isInteger(kd) || kd < 1 || kd > 1940) {
-                    setNotice("KD hanya dapat dilayani dari 1 sampai 1940.");
-                    return;
-                  }
-
-                  if (
-                    !data.player.trim() ||
-                    !data.guild.trim() ||
-                    !Number.isInteger(x) ||
-                    !Number.isInteger(y) ||
-                    x < 0 ||
-                    y < 0
-                  ) {
-                    setNotice(
-                      "Lengkapi data pemain, guild, KD, X, dan Y dengan benar.",
-                    );
-                    return;
-                  }
-
-                  setAccepted(false);
-                  setRulesOpen(true);
-                  setNotice("");
-                }}
-              >
-                Konfirmasi data & pilih paket
-              </button>
-
               <button
                 type="button"
                 className="secondary mt-3 w-full"
-                disabled={scanning}
                 onClick={() => {
-                  setData(blank);
-                  setFileName("");
-                  setScreenshotFile(null);
-                  setScanSuccess(false);
-                  setStep("upload");
-                  setNotice("");
+                  if (targetRead) {
+                    setStep("packages");
+                    void loadProducts(data.kingdom);
+                  } else setNotice("Tempel dan baca target terlebih dahulu.");
                 }}
               >
-                Upload ulang screenshot
+                Lanjut Pilih Paket
               </button>
             </>
           )}
@@ -1076,7 +884,7 @@ export default function Home() {
 
                     <button
                       type="button"
-                      onClick={() => void loadProducts()}
+                      onClick={() => void loadProducts(data.kingdom)}
                       className="mt-3 block font-bold underline"
                     >
                       Coba lagi
@@ -1107,7 +915,7 @@ export default function Home() {
                       </p>
 
                       <div className="product-price">
-                        {formatIDR(product.price)}
+                        {formatIDR(priceForKingdom(product, data.kingdom))}
                       </div>
                     </button>
                   ))
@@ -1120,9 +928,7 @@ export default function Home() {
                 onClick={() => {
                   setStep("upload");
                   setData(blank);
-                  setFileName("");
-                  setScreenshotFile(null);
-                  setScanSuccess(false);
+                  setTargetRead(false);
                 }}
               >
                 Tambah akun lain
@@ -1200,7 +1006,7 @@ export default function Home() {
                     </p>
 
                     <b className="mt-2 block text-emerald-300">
-                      {formatIDR(product.price)}
+                      {formatIDR(priceForKingdom(product, item.data.kingdom))}
                     </b>
                   </div>
                 );
@@ -1260,32 +1066,66 @@ export default function Home() {
             </label>
 
             <p className="text-xs text-slate-400">
-              {quoteLoading ? "Menghitung diskon dan total akhir..." : quoteError ? quoteError : "Diskon dan total akhir sudah dihitung sebelum checkout."}
+              {quoteLoading
+                ? "Menghitung diskon dan total akhir..."
+                : quoteError
+                  ? quoteError
+                  : "Diskon dan total akhir sudah dihitung sebelum checkout."}
             </p>
           </div>
 
           <div className="mt-5 rounded-2xl border border-slate-700 bg-slate-950/40 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-white">💳 Metode Pembayaran</h3>
-              <span className="text-[11px] text-slate-400">Pilih sebelum checkout</span>
+              <h3 className="text-sm font-extrabold text-white">
+                💳 Metode Pembayaran
+              </h3>
+              <span className="text-[11px] text-slate-400">
+                Pilih sebelum checkout
+              </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <button type="button" disabled={paymentCreated} onClick={() => setPaymentMethod("qris")} className={`rounded-xl border p-3 text-left transition ${paymentMethod === "qris" ? "border-cyan-300 bg-cyan-300/10" : "border-slate-700 bg-slate-900/60"}`}>
+              <button
+                type="button"
+                disabled={paymentCreated}
+                onClick={() => setPaymentMethod("qris")}
+                className={`rounded-xl border p-3 text-left transition ${paymentMethod === "qris" ? "border-cyan-300 bg-cyan-300/10" : "border-slate-700 bg-slate-900/60"}`}
+              >
                 <div className="text-sm font-black text-white">▦ QRIS</div>
-                <div className="mt-1 text-[11px] text-slate-400">Scan semua aplikasi</div>
+                <div className="mt-1 text-[11px] text-slate-400">
+                  Scan semua aplikasi
+                </div>
               </button>
-              <button type="button" disabled={paymentCreated || !isMember} onClick={() => setPaymentMethod("jrapay")} className={`rounded-xl border p-3 text-left transition ${paymentMethod === "jrapay" ? "border-emerald-300 bg-emerald-300/10" : "border-slate-700 bg-slate-900/60"} ${!isMember ? "cursor-not-allowed opacity-60" : ""}`}>
+              <button
+                type="button"
+                disabled={paymentCreated || !isMember}
+                onClick={() => setPaymentMethod("jrapay")}
+                className={`rounded-xl border p-3 text-left transition ${paymentMethod === "jrapay" ? "border-emerald-300 bg-emerald-300/10" : "border-slate-700 bg-slate-900/60"} ${!isMember ? "cursor-not-allowed opacity-60" : ""}`}
+              >
                 <div className="text-sm font-black text-white">💎 JraPay</div>
-                <div className="mt-1 text-[11px] text-slate-400">Saldo: {formatIDR(walletBalance)}</div>
-                {!isMember && <div className="mt-1 text-[10px] text-amber-300">Login member untuk memakai</div>}
+                <div className="mt-1 text-[11px] text-slate-400">
+                  Saldo: {formatIDR(walletBalance)}
+                </div>
+                {!isMember && (
+                  <div className="mt-1 text-[10px] text-amber-300">
+                    Login member untuk memakai
+                  </div>
+                )}
               </button>
             </div>
             {paymentMethod === "jrapay" && isMember && (
               <div className="mt-3 rounded-lg bg-emerald-300/10 px-3 py-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-emerald-100">Saldo JraPay tersedia</span><b className="text-emerald-300">{formatIDR(walletBalance)}</b>
+                  <span className="text-emerald-100">
+                    Saldo JraPay tersedia
+                  </span>
+                  <b className="text-emerald-300">{formatIDR(walletBalance)}</b>
                 </div>
-                {checkoutTotal !== null && walletBalance < checkoutTotal && <p className="mt-2 text-amber-300">Saldo kurang {formatIDR(checkoutTotal - walletBalance)}. Silakan deposit atau pilih QRIS.</p>}
+                {checkoutTotal !== null && walletBalance < checkoutTotal && (
+                  <p className="mt-2 text-amber-300">
+                    Saldo kurang {formatIDR(checkoutTotal - walletBalance)}.
+                    Silakan deposit atau pilih QRIS.
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -1298,7 +1138,10 @@ export default function Home() {
 
             {checkoutDiscount > 0 && (
               <div className="summary-line text-emerald-300">
-                <span>Diskon {isMember ? "Member" : ""}{appliedPromo ? ` + ${appliedPromo}` : ""}</span>
+                <span>
+                  Diskon {isMember ? "Member" : ""}
+                  {appliedPromo ? ` + ${appliedPromo}` : ""}
+                </span>
                 <b>- {formatIDR(checkoutDiscount)}</b>
               </div>
             )}
@@ -1321,7 +1164,15 @@ export default function Home() {
             type="button"
             className="primary mt-4 w-full"
             disabled={
-              !items.length || busy || paymentCreated || productsLoading || quoteLoading || Boolean(quoteError) || checkoutTotal === null || (paymentMethod === "jrapay" && (!isMember || walletBalance < checkoutTotal))
+              !items.length ||
+              busy ||
+              paymentCreated ||
+              productsLoading ||
+              quoteLoading ||
+              Boolean(quoteError) ||
+              checkoutTotal === null ||
+              (paymentMethod === "jrapay" &&
+                (!isMember || walletBalance < checkoutTotal))
             }
             onClick={pay}
           >
@@ -1329,7 +1180,9 @@ export default function Home() {
               ? "Memproses..."
               : paymentCreated
                 ? "Pesanan Sudah Dibuat"
-                : paymentMethod === "jrapay" ? "Bayar dengan JraPay" : "Buat Pesanan & QRIS"}
+                : paymentMethod === "jrapay"
+                  ? "Bayar dengan JraPay"
+                  : "Buat Pesanan & QRIS"}
           </button>
 
           {paymentCreated && payment && (
@@ -1343,7 +1196,9 @@ export default function Home() {
           )}
 
           <p className="muted mt-3 text-center text-[11px] leading-relaxed">
-            {paymentMethod === "jrapay" ? "Saldo JraPay dipotong setelah pembayaran berhasil. Pesanan langsung masuk antrean pengiriman." : "QRIS dibuat berdasarkan total akhir setelah diskon. Pesanan diteruskan setelah pembayaran terverifikasi."}
+            {paymentMethod === "jrapay"
+              ? "Saldo JraPay dipotong setelah pembayaran berhasil. Pesanan langsung masuk antrean pengiriman."
+              : "QRIS dibuat berdasarkan total akhir setelah diskon. Pesanan diteruskan setelah pembayaran terverifikasi."}
           </p>
         </aside>
       </div>
@@ -1663,7 +1518,8 @@ export default function Home() {
                   <span className="rule-num">6</span>
                   <span>
                     Pastikan Kingdom dan koordinat X/Y benar sebelum mengirim
-                    pesanan. AJRASTORE hanya melayani KD 1–1940.
+                    pesanan. AJRASTORE melayani KD 1–1959, 1960–1999, dan
+                    2001–2011.
                   </span>
                 </div>
               </div>

@@ -113,3 +113,20 @@ Pastikan custom domain `www.ajra.store` mengarah ke Worker `ajrastore-web`. Jang
 ## Batasan yang harus diketahui
 
 Paket ini disusun dari source ZIP yang diberikan, tetapi tidak dapat diuji build penuh di lingkungan pembuatan karena instalasi dependency npm tidak berhasil terselesaikan di lingkungan ini. Sebelum produksi, jalankan `npm install` dan `npm run build` pada komputer project. Migrasi Supabase dan transaksi JualanRSS juga harus diuji pada environment staging/backup terlebih dahulu. Jangan menganggap deployment siap produksi sampai semua checklist di atas lolos.
+
+## Update bundle 2 Dec 2026 — revisions 1–8
+
+- Password-reset and registration email redirects use `NEXT_PUBLIC_SITE_URL` (set it to `https://www.ajra.store`). Add the Supabase Auth redirect URLs `https://www.ajra.store/auth/callback` and `https://www.ajra.store/**`.
+- Qolbi Ajra admin accepts the existing token session and additionally allows authenticated Supabase users listed in `AJRA_ADMIN_EMAILS`. Add `ajra12684@gmail.com` there; the account must already exist in Supabase Auth and be signed in on the same site. Existing admin token access remains supported.
+- RSS member profiles, wallets, wallet deposits, wallet ledger, products and promo codes are read/written in schema `rss`; public bot customer tables are not merged.
+- Giveaway has five admin-managed image slots. The public page displays five tilted account-image cards/placeholders.
+- RSS target entry is now Paste Target, e.g. `[Jra]Aicnelav K:1725 X:165 Y:715`; no image scanner is used in the RSS order flow.
+- RSS KD bands are 1–1959, 1960–1999, and 2001–2011. KD 2000 is rejected. Admin > Qolbi Ajra > Produk & Harga now has a separate price field for each band. Existing base price is a fallback until tier prices are filled.
+
+### Required Supabase step
+Run `supabase/UPDATE-ALL-LIST-2026-12-02.sql` in the main Supabase SQL Editor after confirming the migrated `rss` tables exist. Then fill each product's three KD prices in `/qolbiajra/products`. The price values were not supplied in the update request, so the app deliberately does not invent them; blank tier values fall back to the product's existing base price.
+
+### Required environment
+`NEXT_PUBLIC_SITE_URL=https://www.ajra.store`
+`AJRA_ADMIN_EMAILS=ajra12684@gmail.com`
+Keep `AJRA_ADMIN_API_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` server-side only. Do not put either in a `NEXT_PUBLIC_` variable.

@@ -8,7 +8,7 @@ export async function PATCH(request: NextRequest) {
   if (!(await isQolbiAjraAuthorized())) return NextResponse.json({ error: "Tidak memiliki akses." }, { status: 403 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: "ID atau status tidak valid." }, { status: 400 });
-  const { data, error } = await getSupabaseAdmin().rpc("admin_set_delivery_status", {
+  const { data, error } = await getSupabaseAdmin().schema("rss").rpc("admin_set_delivery_status", {
     p_order_id: parsed.data.id,
     p_status: parsed.data.status,
     p_admin_email: process.env.ADMIN_EMAIL || null,
@@ -17,11 +17,11 @@ export async function PATCH(request: NextRequest) {
   if (!data?.success) return NextResponse.json({ error: `Status tidak dapat diubah: ${data?.reason || "UNKNOWN"}` }, { status: 409 });
   if (parsed.data.status === "cancelled") {
     const db = getSupabaseAdmin();
-    const { data: order } = await db.from("orders").select("id,player_name,transactions(order_number,customers(name,whatsapp))").eq("id", parsed.data.id).single();
+    const { data: order } = await db.schema("rss").from("orders").select("id,player_name,transactions(order_number,customers(name,whatsapp))").eq("id", parsed.data.id).single();
     const transaction = Array.isArray(order?.transactions) ? order?.transactions[0] : order?.transactions;
     const customer = Array.isArray(transaction?.customers) ? transaction?.customers[0] : transaction?.customers;
     if (order && customer?.whatsapp) {
-      const { error: notifyError } = await db.from("whatsapp_event_outbox").upsert({
+      const { error: notifyError } = await db.schema("rss").from("whatsapp_event_outbox").upsert({
         order_id: order.id,
         event_type: "order_cancelled",
         recipient: customer.whatsapp,

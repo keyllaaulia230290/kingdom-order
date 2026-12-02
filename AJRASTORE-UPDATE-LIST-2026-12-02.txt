@@ -1,0 +1,20 @@
+AJRASTORE UPDATE BUNDLE — 2 DECEMBER 2026
+
+Included revisions:
+1. Password reset redirect uses the production site URL and auth callback.
+2. Member profile, wallet, deposit and wallet ledger access is routed to the rss schema.
+3. New additional admin email allowlist: ajra12684@gmail.com; existing token admin session is retained.
+4. UI arrow glyph uses ↗ (plain symbol, not emoji).
+5. Giveaway public page has five tilted rectangular prize cards; all five images can be uploaded/replaced/deleted from the Giveaway admin page.
+6. RSS scanner flow is removed and replaced with Paste Target. Format: [Guild]Nama K:1725 X:165 Y:715.
+7. RSS Kingdom categories: 1–1959, 1960–1999, 2001–2011. KD 2000 is not available.
+8. RSS product pricing supports a different price per KD category. Admin can configure all three prices in Qolbi Ajra > Produk & Harga.
+
+IMPORTANT:
+- Run supabase/UPDATE-ALL-LIST-2026-12-02.sql in the MAIN Supabase project.
+- Fill the actual tier prices in Qolbi Ajra > Produk & Harga. The user did not provide the tier-specific values, so existing base prices remain as fallback until configured.
+- Set NEXT_PUBLIC_SITE_URL=https://www.ajra.store and AJRA_ADMIN_EMAILS=ajra12684@gmail.com.
+- Add Supabase Auth redirect URLs: https://www.ajra.store/auth/callback and https://www.ajra.store/**.
+- Verify SMTP/provider configuration for password reset delivery.
+- Keep .env.local and all secrets outside this ZIP.
+- Production build and live Supabase/payment tests have not been completed in this environment.
