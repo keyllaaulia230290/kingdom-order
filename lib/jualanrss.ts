@@ -1,0 +1,104 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+type JualanRssOrder = { id?: string; orderNumber?: number; status?: string; [key: string]: unknown };
+let cachedToken: string | null = null;
+
+async function getToken() {
+  if (cachedToken) return cachedToken;
+  const username = process.env.JUALANRSS_USERNAME;
+  const password = process.env.JUALANRSS_PASSWORD;
+  if (!username || !password) throw new Error("Kredensial API JualanRSS belum dikonfigurasi.");
+  const response = await fetch(`${process.env.JUALANRSS_API_URL || "https://jualanrss.com"}/api/v1/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ username, password }), cache: "no-store",
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.token) throw new Error(result.message || `Login JualanRSS gagal (${response.status}).`);
+  cachedToken = String(result.token);
+  return cachedToken;
+}
+
+async function api(path: string, init: RequestInit = {}) {
+  const token = await getToken();
+  const response = await fetch(`${process.env.JUALANRSS_API_URL || "https://jualanrss.com"}${path}`, {
+    ...init, cache: "no-store", headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers || {}) },
+  });
+  const result = await response.json().catch(() => ({}));
+  if (response.status === 401) cachedToken = null;
+  if (!response.ok) throw new Error(result.message || result.error || `JualanRSS API error ${response.status}: ${JSON.stringify(result)}`);
+  return result;
+}
+
+export async function getJualanRssProfile() { return api("/api/v1/me"); }
+export async function getJualanRssProducts() { return api("/api/v1/products"); }
+export async function lookupJualanRssCoordinate(input: { kingdom: number; x: number; y: number; castleName?: string; guildTag?: string }) {
+  return api("/api/v1/lookup-coordinate", { method: "POST", body: JSON.stringify(input) });
+}
+
+/**
+ * Submits one paid AJRASTORE order to the reseller API exactly once.
+ * The giveaway/customer payment is separate: supplier Coin is deducted only here,
+ * after the customer payment has already been confirmed.
+ */
+export async function submitPaidOrderToJualanRss(db: SupabaseClient, orderId: string) {
+  const { data: order, error: readError } = await db.from("orders")
+    .select("id,product_code,kingdom,x,y,guild,player_name,transaction_id,supplier_order_id,delivery_status")
+    .eq("id", orderId).single();
+  if (readError || !order) throw new Error(readError?.message || "Pesanan tidak ditemukan.");
+  if (order.supplier_order_id) return { duplicate: true, supplierOrderId: order.supplier_order_id };
+
+  let claimId = "";
+  const { data: existingClaim, error: existingError } = await db.from("supplier_api_submissions")
+    .select("id,status,supplier_order_id").eq("order_id", orderId).maybeSingle();
+  if (existingError) throw new Error(`Gagal memeriksa status supplier: ${existingError.message}`);
+  if (existingClaim?.status === "submitted" || existingClaim?.status === "submitting") return { duplicate: true, supplierOrderId: existingClaim.supplier_order_id || undefined };
+  if (existingClaim?.status === "failed") {
+    const { data: claimed, error } = await db.from("supplier_api_submissions").update({ status: "submitting", error_message: null }).eq("id", existingClaim.id).eq("status", "failed").select("id").maybeSingle();
+    if (error) throw new Error(`Gagal membuka retry supplier: ${error.message}`);
+    if (!claimed) return { duplicate: true };
+    claimId = claimed.id;
+  } else {
+    const { data: claim, error: claimError } = await db.from("supplier_api_submissions")
+      .insert({ order_id: orderId, status: "submitting" }).select("id").single();
+    if (claimError) {
+      if (claimError.code === "23505") return { duplicate: true };
+      throw new Error(`Gagal mengunci pengiriman supplier: ${claimError.message}`);
+    }
+    claimId = claim.id;
+  }
+
+  try {
+    const result = await api("/api/v1/orders", { method: "POST", body: JSON.stringify({
+      packageCode: String(order.product_code), kingdom: Number(order.kingdom), x: Number(order.x), y: Number(order.y),
+      guildTag: String(order.guild || ""), castleName: String(order.player_name || ""),
+    }) });
+    const supplierOrder: JualanRssOrder = result.order || {};
+    const supplierId = String(supplierOrder.id || supplierOrder.orderNumber || "");
+    if (!supplierId) throw new Error("JualanRSS menerima respons tetapi tidak mengembalikan ID/order number.");
+    await db.from("supplier_api_submissions").update({ status: "submitted", supplier_order_id: supplierId, response: result, submitted_at: new Date().toISOString() }).eq("id", claimId);
+    await db.from("orders").update({ supplier_order_id: supplierId, delivery_status: "queued" }).eq("id", orderId);
+    await db.from("supplier_logs").insert({ order_id: orderId, event_type: "jualanrss_submitted", response: result });
+    return { submitted: true, supplierOrderId: supplierId };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Gagal mengirim order ke JualanRSS.";
+    await db.from("supplier_api_submissions").update({ status: "failed", error_message: message }).eq("id", claimId);
+    await db.from("orders").update({ delivery_status: "manual_review" }).eq("id", orderId);
+    await db.from("supplier_logs").insert({ order_id: orderId, event_type: "jualanrss_submit_failed", response: { error: message } });
+    throw error;
+  }
+}
+
+export async function submitPaidTransactionToJualanRss(db: SupabaseClient, transactionId: string) {
+  const { data, error } = await db.from("orders").select("id").eq("transaction_id", transactionId);
+  if (error) throw error;
+  const results = [];
+  for (const order of data || []) {
+    try { results.push(await submitPaidOrderToJualanRss(db, order.id)); }
+    catch (error) { results.push({ failed: true, orderId: order.id, error: error instanceof Error ? error.message : "Supplier error" }); }
+  }
+  return results;
+}
+
+export async function getJualanRssOrder(id: string) {
+  return api(`/api/v1/orders/${encodeURIComponent(id)}`);
+}

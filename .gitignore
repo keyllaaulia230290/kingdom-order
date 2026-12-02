@@ -8,4 +8,10 @@ out/
 build/
 dist/
 *.log
-.DS_Store
+.DS_Store.dev.vars
+.env
+.env.*
+!.env.example
+.open-next/
+node_modules/
+.next/

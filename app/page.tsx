@@ -10,8 +10,6 @@ import { supabase } from "@/lib/supabase";
 
 const defaultArtwork: Record<string, string> = {
   "rss-otomatis-24-jam": "/products/game-art-1-1.webp",
-  "rss-manual": "/products/game-art-2-1.webp",
-  "gems-gift-items": "/products/game-art-3-1.webp",
   "bot-bank-farm": "/products/game-art-1-2.webp",
   "bot-help": "/products/game-art-2-2.webp",
   "full-prison-manual": "/products/game-art-1-3.webp",
@@ -56,7 +54,7 @@ export default function Home() {
           label: ["RESOURCE DELIVERY", "SMART GAME SUPPORT", "BUILT FOR PLAYERS"][index % 3],
         })));
       }
-      if (!productResult.error && productResult.data?.length) setProducts(productResult.data.map((p) => ({ slug: p.slug, name: p.name, category: p.category, description: p.description, image: p.image_url && !legacyArtwork.includes(p.image_url) ? p.image_url : (defaultArtwork[p.slug] || p.image_url || "/art-order.jpg"), priceLabel: p.price_label || "Hubungi admin", popular: ["rss-otomatis-24-jam", "bot-bank-farm"].includes(p.slug), comingSoon: p.is_coming_soon, checkoutType: p.checkout_type || undefined })));
+      if (!productResult.error && productResult.data?.length) setProducts(productResult.data.filter((p) => !["rss-manual", "gems-gift-items", "bot-tracker", "jasa-grim-reaper"].includes(p.slug)).map((p) => ({ slug: p.slug, name: p.name, category: p.category, description: p.description, image: p.image_url && !legacyArtwork.includes(p.image_url) ? p.image_url : (defaultArtwork[p.slug] || p.image_url || "/art-order.jpg"), priceLabel: p.price_label || "Hubungi admin", popular: ["rss-otomatis-24-jam", "bot-bank-farm"].includes(p.slug), comingSoon: p.is_coming_soon, checkoutType: p.checkout_type || undefined })));
       const hasSeenPromo = sessionStorage.getItem("ajra-promo-seen") === "1";
       if (!hasSeenPromo) {
         const promo = !promoResult.error && promoResult.data
@@ -117,7 +115,7 @@ export default function Home() {
           <h1>LEVEL UP YOUR<br /><em>LORDS MOBILE</em><br />EXPERIENCE.</h1>
           <p>Solusi kebutuhan Lords Mobile dalam satu tempat. Order RSS, layanan bot, dan dukungan pelanggan dengan pengalaman yang praktis.</p>
           <div className="hero-actions">
-            <a className="primary-cta" href="https://order.ajra.store">ORDER RSS <span></span></a>
+            <a className="primary-cta" href="/order-rss">ORDER RSS <span></span></a>
             <a className="secondary-cta" href="#layanan">JELAJAHI LAYANAN <span>↓</span></a>
           </div>
           <div className="hero-proof"><span>LORDS MOBILE SERVICE</span><span>CUSTOMER SUPPORT</span></div>
@@ -151,12 +149,12 @@ export default function Home() {
         <div className="homepage-panel popular-panel reveal-on-scroll">
           <div className="section-heading"><div><span className="section-kicker">POPULAR SERVICES</span><h2>PRODUK <em>POPULER.</em></h2></div><p>Layanan yang paling sering digunakan pelanggan AJRASTORE.</p></div>
           <div className="popular-grid">
-            {products.filter((p) => p.popular).map((product) => <a className="popular-card reveal-item" href={product.slug === "rss-otomatis-24-jam" ? "https://order.ajra.store" : "/pasang-bot"} key={product.slug}><div className="popular-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><b>LIHAT LAYANAN ↗</b></div></a>)}
+            {products.filter((p) => p.popular).map((product) => <a className="popular-card reveal-item" href={product.slug === "rss-otomatis-24-jam" ? "/order-rss" : "/pasang-bot"} key={product.slug}><div className="popular-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><b>LIHAT LAYANAN ↗</b></div></a>)}
           </div>
         </div>
         <div className="homepage-panel catalog-panel reveal-on-scroll">
           <div className="section-heading catalog-heading"><div><span className="section-kicker">AJRASTORE CATALOG</span><h2>KATALOG <em>PRODUK.</em></h2></div><p>Pilih kategori dan layanan sesuai kebutuhan akunmu.</p></div>
-          {(["RSS", "GEMS", "BOT", "FULL PRISON", "JASA GB KILLS"] as const).map((category) => <div className="catalog-category" key={category}><h3>{category}</h3><div className="catalog-grid">{products.filter((p) => p.category === category).map((product) => <a className="catalog-card reveal-item" href={`/produk/${product.slug}`} key={product.slug}><div className="catalog-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 50vw, 30vw" /></div><span className="catalog-product-title">{product.name}</span></a>)}</div></div>)}
+          {(["RSS", "BOT", "FULL PRISON", "JASA GB KILLS"] as const).map((category) => <div className="catalog-category" key={category}><h3>{category}</h3><div className="catalog-grid">{products.filter((p) => p.category === category).map((product) => <a className="catalog-card reveal-item" href={`/produk/${product.slug}`} key={product.slug}><div className="catalog-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 50vw, 30vw" /></div><span className="catalog-product-title">{product.name}</span></a>)}</div></div>)}
         </div>
       </section>
 
@@ -203,7 +201,7 @@ export default function Home() {
 
       <section className="closing-cta section-shell reveal-on-scroll">
         <div><span className="section-kicker">READY TO GET STARTED?</span><h2>LET’S MAKE YOUR<br /><em>NEXT MOVE.</em></h2></div>
-        <a className="primary-cta" href="https://order.ajra.store">MULAI ORDER RSS <span></span></a>
+        <a className="primary-cta" href="/order-rss">MULAI ORDER RSS <span></span></a>
       </section>
 
       <section className="partner-marquee" aria-label="Layanan dan metode pembayaran">

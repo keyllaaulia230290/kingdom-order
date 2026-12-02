@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Snowfall from "./snowfall";
-import SiteHeader from "./site-header";
-import SiteFooter from "./site-footer";
+import ConditionalChrome from "./conditional-chrome";
+import ConditionalFooter from "./conditional-footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><Snowfall /><SiteHeader />{children}<SiteFooter /></body>
+      <body className="min-h-full flex flex-col"><ConditionalChrome />{children}<ConditionalFooter /></body>
     </html>
   );
 }

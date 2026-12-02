@@ -1,4 +1,4 @@
-export type ProductCategory =
+﻿export type ProductCategory =
   | "RSS"
   | "GEMS"
   | "BOT"
@@ -27,24 +27,6 @@ export const catalogProducts: ProductDefinition[] = [
     popular: true,
   },
   {
-    slug: "rss-manual",
-    name: "RSS MANUAL",
-    category: "RSS",
-    description: "Pemesanan RSS manual dengan input lokasi dan pilihan paket.",
-    image: "/products/game-art-2-1.webp",
-    priceLabel: "Mulai Rp5.000",
-    checkoutType: "rss-manual",
-  },
-  {
-    slug: "gems-gift-items",
-    name: "GEMS BY GIFT ITEMS",
-    category: "GEMS",
-    description: "Produk Gems melalui Gift Items.",
-    image: "/products/game-art-3-1.webp",
-    priceLabel: "Coming Soon",
-    comingSoon: true,
-  },
-  {
     slug: "bot-bank-farm",
     name: "BOT BANK / FARM",
     category: "BOT",
@@ -63,26 +45,8 @@ export const catalogProducts: ProductDefinition[] = [
     checkoutType: "bot-help",
   },
   {
-    slug: "bot-tracker",
-    name: "BOT TRACKER",
-    category: "BOT",
-    description: "Fitur pelacakan bot — segera hadir.",
-    image: "/products/game-art-1-2.webp",
-    priceLabel: "Coming Soon",
-    comingSoon: true,
-  },
-  {
-    slug: "jasa-grim-reaper",
-    name: "JASA GRIM REAPER",
-    category: "BOT",
-    description: "Layanan Grim Reaper — segera hadir.",
-    image: "/products/game-art-2-2.webp",
-    priceLabel: "Coming Soon",
-    comingSoon: true,
-  },
-  {
     slug: "full-prison-manual",
-    name: "FULL PRISON — ATTACK MANUAL",
+    name: "FULL PRISON â€” ATTACK MANUAL",
     category: "FULL PRISON",
     description:
       "Jasa Full In Penjara sesuai target pelanggan agar Altar tetap aktif.",
@@ -92,7 +56,7 @@ export const catalogProducts: ProductDefinition[] = [
   },
   {
     slug: "full-prison-auto",
-    name: "FULL PRISON — AUTO ATTACK",
+    name: "FULL PRISON â€” AUTO ATTACK",
     category: "FULL PRISON",
     description: "Layanan Auto Attack akan tersedia pada pembaruan berikutnya.",
     image: "/products/game-art-2-3.webp",
@@ -101,7 +65,7 @@ export const catalogProducts: ProductDefinition[] = [
   },
   {
     slug: "gb-kills-manual",
-    name: "GB KILLS — ATTACK SENDIRI",
+    name: "GB KILLS â€” ATTACK SENDIRI",
     category: "JASA GB KILLS",
     description: "Jasa menambah kills secara instan tanpa harus mencari musuh.",
     image: "/products/game-art-1-4.webp",
@@ -110,7 +74,7 @@ export const catalogProducts: ProductDefinition[] = [
   },
   {
     slug: "gb-kills-auto",
-    name: "GB KILLS — ATTACK OTOMATIS",
+    name: "GB KILLS â€” ATTACK OTOMATIS",
     category: "JASA GB KILLS",
     description:
       "Layanan Attack Otomatis akan tersedia pada pembaruan berikutnya.",
@@ -120,47 +84,23 @@ export const catalogProducts: ProductDefinition[] = [
   },
 ];
 
-export const rssManualPackages = [
-  { code: "4B Food", price: 5000, resources: "4B Food" },
-  {
-    code: "44444",
-    price: 10000,
-    resources: "4B Food, 4B Batu, 4B Kayu, 4B Bijih, 4B Gold",
-  },
-  {
-    code: "44442",
-    price: 9000,
-    resources: "4B Food, 4B Batu, 4B Kayu, 4B Bijih, 2B Gold",
-  },
-  {
-    code: "44440",
-    price: 8000,
-    resources: "4B Food, 4B Batu, 4B Kayu, 4B Bijih",
-  },
-  {
-    code: "22222",
-    price: 8000,
-    resources: "2B Food, 2B Batu, 2B Kayu, 2B Bijih, 2B Gold",
-  },
-  {
-    code: "22221",
-    price: 7000,
-    resources: "2B Food, 2B Batu, 2B Kayu, 2B Bijih, 1B Gold",
-  },
-];
-
+export const rssManualPackages: {
+  code: string;
+  resources: string;
+  price: number;
+}[] = [];
 export const botHelpPackages = [
   {
     code: "auto-help-only",
     name: "Auto Help Only",
     price: 75000,
-    details: "30 Bot • Semua Kingdom • Auto Help",
+    details: "30 Bot â€¢ Semua Kingdom â€¢ Auto Help",
   },
   {
     code: "full-features",
     name: "Full Features",
     price: 150000,
-    details: "30 Bot • Kingdom 1–1950 • Seluruh fitur Bot Help",
+    details: "30 Bot â€¢ Kingdom 1â€“1950 â€¢ Seluruh fitur Bot Help",
   },
 ];
 
@@ -177,3 +117,4 @@ export function parseTargetLine(input: string) {
     y: Number(match[5]),
   };
 }
+
