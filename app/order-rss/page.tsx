@@ -574,7 +574,19 @@ export default function Home() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || result.message || "Checkout gagal.");
+        const details = result.details?.fieldErrors;
+        const detailText = details
+          ? Object.entries(details)
+              .map(
+                ([field, errors]) =>
+                  `${field}: ${(errors as string[]).join(", ")}`,
+              )
+              .join(" | ")
+          : "";
+
+        throw new Error(
+          detailText || result.error || result.message || "Checkout gagal.",
+        );
       }
 
       if (!result.paymentReady || !result.transactionId) {
