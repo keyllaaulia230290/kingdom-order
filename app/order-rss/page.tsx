@@ -865,9 +865,11 @@ export default function Home() {
                 className="secondary mt-3 w-full"
                 onClick={() => {
                   if (targetRead) {
-                    setStep("packages");
-                    void loadProducts(data.kingdom);
-                  } else setNotice("Tempel dan baca target terlebih dahulu.");
+                    setAccepted(false);
+                    setRulesOpen(true);
+                  } else {
+                    setNotice("Tempel dan baca target terlebih dahulu.");
+                  }
                 }}
               >
                 Lanjut Pilih Paket
