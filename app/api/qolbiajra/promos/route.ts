@@ -45,7 +45,7 @@ export async function GET() {
     }
 
     const { data, error } = await supabase()
-      .from("promo_codes")
+      .schema("rss").from("promo_codes")
       .select("*")
       .order("code", { ascending: true });
 
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data, error } = await supabase()
-      .from("promo_codes")
+      .schema("rss").from("promo_codes")
       .insert({
         ...promo,
         usage_count: 0,
@@ -151,7 +151,7 @@ export async function PATCH(request: NextRequest) {
       typeof payload.is_active === "boolean"
     ) {
       const { data, error } = await supabase()
-        .from("promo_codes")
+        .schema("rss").from("promo_codes")
         .update({
           is_active: payload.is_active,
         })
@@ -190,7 +190,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const { data, error } = await supabase()
-      .from("promo_codes")
+      .schema("rss").from("promo_codes")
       .update(parsed.data)
       .eq("id", id.data)
       .select("*")
@@ -234,7 +234,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     const { error } = await supabase()
-      .from("promo_codes")
+      .schema("rss").from("promo_codes")
       .delete()
       .eq("id", id.data);
 

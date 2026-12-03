@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_KINGDOM = 1940;
+const MAX_KINGDOM = 2011;
 
 type ScanResult = {
   isGameLocation: boolean;
@@ -200,12 +200,12 @@ Ketentuan:
       });
     }
 
-    if (kingdom < 1 || kingdom > MAX_KINGDOM) {
+    if (kingdom < 1 || kingdom > MAX_KINGDOM || kingdom === 2000) {
       return NextResponse.json({
         success: false,
         valid: false,
         unsupportedKingdom: true,
-        message: `KD ${kingdom} tidak tersedia. AJRASTORE hanya melayani KD 1–${MAX_KINGDOM}.`,
+        message: `KD ${kingdom} tidak tersedia. AJRASTORE melayani KD 1–1959, 1960–1999, dan 2001–2011.`,
       });
     }
 

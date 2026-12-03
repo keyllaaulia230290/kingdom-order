@@ -14,7 +14,7 @@ const schema = z.object({
 export async function GET() {
   if (!(await isQolbiAjraAuthorized())) return NextResponse.json({ error: "Tidak memiliki akses." }, { status: 403 });
   const db = getSupabaseAdmin();
-  const { data, error } = await db.from("site_settings").select("setting_key,setting_value");
+  const { data, error } = await db.schema("rss").from("site_settings").select("setting_key,setting_value");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const values = Object.fromEntries((data || []).map((row) => [row.setting_key, row.setting_value]));
   return NextResponse.json({ settings: {
@@ -43,7 +43,7 @@ export async function PATCH(request: NextRequest) {
     { setting_key: "max_kingdom", setting_value: 2011 },
     ...Object.entries(parsed.data).filter(([key]) => key.startsWith("member_") || key.startsWith("deposit_") || key === "minimum_deposit").map(([setting_key, setting_value]) => ({ setting_key, setting_value })),
   ];
-  const { error } = await db.from("site_settings").upsert(rows.map((r) => ({ ...r, updated_at: new Date().toISOString() })), { onConflict: "setting_key" });
+  const { error } = await db.schema("rss").from("site_settings").upsert(rows.map((r) => ({ ...r, updated_at: new Date().toISOString() })), { onConflict: "setting_key" });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ success: true, settings: parsed.data });
 }

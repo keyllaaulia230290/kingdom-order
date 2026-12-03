@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const db = getSupabaseAdmin();
-    const { data, error } = await db.from("site_settings").select("setting_value").eq("setting_key", "maintenance_mode").maybeSingle();
+    const { data, error } = await db.schema("rss").from("site_settings").select("setting_value").eq("setting_key", "maintenance_mode").maybeSingle();
     if (error) throw error;
     const value = data?.setting_value ?? { enabled: false };
     return NextResponse.json({ maintenance: value }, { headers: { "Cache-Control": "no-store" } });

@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     if (section === 'finance') {
       const [txResult, expenseResult, orderResult, productResult] = await Promise.all([
         db.schema("rss").from('transactions').select('id,order_number,total,payment_status,created_at,paid_at').order('created_at', { ascending: false }).limit(1000),
-        db.from('expenses').select('*').order('spent_at', { ascending: false }).limit(500),
+        db.schema("rss").from("expenses").select('*').order('spent_at', { ascending: false }).limit(500),
         db.schema("rss").from('orders').select('transaction_id,product_code,quantity').limit(5000),
         db.schema("rss").from('products').select('code,cost_price'),
       ]);
