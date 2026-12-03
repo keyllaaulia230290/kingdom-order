@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { submitPaidTransactionToJualanRss } from "@/lib/jualanrss";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -95,13 +94,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Pembayaran belum dapat dikonfirmasi secara atomik. Webhook boleh dicoba ulang." }, { status: 500 });
     }
     paymentConfirmed = true;
-    // Supplier Coin is charged only after the customer QRIS payment is confirmed.
-    // Supplier failures are recorded for admin review; they must not undo a paid transaction.
-    try {
-      await submitPaidTransactionToJualanRss(db, tx.id);
-    } catch (supplierError) {
-      console.error("JualanRSS submission needs admin review", supplierError);
-    }
+    // Paid orders are queued atomically for the Playwright redeem worker.
   } else {
     const nextStatus = eventName === "payment.expired" ? "expired" : "failed";
     const { error: updateError } = await db.schema("rss").from("transactions")

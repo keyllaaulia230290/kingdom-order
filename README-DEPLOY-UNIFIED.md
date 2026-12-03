@@ -130,3 +130,14 @@ Run `supabase/UPDATE-ALL-LIST-2026-12-02.sql` in the main Supabase SQL Editor af
 `NEXT_PUBLIC_SITE_URL=https://www.ajra.store`
 `AJRA_ADMIN_EMAILS=ajra12684@gmail.com`
 Keep `AJRA_ADMIN_API_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` server-side only. Do not put either in a `NEXT_PUBLIC_` variable.
+
+
+## Supplier JualanRSS Redeem Worker (Playwright)
+
+Sistem supplier API order langsung telah diganti untuk order RSS dengan worker redeem-code. Setelah QRIS webhook atau JraPay mengonfirmasi pembayaran, `rss.confirm_transaction_paid` memasukkan order ke `rss.supplier_jobs`. Admin mengelola satu redeem code aktif per produk (44444, 44442, 44440, 22222) di `/qolbiajra/supplier-keys`; setiap kode memiliki kuota 20 penggunaan dan disimpan terenkripsi.
+
+Sebelum deploy aplikasi, jalankan SQL `supabase/009_supplier_redeem_worker.sql` pada Supabase utama setelah `RSS-SCHEMA-JRAPAY-FIX.sql`. Jangan menjalankan migrasi pada project database lain. Tambahkan `SUPPLIER_KEY_ENCRYPTION_SECRET` ke environment aplikasi dan worker; gunakan nilai hex 64 karakter yang sama di keduanya.
+
+Worker berada di `supplier-worker/` dan harus dijalankan pada VPS terpisah (Playwright Chromium tidak dijalankan di request web/Cloudflare). Lihat `supplier-worker/README.md` untuk instalasi. Worker memakai service-role key di VPS, membuka satu page baru per order, jeda 5 detik antar langkah, melewati field Your Name/Contact, menunggu teks `Order placed!`, mencatat nomor order supplier, lalu menutup page. Timeout/hasil ambigu masuk `MANUAL_REVIEW` dan tidak di-retry otomatis untuk mencegah redeem ganda.
+
+Setelah migrasi, masukkan redeem code supplier untuk tiap produk melalui Admin Qolbi Ajra. Uji satu order kecil dahulu. Jangan aktifkan worker produksi sebelum environment, kuota kode, dan hasil uji diverifikasi.

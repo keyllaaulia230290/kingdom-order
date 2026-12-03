@@ -7,6 +7,7 @@ import {
   decryptSupplierKey,
 } from "@/lib/supplier-key-crypto";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const PRODUCTS = ["44444", "44442", "44440", "22222"];
@@ -22,7 +23,7 @@ export async function GET() {
   try {
     const db = getSupabaseAdmin();
 
-    const { data, error } = await db
+    const { data, error } = await db.schema("rss")
       .from("supplier_keys")
       .select(
         "id,product_code,max_uses,used_uses,is_active,created_at,updated_at",
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
 
     const db = getSupabaseAdmin();
 
-    const { data: oldKey, error: readError } = await db
+    const { data: oldKey, error: readError } = await db.schema("rss")
       .from("supplier_keys")
       .select("id,key_ciphertext,max_uses,used_uses")
       .eq("product_code", productCode)
@@ -135,7 +136,7 @@ export async function POST(request: NextRequest) {
 
     const ciphertext = encryptSupplierKey(plainKey);
 
-    const { data: result, error: rotateError } = await db.rpc(
+    const { data: result, error: rotateError } = await db.schema("rss").rpc(
       "rotate_supplier_key",
       {
         p_product_code: productCode,

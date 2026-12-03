@@ -1,0 +1,11 @@
+{
+  "name": "ajrastore-jualanrss-redeem-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.4",
+    "playwright": "^1.56.1"
+  }
+}

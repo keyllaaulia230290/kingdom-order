@@ -62,7 +62,7 @@ const nav = [
   { href: "/qolbiajra/products", label: "Produk & Harga", icon: Package },
   { href: "/qolbiajra/promos", label: "Kode Diskon", icon: TicketPercent },
   { href: "/qolbiajra/maintenance", label: "Maintenance Mode", icon: Wrench },
-  { href: "/qolbiajra/supplier-keys", label: "Supplier Keys", icon: KeyRound },
+  { href: "/qolbiajra/supplier-keys", label: "Supplier Case", icon: KeyRound },
   { href: "/qolbiajra/worker", label: "Worker Monitor", icon: Activity },
   { href: "/qolbiajra/finance", label: "Keuangan", icon: Wallet },
   { href: "/qolbiajra/settings", label: "Pengaturan", icon: Settings },
@@ -233,13 +233,13 @@ export default function QolbiAjraDashboard({
       const json = await res.json();
 
       if (!res.ok) {
-        throw new Error(json.error || "Gagal mengambil supplier keys.");
+        throw new Error(json.error || "Gagal mengambil redeem codes.");
       }
 
       setSupplierKeys(json.data || []);
     } catch (e) {
       setSupplierMessage(
-        e instanceof Error ? e.message : "Gagal mengambil supplier keys.",
+        e instanceof Error ? e.message : "Gagal mengambil redeem codes.",
       );
     } finally {
       setSupplierLoading(false);
@@ -258,13 +258,13 @@ export default function QolbiAjraDashboard({
     const key = supplierInputs[productCode]?.trim();
 
     if (!key) {
-      setSupplierMessage("Masukkan supplier key terlebih dahulu.");
+      setSupplierMessage("Masukkan redeem code terlebih dahulu.");
       return;
     }
 
     if (
       !window.confirm(
-        `Simpan atau ganti supplier key untuk produk ${productCode}?`,
+        `Simpan atau ganti redeem code untuk produk ${productCode}?`,
       )
     ) {
       return;
@@ -297,13 +297,13 @@ export default function QolbiAjraDashboard({
       }));
 
       setSupplierMessage(
-        json.warning || `Supplier key produk ${productCode} berhasil disimpan.`,
+        json.warning || `Redeem code produk ${productCode} berhasil disimpan.`,
       );
 
       await loadSupplierKeys();
     } catch (e) {
       setSupplierMessage(
-        e instanceof Error ? e.message : "Gagal menyimpan supplier key.",
+        e instanceof Error ? e.message : "Gagal menyimpan redeem code.",
       );
     } finally {
       setSupplierSaving("");
@@ -542,11 +542,11 @@ export default function QolbiAjraDashboard({
 
                   <div>
                     <h2 className="text-lg font-bold">
-                      Pengelolaan Supplier Keys
+                      Pengelolaan Supplier Case
                     </h2>
 
                     <p className="text-sm text-slate-400">
-                      Kelola key supplier untuk setiap produk AJRASTORE.
+                      Kelola satu redeem code JualanRSS untuk setiap produk AJRASTORE. Setiap kode berlaku untuk semua Kingdom.
                     </p>
                   </div>
                 </div>
@@ -604,7 +604,7 @@ export default function QolbiAjraDashboard({
 
               {supplierLoading ? (
                 <div className="rounded-2xl border border-slate-800 bg-[#0d1b2d] p-10 text-center text-slate-400">
-                  Memuat supplier keys...
+                  Memuat redeem codes...
                 </div>
               ) : (
                 <div className="grid gap-4 lg:grid-cols-2">
@@ -688,8 +688,8 @@ export default function QolbiAjraDashboard({
                             className="text-sm font-semibold"
                           >
                             {status === "BELUM ADA KEY"
-                              ? "Masukkan Supplier Key"
-                              : "Masukkan Key Pengganti"}
+                              ? "Masukkan Redeem Code"
+                              : "Masukkan Redeem Code Pengganti"}
                           </label>
 
                           <input
@@ -703,7 +703,7 @@ export default function QolbiAjraDashboard({
                                 [code]: e.target.value,
                               }))
                             }
-                            placeholder="Masukkan key supplier..."
+                            placeholder="Masukkan redeem code JualanRSS..."
                             className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-cyan-500"
                           />
 
@@ -720,8 +720,8 @@ export default function QolbiAjraDashboard({
                             {supplierSaving === code
                               ? "Menyimpan..."
                               : status === "BELUM ADA KEY"
-                                ? "Simpan Supplier Key"
-                                : "Ganti Supplier Key"}
+                                ? "Simpan Redeem Code"
+                                : "Ganti Redeem Code"}
                           </button>
                         </div>
                       </div>

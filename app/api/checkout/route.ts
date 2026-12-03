@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getSupabaseServer } from "@/lib/supabase-server";
-import { submitPaidTransactionToJualanRss } from "@/lib/jualanrss";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -353,12 +352,7 @@ export async function POST(request: Request) {
         );
       }
 
-      // JraPay was debited successfully. Submit supplier orders now; the helper is idempotent.
-      try {
-        await submitPaidTransactionToJualanRss(db, transaction.id);
-      } catch (supplierError) {
-        console.error("JualanRSS submission needs admin review", supplierError);
-      }
+      // Paid orders are queued by rss.pay_order_with_jrapay for the Playwright redeem worker.
       const { data: paidOrders } = await db
         .schema("rss")
         .from("orders")
