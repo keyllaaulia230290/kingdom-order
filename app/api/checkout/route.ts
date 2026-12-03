@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getSupabaseServer } from "@/lib/supabase-server";
+import { getBuatQrisConfig } from "@/lib/buatqris-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ const schema = z.object({
   items: z
     .array(
       z.object({
-        productCode: z.enum(["44444", "44442", "44440", "22222"]),
+        productCode: z.string().trim().min(1).max(80),
         screenshotPath: z.string().max(500).nullable().optional(),
         data: z.object({
           player: z.string().trim().min(1).max(100),
@@ -207,11 +208,9 @@ export async function POST(request: Request) {
         { status: 401 },
       );
     }
-    const accountId = process.env.BUATQRIS_ACCOUNT_ID;
-    const secretToken = process.env.BUATQRIS_SECRET_TOKEN;
-    if (paymentMethod === "qris" && (!accountId || !secretToken)) {
-      throw new Error("Konfigurasi BuatQRIS belum lengkap.");
-    }
+    const qrisConfig = paymentMethod === "qris" ? getBuatQrisConfig() : null;
+    const accountId = qrisConfig?.accountId;
+    const secretToken = qrisConfig?.secretToken;
 
     // 6. Buat nomor pesanan.
     const orderNumber =
@@ -424,7 +423,7 @@ export async function POST(request: Request) {
     });
 
     const response = await fetch(
-      process.env.BUATQRIS_BASE_URL || "https://api.buatqris.site",
+      qrisConfig?.baseUrl || "https://api.buatqris.site",
       {
         method: "POST",
         headers: {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getBuatQrisConfig } from "@/lib/buatqris-config";
 
 export async function POST(request: Request) {
   try {
@@ -18,8 +19,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const accountId = process.env.BQ_ACCOUNT_ID;
-    const secretToken = process.env.BQ_SECRET_TOKEN;
+    const { accountId, secretToken, baseUrl } = getBuatQrisConfig();
 
     if (!accountId || !secretToken) {
       return NextResponse.json(
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     const response = await fetch(
-      "https://api.buatqris.site",
+      baseUrl,
       {
         method: "POST",
         headers: {

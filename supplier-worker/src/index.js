@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
 import crypto from 'node:crypto';
+import os from 'node:os';
 
 const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPPLIER_KEY_ENCRYPTION_SECRET'];
 for (const name of required) if (!process.env[name]) throw new Error(`Environment ${name} belum diisi.`);
@@ -10,6 +11,7 @@ const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_R
 const redeemUrl = process.env.JUALANRSS_REDEEM_URL || 'https://jualanrss.com/redeem';
 const pollMs = Math.max(3000, Number(process.env.WORKER_POLL_MS || 5000));
 const headless = process.env.HEADLESS !== 'false';
+const workerId = process.env.WORKER_ID || `ajrastore-${os.hostname()}`;
 const delay = (ms = 5000) => new Promise(resolve => setTimeout(resolve, ms));
 
 function decryptSupplierKey(value) {
@@ -19,6 +21,11 @@ function decryptSupplierKey(value) {
   const decipher = crypto.createDecipheriv('aes-256-gcm', Buffer.from(process.env.SUPPLIER_KEY_ENCRYPTION_SECRET, 'hex'), Buffer.from(iv, 'hex'));
   decipher.setAuthTag(Buffer.from(tag, 'hex'));
   return Buffer.concat([decipher.update(Buffer.from(encrypted, 'hex')), decipher.final()]).toString('utf8');
+}
+
+async function heartbeat(status = 'online', currentOrderId = null) {
+  const { error } = await db.schema('rss').from('worker_heartbeats').upsert({ worker_id: workerId, status, current_order_id: currentOrderId, last_seen_at: new Date().toISOString(), metadata: { pid: process.pid, host: os.hostname() } }, { onConflict: 'worker_id' });
+  if (error) throw error;
 }
 
 async function finish(orderId, status, supplierOrderId = null, error = null) {
@@ -79,6 +86,7 @@ async function visibleTextInputs(page) {
 
 async function redeemOne(browser, job) {
   const orderId = job.order_id;
+  await heartbeat('processing', orderId);
   let page;
   let confirmClicked = false;
   try {
@@ -115,9 +123,13 @@ async function redeemOne(browser, job) {
     confirmClicked = true;
 
     // Never auto-retry an ambiguous submission: check for the supplier success screen.
-    await page.getByText(/Order placed!/i).waitFor({ state: 'visible', timeout: 90000 });
-    const body = await page.locator('body').innerText();
-    const number = body.match(/Order number\s*#?\s*([A-Z0-9-]+)/i)?.[1] || null;
+    const successHeading = page.locator('h3[data-i18n="successTitle"]');
+    await successHeading.waitFor({ state: 'visible', timeout: 90000 });
+    const successText = await successHeading.innerText();
+    if (!/Order placed!/i.test(successText)) throw new Error('Halaman sukses belum mengonfirmasi Order placed!.');
+    const successContainer = successHeading.locator('xpath=..');
+    const successBody = await successContainer.innerText().catch(() => successHeading.locator('xpath=../..').innerText());
+    const number = successBody.match(/Order number\s*#?\s*([A-Z0-9-]+)/i)?.[1] || null;
     await finish(orderId, 'submitted', number ? `#${number}` : 'ORDER_PLACED', null);
     console.log(`[OK] ${orderId} => ${number ? `#${number}` : 'Order placed'}`);
   } catch (error) {
@@ -137,6 +149,7 @@ async function redeemOne(browser, job) {
     } catch (finishError) { console.error('[FATAL] Gagal mencatat status worker:', finishError); }
     console.error(`[MANUAL_REVIEW] ${orderId}: ${message}`);
   } finally {
+    try { await heartbeat('online', null); } catch (heartbeatError) { console.error('[HEARTBEAT_ERROR]', heartbeatError); }
     if (page) {
       try { await page.context().close(); } catch {}
     }
@@ -145,9 +158,11 @@ async function redeemOne(browser, job) {
 
 async function main() {
   const browser = await chromium.launch({ headless, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-  console.log(`[WORKER] Online. Poll ${pollMs}ms; target ${redeemUrl}`);
+  console.log(`[WORKER] Online (${workerId}). Poll ${pollMs}ms; target ${redeemUrl}`);
+  await heartbeat('online', null);
+  const heartbeatTimer = setInterval(() => heartbeat('online', null).catch((error) => console.error('[HEARTBEAT_ERROR]', error)), 30000);
   let stopping = false;
-  const stop = async () => { stopping = true; try { await browser.close(); } catch {} process.exit(0); };
+  const stop = async () => { stopping = true; clearInterval(heartbeatTimer); try { await heartbeat('offline', null); } catch {} try { await browser.close(); } catch {} process.exit(0); };
   process.on('SIGINT', stop); process.on('SIGTERM', stop);
   while (!stopping) {
     try {

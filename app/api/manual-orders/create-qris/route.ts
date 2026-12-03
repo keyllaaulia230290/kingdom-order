@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { botHelpPackages, catalogProducts, parseTargetLine, rssManualPackages } from "@/lib/catalog";
+import { getBuatQrisConfig } from "@/lib/buatqris-config";
 
 const adminDb = () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -87,18 +88,18 @@ export async function POST(request: Request) {
     let discount = 0;
     let promoId: string | null = null;
     if (promoCode) {
-      const { data: promo, error: promoError } = await db.from("promo_codes").select("id,discount_type,discount_value,is_active,starts_at,ends_at,max_uses,used_count").eq("code", promoCode).maybeSingle();
+      const { data: promo, error: promoError } = await db.from("promo_codes").select("id,discount_type,discount_value,is_active,starts_at,ends_at,max_uses,used_count,max_discount,min_purchase").eq("code", promoCode).maybeSingle();
       if (promoError || !promo || !promo.is_active) throw new Error("Kode promo tidak valid atau tidak aktif.");
       const now = Date.now();
       if ((promo.starts_at && new Date(promo.starts_at).getTime() > now) || (promo.ends_at && new Date(promo.ends_at).getTime() < now) || (promo.max_uses !== null && promo.used_count >= promo.max_uses)) throw new Error("Kode promo sudah tidak berlaku.");
+      if (subtotal < Number(promo.min_purchase || 0)) throw new Error(`Minimal transaksi untuk promo ini Rp${Number(promo.min_purchase || 0).toLocaleString("id-ID")}.`);
       discount = promo.discount_type === "percent" ? Math.floor(subtotal * Number(promo.discount_value) / 100) : Math.min(subtotal, Number(promo.discount_value));
+      if (promo.max_discount !== null && promo.max_discount !== undefined) discount = Math.min(discount, Number(promo.max_discount));
       promoId = promo.id;
     }
     const amount = Math.max(1, subtotal - discount);
-    const accountId = process.env.BQ_ACCOUNT_ID;
-    const secretToken = process.env.BQ_SECRET_TOKEN;
-    if (!accountId || !secretToken) throw new Error("Konfigurasi BuatQris belum lengkap.");
-    const providerResponse = await fetch("https://api.buatqris.site", {
+    const { accountId, secretToken, baseUrl } = getBuatQrisConfig();
+    const providerResponse = await fetch(baseUrl, {
       method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ action: "api_create_qris", account_id: accountId, secret_token: secretToken, amount: String(amount), description: `AJRASTORE ${product.name} - ${name}`, qris_method: "qris_two" }),
       cache: "no-store",

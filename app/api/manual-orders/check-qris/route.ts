@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { queueWhatsAppNotification } from "@/lib/whatsapp";
+import { getBuatQrisConfig } from "@/lib/buatqris-config";
 
 export async function POST(request: Request) {
   try {
     const { transactionId: raw } = await request.json();
     const transactionId = String(raw || "").trim();
     if (!transactionId) return NextResponse.json({ success: false, error: "Transaction ID wajib diisi." }, { status: 400 });
-    const accountId = process.env.BQ_ACCOUNT_ID;
-    const secretToken = process.env.BQ_SECRET_TOKEN;
+    const { accountId, secretToken, baseUrl } = getBuatQrisConfig();
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!accountId || !secretToken || !url || !serviceKey) throw new Error("Konfigurasi server belum lengkap.");
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const { data: order, error: findError } = await db.from("manual_orders").select("id,payment_status,work_status,promo_id,customer_name,whatsapp,product_name,amount,details,created_at").eq("transaction_id", transactionId).maybeSingle();
     if (findError || !order) throw new Error("Pesanan transaksi tidak ditemukan.");
     if (order.payment_status === "paid") return NextResponse.json({ success: true, data: { status: "paid", workStatus: order.work_status } });
-    const providerResponse = await fetch("https://api.buatqris.site", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "api_check_status", account_id: accountId, secret_token: secretToken, transaction_id: transactionId }), cache: "no-store" });
+    const providerResponse = await fetch(baseUrl, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "api_check_status", account_id: accountId, secret_token: secretToken, transaction_id: transactionId }), cache: "no-store" });
     const provider = await providerResponse.json();
     if (!providerResponse.ok || !provider.success) throw new Error(provider.message || "Gagal memeriksa status pembayaran.");
     const rawStatus = String(provider.data?.status || "pending").toLowerCase();

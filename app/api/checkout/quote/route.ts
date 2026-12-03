@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getSupabaseServer } from "@/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
-const schema = z.object({ items: z.array(z.object({ productCode: z.enum(["44444", "44442", "44440", "22222"]), kingdom: z.number().int().min(1).max(2011) })).min(1).max(20), promo: z.string().trim().max(40).optional().default("") });
+const schema = z.object({ items: z.array(z.object({ productCode: z.string().trim().min(1).max(80), kingdom: z.number().int().min(1).max(2011).refine((v) => v !== 2000, "KD 2000 tidak tersedia.") })).min(1).max(20), promo: z.string().trim().max(40).optional().default("") });
 export async function POST(request: Request) {
   try {
     const parsed = schema.safeParse(await request.json());

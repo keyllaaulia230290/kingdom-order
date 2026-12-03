@@ -1,4 +1,4 @@
-﻿export type ProductCategory =
+export type ProductCategory =
   | "RSS"
   | "GEMS"
   | "BOT"
@@ -46,7 +46,7 @@ export const catalogProducts: ProductDefinition[] = [
   },
   {
     slug: "full-prison-manual",
-    name: "FULL PRISON â€” ATTACK MANUAL",
+    name: "FULL PRISON — ATTACK MANUAL",
     category: "FULL PRISON",
     description:
       "Jasa Full In Penjara sesuai target pelanggan agar Altar tetap aktif.",
@@ -56,7 +56,7 @@ export const catalogProducts: ProductDefinition[] = [
   },
   {
     slug: "full-prison-auto",
-    name: "FULL PRISON â€” AUTO ATTACK",
+    name: "FULL PRISON — AUTO ATTACK",
     category: "FULL PRISON",
     description: "Layanan Auto Attack akan tersedia pada pembaruan berikutnya.",
     image: "/products/game-art-2-3.webp",
@@ -65,7 +65,7 @@ export const catalogProducts: ProductDefinition[] = [
   },
   {
     slug: "gb-kills-manual",
-    name: "GB KILLS â€” ATTACK SENDIRI",
+    name: "GB KILLS — ATTACK SENDIRI",
     category: "JASA GB KILLS",
     description: "Jasa menambah kills secara instan tanpa harus mencari musuh.",
     image: "/products/game-art-1-4.webp",
@@ -74,7 +74,7 @@ export const catalogProducts: ProductDefinition[] = [
   },
   {
     slug: "gb-kills-auto",
-    name: "GB KILLS â€” ATTACK OTOMATIS",
+    name: "GB KILLS — ATTACK OTOMATIS",
     category: "JASA GB KILLS",
     description:
       "Layanan Attack Otomatis akan tersedia pada pembaruan berikutnya.",
@@ -94,13 +94,13 @@ export const botHelpPackages = [
     code: "auto-help-only",
     name: "Auto Help Only",
     price: 75000,
-    details: "30 Bot â€¢ Semua Kingdom â€¢ Auto Help",
+    details: "30 Bot • Semua Kingdom • Auto Help",
   },
   {
     code: "full-features",
     name: "Full Features",
     price: 150000,
-    details: "30 Bot â€¢ Kingdom 1â€“1950 â€¢ Seluruh fitur Bot Help",
+    details: "30 Bot • Kingdom 1–1950 • Seluruh fitur Bot Help",
   },
 ];
 

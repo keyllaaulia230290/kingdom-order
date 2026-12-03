@@ -68,14 +68,6 @@ const nav = [
   { href: "/qolbiajra/settings", label: "Pengaturan", icon: Settings },
 ];
 
-const PRODUCT_CODES = ["44444", "44442", "44440", "22222"];
-
-const PRODUCT_NAMES: Record<string, string> = {
-  "44444": "RSS 44444",
-  "44442": "RSS 44442",
-  "44440": "RSS 44440",
-  "22222": "RSS 22222",
-};
 
 export default function QolbiAjraDashboard({
   section = "overview",
@@ -115,7 +107,7 @@ export default function QolbiAjraDashboard({
   const [heartbeats, setHeartbeats] = useState<Row[]>([]);
   const [workerLogs, setWorkerLogs] = useState<Row[]>([]);
   const [financeTransactions, setFinanceTransactions] = useState<Row[]>([]);
-  const [generalSettings, setGeneralSettings] = useState({ store_name: "AJRASTORE", support_whatsapp: "", max_kingdom: 2011, member_enabled: true, member_registration_enabled: true, member_discount_percent: 10, deposit_cashback_percent: 5, minimum_deposit: 20000, member_popup_enabled: true, member_popup_title: "Gabung Member AJRASTORE", member_popup_message: "Nikmati diskon RSS member dan cashback deposit JraPay." });
+  const [generalSettings, setGeneralSettings] = useState({ store_name: "AJRASTORE", support_whatsapp: "", max_kingdom: 2011, member_enabled: true, member_registration_enabled: true, member_discount_percent: 10, deposit_cashback_percent: 10, minimum_deposit: 20000, member_popup_enabled: true, member_popup_title: "Gabung Member AJRASTORE", member_popup_message: "Nikmati diskon RSS member dan cashback deposit JraPay." });
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [expenseForm, setExpenseForm] = useState({ category: "Server", amount: "", note: "", spent_at: new Date().toISOString().slice(0, 10) });
   const [expenseSaving, setExpenseSaving] = useState(false);
@@ -546,7 +538,7 @@ export default function QolbiAjraDashboard({
                     </h2>
 
                     <p className="text-sm text-slate-400">
-                      Kelola satu redeem code JualanRSS untuk setiap produk AJRASTORE. Setiap kode berlaku untuk semua Kingdom.
+                      Daftar produk diambil otomatis dari Master Produk. Setiap produk memiliki satu redeem code JualanRSS yang berlaku untuk semua Kingdom.
                     </p>
                   </div>
                 </div>
@@ -554,7 +546,7 @@ export default function QolbiAjraDashboard({
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <div className="rounded-xl bg-slate-900/70 p-4">
                     <p className="text-xs text-slate-400">Total Produk</p>
-                    <p className="mt-2 text-2xl font-bold">4</p>
+                    <p className="mt-2 text-2xl font-bold">{supplierKeys.length}</p>
                   </div>
 
                   <div className="rounded-xl bg-slate-900/70 p-4">
@@ -608,10 +600,8 @@ export default function QolbiAjraDashboard({
                 </div>
               ) : (
                 <div className="grid gap-4 lg:grid-cols-2">
-                  {PRODUCT_CODES.map((code) => {
-                    const item = supplierKeys.find(
-                      (key) => key.product_code === code,
-                    );
+                  {supplierKeys.map((item) => {
+                    const code = String(item.product_code);
 
                     const used = Number(item?.used_uses || 0);
                     const max = Number(item?.max_uses || 20);
@@ -638,7 +628,7 @@ export default function QolbiAjraDashboard({
                             </p>
 
                             <h3 className="mt-1 text-lg font-bold">
-                              {PRODUCT_NAMES[code]}
+                              {item.product_name || `Produk ${code}`}
                             </h3>
                           </div>
 

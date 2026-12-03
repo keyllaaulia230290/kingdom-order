@@ -11,7 +11,7 @@ export async function GET() {
       member_enabled: settings.member_enabled !== false,
       member_registration_enabled: settings.member_registration_enabled !== false,
       member_discount_percent: Number(settings.member_discount_percent ?? 10),
-      deposit_cashback_percent: Number(settings.deposit_cashback_percent ?? 5),
+      deposit_cashback_percent: Number(settings.deposit_cashback_percent ?? 10),
       member_popup_enabled: settings.member_popup_enabled !== false,
       member_popup_title: settings.member_popup_title || "Gabung Member AJRASTORE",
       member_popup_message: settings.member_popup_message || "Nikmati diskon RSS member dan cashback deposit JraPay.",

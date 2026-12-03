@@ -16,10 +16,11 @@ Wajib mengisi `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `SUPPLIER_KEY_ENC
 ## Proses
 
 - Poll antrean setiap 5 detik, satu job dalam satu waktu.
+- Mengirim heartbeat ke `rss.worker_heartbeats` setiap 30 detik agar Worker Monitor menampilkan status worker.
 - Satu job membuat satu page baru, lalu menutup browser context setelah selesai.
 - Jeda 5 detik antar langkah UI.
 - Kolom Your Name dan Contact dilewati.
-- Setelah Confirm & Redeem, worker menunggu teks `Order placed!` dan mengambil order number.
+- Setelah Confirm & Redeem, worker menunggu heading sukses `h3[data-i18n="successTitle"]` yang terlihat, lalu mengambil order number dari area konfirmasi.
 - Timeout atau hasil yang tidak pasti masuk `MANUAL_REVIEW`; tidak ada retry otomatis agar tidak terjadi redeem ganda.
 - Kuota key direservasi atomik di database: satu key per produk, maksimal 20 order.
 

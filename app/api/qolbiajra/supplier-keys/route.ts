@@ -10,7 +10,6 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PRODUCTS = ["44444", "44442", "44440", "22222"];
 
 export async function GET() {
   if (!(await isQolbiAjraAuthorized())) {
@@ -23,31 +22,23 @@ export async function GET() {
   try {
     const db = getSupabaseAdmin();
 
-    const { data, error } = await db.schema("rss")
-      .from("supplier_keys")
-      .select(
-        "id,product_code,max_uses,used_uses,is_active,created_at,updated_at",
-      )
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    const result = PRODUCTS.map((code) => {
-      const key = data?.find((item) => item.product_code === code);
+    const [{ data: products, error: productError }, { data: keys, error: keyError }] = await Promise.all([
+      db.schema("rss").from("products").select("code,name,is_active").order("code", { ascending: true }),
+      db.schema("rss").from("supplier_keys").select("id,product_code,max_uses,used_uses,is_active,created_at,updated_at").order("created_at", { ascending: false }),
+    ]);
+    if (productError) throw productError;
+    if (keyError) throw keyError;
+    const result = (products || []).filter((product) => product.is_active !== false).map((product) => {
+      const code = String(product.code);
+      const key = keys?.find((item) => item.product_code === code);
       const exhausted = Boolean(key && key.used_uses >= key.max_uses);
-
       return {
         product_code: code,
+        product_name: product.name || `Produk ${code}`,
         max_uses: key?.max_uses ?? 20,
         used_uses: key?.used_uses ?? 0,
         is_active: key?.is_active ?? false,
-        status: !key
-          ? "BELUM ADA KEY"
-          : exhausted
-            ? "HABIS"
-            : key.is_active
-              ? "SIAP"
-              : "NONAKTIF",
+        status: !key ? "BELUM ADA KEY" : exhausted ? "HABIS" : key.is_active ? "SIAP" : "NONAKTIF",
       };
     });
 
@@ -79,11 +70,8 @@ export async function POST(request: NextRequest) {
     const productCode = String(body.product_code || "");
     const plainKey = String(body.key || "").trim();
 
-    if (!PRODUCTS.includes(productCode)) {
-      return NextResponse.json(
-        { error: "Kode produk tidak valid." },
-        { status: 400 },
-      );
+    if (!productCode || productCode.length > 80) {
+      return NextResponse.json({ error: "Kode produk tidak valid." }, { status: 400 });
     }
 
     if (!plainKey || plainKey.length > 500) {
@@ -94,6 +82,9 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getSupabaseAdmin();
+    const { data: product, error: productError } = await db.schema("rss").from("products").select("code,is_active").eq("code", productCode).maybeSingle();
+    if (productError) throw productError;
+    if (!product || product.is_active === false) return NextResponse.json({ error: "Produk tidak ditemukan atau sedang nonaktif di Master Produk." }, { status: 400 });
 
     const { data: oldKey, error: readError } = await db.schema("rss")
       .from("supplier_keys")

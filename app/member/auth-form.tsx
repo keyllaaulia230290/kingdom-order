@@ -67,6 +67,6 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       <button className="member-primary" disabled={busy}>{busy ? "Memproses..." : mode === "login" ? "Masuk ke portal →" : "Daftar gratis →"}</button>
     </form>
     <p className="member-switch">{mode === "login" ? "Belum punya akun? " : "Sudah punya akun? "}<Link href={mode === "login" ? "/member/register" : "/member/login"}>{mode === "login" ? "Daftar sekarang" : "Login"}</Link></p>
-    <div className="member-perks"><span>✦ Diskon RSS 10%</span><span>✦ Cashback deposit 5%</span></div>
+    <div className="member-perks"><span>✦ Diskon RSS 10%</span><span>✦ Cashback deposit 10%</span></div>
   </div></main>;
 }

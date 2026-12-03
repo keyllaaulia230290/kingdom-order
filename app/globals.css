@@ -10115,3 +10115,16 @@ html[data-theme="dark"] .payment-ecosystem-global{background:linear-gradient(110
 }
 
 .manual-detail-grid{margin-top:18px;padding:16px;border:1px solid rgba(120,140,170,.22);border-radius:14px;background:rgba(120,140,170,.06)}.manual-detail-grid>div>b{display:block;margin-bottom:10px;font-size:11px;letter-spacing:.12em;opacity:.72}.manual-detail-grid p{display:grid;grid-template-columns:minmax(110px, .7fr) minmax(0,1.3fr);gap:12px;margin:0;padding:8px 0;border-top:1px solid rgba(120,140,170,.16);font-size:13px}.manual-detail-grid p span{text-transform:capitalize;opacity:.7}.manual-detail-grid p strong{overflow-wrap:anywhere;font-weight:600}.manual-order-card pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* AJRASTORE unified accessibility and support-widget adjustments */
+.commerce-panel h2,.commerce-panel h3,.commerce-panel label:not(.commerce-choice):not(.commerce-consent){color:#f4fbff!important}
+.commerce-panel p,.commerce-panel li,.commerce-choice span,.commerce-choice small{color:#e0efff!important}
+.commerce-choice b{color:#baf3ff!important}
+.floating-cs{right:14px!important;bottom:12px!important;width:124px!important;height:138px!important;z-index:40!important;filter:drop-shadow(0 8px 16px rgba(0,0,0,.48))!important}
+.floating-cs>img{width:104px!important;height:104px!important;border-width:2px!important;box-shadow:0 0 0 3px rgba(49,207,255,.12),0 0 20px rgba(29,177,255,.42)!important}
+.floating-cs .cs-glow{width:100px!important;height:90px!important;filter:blur(28px)!important}
+.floating-cs .cs-headset{left:34px!important;top:32px!important;bottom:auto!important;width:65px!important;height:56px!important;border-width:3px!important}
+.floating-cs .cs-headset:before,.floating-cs .cs-headset:after{top:18px!important;width:9px!important;height:19px!important}
+.floating-cs .cs-bubble{max-width:148px!important;padding:7px 9px!important;font-size:12px!important;line-height:1.2!important}
+.floating-cs .cs-online{font-size:10px!important;padding:4px 6px!important;letter-spacing:.6px!important}
+@media(max-width:640px){.floating-cs{right:8px!important;bottom:8px!important;width:108px!important;height:120px!important}.floating-cs>img{width:90px!important;height:90px!important}.floating-cs .cs-headset{left:29px!important;top:28px!important;width:57px!important;height:49px!important}.floating-cs .cs-bubble{max-width:125px!important;font-size:11px!important}.floating-cs .cs-online{font-size:9px!important}}

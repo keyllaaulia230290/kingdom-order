@@ -24,7 +24,7 @@ export async function GET() {
     member_enabled: values.member_enabled !== false,
     member_registration_enabled: values.member_registration_enabled !== false,
     member_discount_percent: Number(values.member_discount_percent ?? 10),
-    deposit_cashback_percent: Number(values.deposit_cashback_percent ?? 5),
+    deposit_cashback_percent: Number(values.deposit_cashback_percent ?? 10),
     minimum_deposit: Number(values.minimum_deposit ?? 20000),
     member_popup_enabled: values.member_popup_enabled !== false,
     member_popup_title: values.member_popup_title ?? "Gabung Member AJRASTORE",
