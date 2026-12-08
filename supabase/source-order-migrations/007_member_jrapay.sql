@@ -71,7 +71,7 @@ begin
   if not found then return jsonb_build_object('success',false,'reason','DEPOSIT_NOT_FOUND'); end if;
   if d.status='paid' then return jsonb_build_object('success',true,'duplicate',true); end if;
   if d.status <> 'waiting_payment' then return jsonb_build_object('success',false,'reason','INVALID_STATE'); end if;
-  bonus := floor(d.amount * 0.05);
+  bonus := floor(d.amount * 0.10);
   update public.wallet_deposits set status='paid', cashback=bonus, paid_at=coalesce(p_paid_at,now()) where id=d.id;
   insert into public.member_wallets(user_id,balance) values(d.user_id,d.amount+bonus)
   on conflict(user_id) do update set balance=public.member_wallets.balance+excluded.balance, updated_at=now();

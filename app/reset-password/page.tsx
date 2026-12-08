@@ -42,10 +42,10 @@ export default function ResetPasswordPage() {
   }
 
   return <main className="member-auth-shell"><section className="member-auth-card">
-    <Link href="/member/login" className="member-back">← AJRASTORE</Link>
-    <div className="member-orb">◆</div><p className="member-eyebrow">AJRASTORE MEMBER CLUB</p>
+    <Link href="/member/login" className="member-back">← AJRAGAMING</Link>
+    <div className="member-orb">◆</div><p className="member-eyebrow">AJRAGAMING MEMBER CLUB</p>
     <h1>Atur Ulang Password</h1>
-    <p className="member-muted">Buat password baru untuk akun AJRASTORE kamu.</p>
+    <p className="member-muted">Buat password baru untuk akun AJRAGAMING kamu.</p>
     {saved ? <><div className="member-auth-success">{message}</div><Link className="member-primary member-auth-button" href="/member/login">Login dengan Password Baru →</Link></> :
       <form className="member-form" onSubmit={submit}>
         <label>Password baru<input required type="password" minLength={8} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Minimal 8 karakter" /></label>

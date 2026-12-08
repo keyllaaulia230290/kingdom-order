@@ -33,6 +33,7 @@ type BotData = {
   loginVia?: string;
   email?: string;
   selectedPackage?: string;
+  promoCode?: string;
 };
 
 type QrisData = {
@@ -54,6 +55,8 @@ export default function Pembayaran() {
   const [botData, setBotData] = useState<BotData | null>(null);
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [finalAmount, setFinalAmount] = useState<number | null>(null);
 
   const price = packages[selectedPackage];
 
@@ -77,8 +80,9 @@ export default function Pembayaran() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          amount: packages[packageName],
-          description: `AJRASTORE Bot - ${packageName}`,
+          packageName,
+          promoCode,
+          description: `AJRAGAMING Bot - ${packageName}`,
         }),
       });
 
@@ -89,6 +93,7 @@ export default function Pembayaran() {
       }
 
       setQris(result.data);
+      setFinalAmount(Number(result.data?.amount ?? result.data?.total_amount ?? packages[packageName]));
     } catch (error) {
       console.error(error);
 
@@ -106,6 +111,7 @@ export default function Pembayaran() {
 
         const parsed = JSON.parse(saved) as BotData;
         setBotData(parsed);
+        setPromoCode(parsed.promoCode || "");
         if (parsed.selectedPackage && parsed.selectedPackage in packages) {
           setSelectedPackage(parsed.selectedPackage as PackageName);
         }
@@ -118,12 +124,12 @@ export default function Pembayaran() {
   }, []);
 
   useEffect(() => {
+    if (!botData) return;
     const timer = window.setTimeout(() => {
       void createQris(selectedPackage);
     }, 0);
-
     return () => window.clearTimeout(timer);
-  }, [selectedPackage]);
+  }, [selectedPackage, promoCode, botData]);
 
   async function handlePaid() {
     if (!qris?.transaction_id) {
@@ -157,7 +163,7 @@ export default function Pembayaran() {
         setMessage("Pembayaran berhasil dikonfirmasi.");
 
         const text = [
-          "Halo AJRASTORE,",
+          "Halo AJRAGAMING,",
           "",
           "DATA PENGATURAN BOT",
           "",
@@ -187,7 +193,8 @@ export default function Pembayaran() {
           "",
           "PEMBAYARAN",
           `Paket: ${selectedPackage}`,
-          `Nominal: ${formatRupiah(price)}`,
+          `Nominal: ${formatRupiah(finalAmount ?? price)}`,
+          ...(promoCode ? [`Kode Promo: ${promoCode}`] : []),
           `Transaction ID: ${qris.transaction_id}`,
           "",
           "Mohon diproses ya.",
@@ -233,7 +240,7 @@ export default function Pembayaran() {
       <div className="payment-container">
         <header className="payment-header">
           <div>
-            <span className="payment-brand">AJRASTORE</span>
+            <span className="payment-brand">AJRAGAMING</span>
             <small>LORDSMOBILE BOT SERVICE</small>
           </div>
 
@@ -312,7 +319,7 @@ export default function Pembayaran() {
 
             <div className="payment-total">
               <span>Total Pembayaran</span>
-              <strong>{formatRupiah(price)}</strong>
+              <strong>{formatRupiah(finalAmount ?? price)}</strong>
             </div>
           </div>
         </section>
@@ -349,7 +356,7 @@ export default function Pembayaran() {
                 </div>
 
                 <div className="qris-info">
-                  <strong>{formatRupiah(price)}</strong>
+                  <strong>{formatRupiah(finalAmount ?? price)}</strong>
 
                   <span>ID Transaksi: {qris.transaction_id}</span>
 

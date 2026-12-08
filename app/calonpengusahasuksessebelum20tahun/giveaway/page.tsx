@@ -31,7 +31,7 @@ export default function GiveawayAdmin() {
   async function remove(id: string) { if (!confirm("Hapus tiket ini?")) return; const r = await fetch("/api/giveaway", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }); const j = await r.json(); if (!r.ok) setError(j.error || "Gagal menghapus"); else await load(); }
   const field: React.CSSProperties = { display: "block", width: "100%", padding: 10, marginTop: 6, border: "1px solid #cbd5e1", borderRadius: 8 };
   return <main style={{ padding: 24, maxWidth: 1100, margin: "0 auto", color: "#e2e8f0" }}>
-    <h1 style={{ fontSize: 30, fontWeight: 800 }}>Giveaway Tahun Baru</h1><p style={{ color: "#94a3b8", marginTop: 6 }}>Kelola foto hadiah dan tiket giveaway AJRASTORE.</p>
+    <h1 style={{ fontSize: 30, fontWeight: 800 }}>Giveaway Tahun Baru</h1><p style={{ color: "#94a3b8", marginTop: 6 }}>Kelola foto hadiah dan tiket giveaway AJRAGAMING.</p>
     <section style={{ marginTop: 28, padding: 20, background: "#0f172a", border: "1px solid #334155", borderRadius: 16 }}>
       <h2 style={{ fontSize: 20, fontWeight: 750 }}>Foto Hadiah Giveaway</h2><p style={{ color: "#94a3b8", fontSize: 13, margin: "6px 0 18px" }}>Atur maksimal 5 foto akun game. Format JPG, PNG, WEBP; maksimal 8 MB per foto. Foto langsung tampil di halaman Giveaway.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 18 }}>

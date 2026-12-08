@@ -28,7 +28,7 @@ Tambahkan seluruh environment variable dari `.env.example` melalui Worker Settin
 
 Minimal untuk fitur lama: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `BQ_ACCOUNT_ID`, `BQ_SECRET_TOKEN`.
 
-Tambahan untuk notifikasi WhatsApp Cloud API: `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_GRAPH_API_VERSION`, `AJRA_ADMIN_WHATSAPP`, dan `AJRA_ADMIN_API_TOKEN`.
+Untuk WhatsApp QR, set `WhatsApp Cloud API_BASE_URL`, `WhatsApp Cloud API_API_KEY`, `WhatsApp Cloud API_SESSION`, `WhatsApp Cloud API_WEBHOOK_SECRET`, `WhatsApp Cloud API_WEBHOOK_URL`, dan `AJRA_ADMIN_WHATSAPP`. WhatsApp Cloud API berjalan di VPS terpisah; lihat `WhatsApp Cloud API-SETUP.md`.
 
 ## 4. Deploy
 

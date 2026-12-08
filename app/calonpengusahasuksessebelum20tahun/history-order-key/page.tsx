@@ -176,7 +176,7 @@ export default function HistoryOrderKeyPage() {
       <div className="admin-container">
         <header className="admin-header">
           <div>
-            <span className="admin-brand">AJRASTORE</span>
+            <span className="admin-brand">AJRAGAMING</span>
 
             <h1>History Order Key</h1>
 

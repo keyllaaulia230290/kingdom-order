@@ -91,7 +91,7 @@ button { cursor:pointer; }
 .example-note { color:#8ca8b8; font-size:11px; line-height:1.5; margin:10px 1px 0; }
 @keyframes pulseDot { 0%,100%{box-shadow:0 0 0 4px #56edc71c,0 0 12px #56edc7} 50%{box-shadow:0 0 0 8px #56edc710,0 0 20px #56edc7} }
 
-/* AJRASTORE fantasy-game visual layer */
+/* AJRAGAMING fantasy-game visual layer */
 .site-shell { isolation:isolate; }
 .brand-logo { width:184px;height:76px;object-fit:contain;border-radius:12px;mix-blend-mode:screen;filter:drop-shadow(0 5px 18px #18bd8a40); }
 .topbar { z-index:5; }
@@ -152,7 +152,7 @@ body { background:#030b19; }
  .leader-avatar{width:82px;height:82px}
 }
 
-/* V3 — bright ocean-blue AJRASTORE identity */
+/* V3 — bright ocean-blue AJRAGAMING identity */
 :root { color-scheme:dark; }
 body { background:#0754a8; color:#f6fbff; }
 .site-shell { background:linear-gradient(180deg,rgba(4,42,99,.18),rgba(3,25,65,.32)); }
@@ -263,7 +263,7 @@ h1, h2, h3, .brand-name, .panel-title, .product-price, .top-link, .primary, .sec
 @media(prefers-reduced-motion:reduce){.member-sidebar,.member-main,.member-avatar,.member-orb{animation:none!important}}
 .member-inline-link{display:inline-block;margin-top:7px;color:#81f4d8;font-size:11px;font-weight:900}
 
-/* AJRASTORE Member Club — premium blue storefront refresh */
+/* AJRAGAMING Member Club — premium blue storefront refresh */
 .member-portal{min-height:100vh;position:relative;isolation:isolate;overflow:hidden;color:#edf7ff;background:radial-gradient(ellipse at 15% 0%,#174d83 0,transparent 42%),radial-gradient(ellipse at 90% 85%,#123f68 0,transparent 38%),linear-gradient(145deg,#07182d,#0a223d 48%,#07172b);padding:clamp(12px,2.4vw,30px)}
 .member-snow{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.58}.member-snow i{position:absolute;top:-12px;width:4px;height:4px;border-radius:50%;background:#d9f4ff;box-shadow:0 0 9px #8bdcff;animation:memberSnow 20s linear infinite}.member-snow i:nth-child(1){left:5%;animation-delay:-4s}.member-snow i:nth-child(2){left:14%;animation-delay:-13s}.member-snow i:nth-child(3){left:25%;animation-delay:-8s}.member-snow i:nth-child(4){left:37%;animation-delay:-17s}.member-snow i:nth-child(5){left:48%;animation-delay:-6s}.member-snow i:nth-child(6){left:59%;animation-delay:-15s}.member-snow i:nth-child(7){left:68%;animation-delay:-10s}.member-snow i:nth-child(8){left:77%;animation-delay:-19s}.member-snow i:nth-child(9){left:86%;animation-delay:-3s}.member-snow i:nth-child(10){left:95%;animation-delay:-11s}.member-snow i:nth-child(11){left:31%;animation-delay:-21s}.member-snow i:nth-child(12){left:72%;animation-delay:-23s}@keyframes memberSnow{to{transform:translate3d(30px,110vh,0);opacity:.12}}
 .member-layout{position:relative;z-index:1;max-width:1440px;margin:auto;display:grid;grid-template-columns:258px minmax(0,1fr);gap:22px;align-items:start}.member-sidebar{position:sticky;top:22px;min-height:calc(100vh - 44px);padding:24px 17px;border:1px solid #8acdf52b;border-radius:28px;background:linear-gradient(165deg,#102d4bef,#0b2038f2);box-shadow:0 24px 70px #020b1b70,inset 0 1px #ffffff14;backdrop-filter:blur(18px)}
@@ -278,7 +278,7 @@ h1, h2, h3, .brand-name, .panel-title, .product-price, .top-link, .primary, .sec
 @media(max-width:520px){.member-portal{padding:10px}.member-top h1{font-size:25px}.member-stat-grid{grid-template-columns:1fr 1fr}.member-stat-grid article:last-child{grid-column:1/-1}.member-row{grid-template-columns:minmax(0,1fr) auto;gap:9px}.member-row strong{font-size:10px}.member-content-card{padding:17px}.member-welcome{padding:22px}}
 @media(prefers-reduced-motion:reduce){.member-snow i{animation:none;display:none}.member-portal *{transition:none!important}}
 
-/* AJRASTORE Member Club — bright, friendly visual refresh */
+/* AJRAGAMING Member Club — bright, friendly visual refresh */
 .member-portal{color:#15395e;background:radial-gradient(ellipse at 8% 0%,#e8f8ff 0,transparent 43%),radial-gradient(ellipse at 95% 90%,#d9f4ff 0,transparent 42%),linear-gradient(145deg,#f4fbff,#e8f5ff 52%,#f8fcff);padding:clamp(12px,2.4vw,30px)}
 .member-portal:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(120deg,#ffffff40,transparent 55%)}
 .member-snow{opacity:.7}.member-snow i{background:#fff;box-shadow:0 0 10px #7bc9f5,0 0 18px #a9e5ff}
@@ -324,7 +324,7 @@ h1, h2, h3, .brand-name, .panel-title, .product-price, .top-link, .primary, .sec
 }
 
 
-/* AJRASTORE homepage mobile header and promo CTA fix */
+/* AJRAGAMING homepage mobile header and promo CTA fix */
 .member-promo-cta {
   display:flex;
   align-items:center;
@@ -387,7 +387,7 @@ h1, h2, h3, .brand-name, .panel-title, .product-price, .top-link, .primary, .sec
 }
 
 
-/* AJRASTORE auth confirmation and password recovery */
+/* AJRAGAMING auth confirmation and password recovery */
 .member-auth-forgot{display:flex;justify-content:flex-end;margin-top:-7px;font-size:12px}
 .member-auth-forgot a,.member-auth-secondary{color:#087fbe;font-weight:800;text-decoration:none}
 .member-auth-result{text-align:center}

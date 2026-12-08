@@ -286,7 +286,7 @@ begin
   if d.status = 'paid' then return jsonb_build_object('success', true, 'duplicate', true); end if;
   if d.status <> 'waiting_payment' then return jsonb_build_object('success', false, 'reason', 'INVALID_STATE'); end if;
 
-  bonus := floor(d.amount * 0.05);
+  bonus := floor(d.amount * 0.10);
   update rss.wallet_deposits
   set status = 'paid', cashback = bonus, paid_at = coalesce(p_paid_at, now())
   where id = d.id;

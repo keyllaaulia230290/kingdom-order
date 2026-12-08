@@ -13,8 +13,8 @@ Included revisions:
 IMPORTANT:
 - Run supabase/UPDATE-ALL-LIST-2026-12-02.sql in the MAIN Supabase project.
 - Fill the actual tier prices in Qolbi Ajra > Produk & Harga. The user did not provide the tier-specific values, so existing base prices remain as fallback until configured.
-- Set NEXT_PUBLIC_SITE_URL=https://www.ajra.store and AJRA_ADMIN_EMAILS=ajra12684@gmail.com.
-- Add Supabase Auth redirect URLs: https://www.ajra.store/auth/callback and https://www.ajra.store/**.
+- Set NEXT_PUBLIC_SITE_URL=https://ajragaming.com and AJRA_ADMIN_EMAILS=ajra12684@gmail.com.
+- Add Supabase Auth redirect URLs: https://ajragaming.com/auth/callback and https://ajragaming.com/**.
 - Verify SMTP/provider configuration for password reset delivery.
 - Keep .env.local and all secrets outside this ZIP.
 - Production build and live Supabase/payment tests have not been completed in this environment.

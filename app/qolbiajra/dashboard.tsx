@@ -20,7 +20,6 @@ import {
   Package,
   TicketPercent,
   Wrench,
-  KeyRound,
   ShieldCheck,
   AlertTriangle,
   Save,
@@ -62,7 +61,6 @@ const nav = [
   { href: "/qolbiajra/products", label: "Produk & Harga", icon: Package },
   { href: "/qolbiajra/promos", label: "Kode Diskon", icon: TicketPercent },
   { href: "/qolbiajra/maintenance", label: "Maintenance Mode", icon: Wrench },
-  { href: "/qolbiajra/supplier-keys", label: "Supplier Case", icon: KeyRound },
   { href: "/qolbiajra/worker", label: "Worker Monitor", icon: Activity },
   { href: "/qolbiajra/finance", label: "Keuangan", icon: Wallet },
   { href: "/qolbiajra/settings", label: "Pengaturan", icon: Settings },
@@ -90,7 +88,7 @@ export default function QolbiAjraDashboard({
     enabled: false,
     title: "Kami Sedang Melakukan Pemeliharaan",
     message:
-      "AJRASTORE sedang menjalani pemeliharaan sistem. Silakan kembali beberapa saat lagi.",
+      "AJRAGAMING sedang menjalani pemeliharaan sistem. Silakan kembali beberapa saat lagi.",
     estimated: "Kami akan segera kembali.",
   });
 
@@ -107,8 +105,14 @@ export default function QolbiAjraDashboard({
   const [heartbeats, setHeartbeats] = useState<Row[]>([]);
   const [workerLogs, setWorkerLogs] = useState<Row[]>([]);
   const [financeTransactions, setFinanceTransactions] = useState<Row[]>([]);
-  const [generalSettings, setGeneralSettings] = useState({ store_name: "AJRASTORE", support_whatsapp: "", max_kingdom: 2011, member_enabled: true, member_registration_enabled: true, member_discount_percent: 10, deposit_cashback_percent: 10, minimum_deposit: 20000, member_popup_enabled: true, member_popup_title: "Gabung Member AJRASTORE", member_popup_message: "Nikmati diskon RSS member dan cashback deposit JraPay." });
+  const [generalSettings, setGeneralSettings] = useState({ store_name: "AJRAGAMING", support_whatsapp: "", max_kingdom: 2011, bot_help_max_kingdom: 2012, bot_help_monthly_price: 250000, bot_war_price_week: 10000, bot_war_price_month: 30000, bot_war_trial_duration_minutes: 60, member_enabled: true, member_registration_enabled: true, member_discount_percent: 10, deposit_cashback_percent: 10, minimum_deposit: 20000, member_popup_enabled: true, member_popup_title: "Gabung Member AJRAGAMING", member_popup_message: "Nikmati diskon RSS member dan cashback deposit JraPay.", site_logo_url: "/ajra-mark.png", site_favicon_url: "/ajra-favicon.png", site_description: "Solusi kebutuhan Lords Mobile dalam satu tempat.", site_hero_title: "AJRAGAMING", site_hero_subtitle: "Layanan Lords Mobile dalam satu ekosistem.", site_owner_image_url: "/owner-ajra.jpg", site_cs_image_url: "/art-cs.jpg", site_footer_text: "Layanan RSS, bot, jual beli akun, dan dukungan pelanggan.", site_instagram_url: "https://www.instagram.com/ajrastoree/", site_tiktok_url: "https://www.tiktok.com/@ajramarketlm/" });
   const [settingsSaving, setSettingsSaving] = useState(false);
+  const [mediaAssets, setMediaAssets] = useState<Row[]>([]);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [siteBanners, setSiteBanners] = useState<Row[]>([]);
+  const [sitePromotions, setSitePromotions] = useState<Row[]>([]);
+  const [promotionDraft, setPromotionDraft] = useState({ title: "", image_url: "", target_url: "" });
+  const [bannerDraft, setBannerDraft] = useState({ title: "", image_url: "", target_url: "", sort_order: 0 });
   const [expenseForm, setExpenseForm] = useState({ category: "Server", amount: "", note: "", spent_at: new Date().toISOString().slice(0, 10) });
   const [expenseSaving, setExpenseSaving] = useState(false);
 
@@ -205,7 +209,55 @@ export default function QolbiAjraDashboard({
     fetch("/api/qolbiajra/settings", { cache: "no-store" })
       .then(async (res) => { const json = await res.json(); if (!res.ok) throw new Error(json.error || "Gagal memuat pengaturan."); setGeneralSettings(json.settings); })
       .catch((e) => setError(e instanceof Error ? e.message : "Gagal memuat pengaturan."));
+    fetch("/api/admin/media", { cache: "no-store" }).then(r=>r.json()).then(j=>{if(j.success)setMediaAssets(j.data||[]);}).catch(()=>{});
+    fetch("/api/admin/homepage-content", { cache: "no-store" }).then(r=>r.json()).then(j=>{if(j.success){setSiteBanners(j.banners||[]);setSitePromotions(j.promotions||[]);}}).catch(()=>{});
   }, [section]);
+
+  async function uploadWebsiteAsset(file?: File) {
+    if (!file) return;
+    setMediaBusy(true); setError("");
+    try {
+      const form = new FormData(); form.set("file", file); form.set("alt_text", file.name);
+      const response = await fetch("/api/admin/media", { method: "POST", body: form });
+      const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.error || "Upload aset gagal.");
+      setMediaAssets((old)=>[result.data,...old]);
+    } catch (e) { setError(e instanceof Error ? e.message : "Upload aset gagal."); }
+    finally { setMediaBusy(false); }
+  }
+
+  async function addSiteBanner() {
+    setMediaBusy(true); setError("");
+    try {
+      const response = await fetch("/api/admin/homepage-content", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "banner", ...bannerDraft, is_active: true }) });
+      const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.error || "Gagal menyimpan banner.");
+      setSiteBanners((old)=>[...old,result.data]); setBannerDraft({title:"",image_url:"",target_url:"",sort_order:siteBanners.length});
+    } catch(e) { setError(e instanceof Error ? e.message : "Gagal menyimpan banner."); }
+    finally { setMediaBusy(false); }
+  }
+
+  async function addSitePromotion() {
+    setMediaBusy(true); setError("");
+    try {
+      const response = await fetch("/api/admin/homepage-content", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "promotion", ...promotionDraft, is_active: true, show_on_first_visit: true }) });
+      const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.error || "Gagal menyimpan promosi.");
+      setSitePromotions((old)=>[result.data,...old]); setPromotionDraft({title:"",image_url:"",target_url:""});
+    } catch(e) { setError(e instanceof Error ? e.message : "Gagal menyimpan promosi."); }
+    finally { setMediaBusy(false); }
+  }
+
+  async function deleteSitePromotion(id: string) {
+    if (!window.confirm("Hapus promosi ini?")) return;
+    const response = await fetch("/api/admin/homepage-content", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "promotion", id }) });
+    const result = await response.json(); if (!response.ok || !result.success) { setError(result.error || "Gagal menghapus promosi."); return; }
+    setSitePromotions((old)=>old.filter((item)=>item.id!==id));
+  }
+
+  async function deleteSiteBanner(id: string) {
+    if (!window.confirm("Hapus banner ini?")) return;
+    const response = await fetch("/api/admin/homepage-content", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "banner", id }) });
+    const result = await response.json(); if (!response.ok || !result.success) { setError(result.error || "Gagal menghapus banner."); return; }
+    setSiteBanners((old)=>old.filter((item)=>item.id!==id));
+  }
 
   // LOAD SUPPLIER KEYS
   const loadSupplierKeys = useCallback(async () => {
@@ -394,7 +446,7 @@ export default function QolbiAjraDashboard({
                   : section === "worker"
                     ? "Worker Monitoring"
                     : section === "finance"
-                      ? "Keuangan AJRASTORE"
+                      ? "Keuangan AJRAGAMING"
                       : section === "settings"
                         ? "Pengaturan Toko & Member"
                         : "Dashboard Overview";
@@ -429,7 +481,7 @@ export default function QolbiAjraDashboard({
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold tracking-[.28em] text-cyan-300">
-              AJRASTORE
+              AJRAGAMING
             </p>
 
             <h2 className="mt-1 text-xl font-bold">Control Center</h2>
@@ -471,7 +523,7 @@ export default function QolbiAjraDashboard({
           <p className="text-sm font-semibold text-cyan-200">Panel Pengelola</p>
 
           <p className="mt-1 text-xs leading-5 text-slate-400">
-            Area khusus pengelolaan pesanan AJRASTORE.
+            Area khusus pengelolaan pesanan AJRAGAMING.
           </p>
 
           <button
@@ -497,7 +549,7 @@ export default function QolbiAjraDashboard({
             </button>
 
             <div>
-              <p className="text-xs text-slate-500">AJRASTORE / PANEL</p>
+              <p className="text-xs text-slate-500">AJRAGAMING / PANEL</p>
               <h1 className="text-lg font-bold md:text-xl">{title}</h1>
             </div>
           </div>
@@ -830,13 +882,29 @@ export default function QolbiAjraDashboard({
           ) : section === "settings" ? (
             <section className="max-w-3xl rounded-2xl border border-slate-800 bg-[#0d1b2d] p-6">
               <h2 className="text-xl font-bold">Pengaturan Toko</h2>
-              <p className="mt-1 text-sm text-slate-400">Konfigurasi publik AJRASTORE. Batas Kingdom dikunci sesuai kebijakan layanan.</p>
+              <p className="mt-1 text-sm text-slate-400">Konfigurasi publik AJRAGAMING. Batas Kingdom dikunci sesuai kebijakan layanan.</p>
               <label className="mt-6 block text-sm font-semibold">Nama toko</label>
               <input value={generalSettings.store_name} onChange={(e) => setGeneralSettings({ ...generalSettings, store_name: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" />
               <label className="mt-4 block text-sm font-semibold">WhatsApp support</label>
               <input value={generalSettings.support_whatsapp} onChange={(e) => setGeneralSettings({ ...generalSettings, support_whatsapp: e.target.value })} placeholder="628xxxxxxxxxx" className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" />
               <label className="mt-4 block text-sm font-semibold">Rentang Kingdom RSS</label>
               <input value="KD 1–1959 · 1960–1999 · 2001–2011 (KD 2000 tidak tersedia)" disabled className="mt-2 w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-slate-400" />
+              <div className="mt-8 border-t border-slate-700 pt-6">
+                <h3 className="text-lg font-extrabold text-cyan-200">Bot Help Settings</h3>
+                <p className="mt-1 text-sm text-slate-400">Harga bulanan dan batas Kingdom dapat diubah tanpa mengedit source code.</p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <label className="text-sm">Maksimum Kingdom Bot Help<input type="number" min="1" max="2012" value={generalSettings.bot_help_max_kingdom} onChange={e=>setGeneralSettings({...generalSettings,bot_help_max_kingdom:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                  <label className="text-sm">Harga Bot Help / bulan (Rp)<input type="number" min="1000" value={generalSettings.bot_help_monthly_price} onChange={e=>setGeneralSettings({...generalSettings,bot_help_monthly_price:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                </div>
+              </div>
+              <div className="mt-8 border-t border-slate-700 pt-6">
+                <h3 className="text-lg font-extrabold text-cyan-200">Bot War Settings</h3>
+                <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <label className="text-sm">Harga 1 minggu (Rp)<input type="number" min="1000" value={generalSettings.bot_war_price_week} onChange={e=>setGeneralSettings({...generalSettings,bot_war_price_week:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                  <label className="text-sm">Harga 1 bulan (Rp)<input type="number" min="1000" value={generalSettings.bot_war_price_month} onChange={e=>setGeneralSettings({...generalSettings,bot_war_price_month:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                  <label className="text-sm">Durasi trial (menit)<input type="number" min="15" max="180" value={generalSettings.bot_war_trial_duration_minutes} onChange={e=>setGeneralSettings({...generalSettings,bot_war_trial_duration_minutes:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                </div>
+              </div>
               <div className="mt-8 border-t border-slate-700 pt-6">
                 <h3 className="text-lg font-extrabold text-cyan-200">Member Management</h3>
                 <p className="mt-1 text-sm text-slate-400">Atur benefit dan popup promosi member. Perubahan disimpan ke Supabase.</p>
@@ -848,6 +916,37 @@ export default function QolbiAjraDashboard({
                 </div>
                 <label className="mt-4 block text-sm">Judul popup<input value={generalSettings.member_popup_title} onChange={e=>setGeneralSettings({...generalSettings,member_popup_title:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
                 <label className="mt-4 block text-sm">Pesan popup<textarea value={generalSettings.member_popup_message} onChange={e=>setGeneralSettings({...generalSettings,member_popup_message:e.target.value})} className="mt-2 min-h-24 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+              </div>
+              <div className="mt-8 border-t border-slate-700 pt-6">
+                <h3 className="text-lg font-extrabold text-cyan-200">Konten & Aset Website</h3>
+                <p className="mt-1 text-sm text-slate-400">Kelola identitas, gambar, deskripsi, dan tautan publik dari satu tempat. Gunakan URL gambar dari Media Library atau path file publik.</p>
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  {([["Logo website", "site_logo_url"], ["Favicon", "site_favicon_url"], ["Foto owner", "site_owner_image_url"], ["Foto customer service", "site_cs_image_url"], ["URL Instagram", "site_instagram_url"], ["URL TikTok", "site_tiktok_url"]] as const).map(([label,key]) => <label key={key} className="text-sm">{label}<input value={String(generalSettings[key])} onChange={e=>setGeneralSettings({...generalSettings,[key]:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>)}
+                </div>
+                <label className="mt-4 block text-sm">Judul utama website<input value={generalSettings.site_hero_title} onChange={e=>setGeneralSettings({...generalSettings,site_hero_title:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                <label className="mt-4 block text-sm">Subjudul / deskripsi utama<textarea value={generalSettings.site_hero_subtitle} onChange={e=>setGeneralSettings({...generalSettings,site_hero_subtitle:e.target.value})} className="mt-2 min-h-20 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                <label className="mt-4 block text-sm">Deskripsi website<textarea value={generalSettings.site_description} onChange={e=>setGeneralSettings({...generalSettings,site_description:e.target.value})} className="mt-2 min-h-20 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                <label className="mt-4 block text-sm">Teks footer<textarea value={generalSettings.site_footer_text} onChange={e=>setGeneralSettings({...generalSettings,site_footer_text:e.target.value})} className="mt-2 min-h-20 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+              </div>
+              <div className="mt-8 border-t border-slate-700 pt-6">
+                <h3 className="text-lg font-extrabold text-cyan-200">Media Library</h3>
+                <p className="mt-1 text-sm text-slate-400">Upload logo, banner, foto CS, dan aset lainnya. URL aset bisa disalin ke kolom konten di atas.</p>
+                <label className="mt-4 inline-flex cursor-pointer items-center rounded-xl border border-blue-400/40 bg-blue-500/15 px-4 py-3 text-sm font-bold text-blue-100">{mediaBusy ? "Memproses..." : "Upload aset gambar"}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" disabled={mediaBusy} onChange={e=>{void uploadWebsiteAsset(e.target.files?.[0]);e.currentTarget.value="";}} /></label>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {mediaAssets.slice(0,12).map(asset=><div key={asset.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-700 bg-slate-950/60 p-3"><img src={asset.public_url} alt={asset.alt_text||asset.name} className="h-14 w-14 rounded-lg object-cover"/><div className="min-w-0 flex-1"><b className="block truncate text-sm">{asset.name}</b><input readOnly value={asset.public_url} onFocus={e=>e.currentTarget.select()} className="mt-1 w-full truncate rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs" /></div></div>)}
+                </div>
+              </div>
+              <div className="mt-8 border-t border-slate-700 pt-6">
+                <h3 className="text-lg font-extrabold text-cyan-200">Banner Homepage</h3>
+                <div className="mt-4 grid gap-3 md:grid-cols-2"><input value={bannerDraft.title} onChange={e=>setBannerDraft({...bannerDraft,title:e.target.value})} placeholder="Judul banner" className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3"/><input value={bannerDraft.image_url} onChange={e=>setBannerDraft({...bannerDraft,image_url:e.target.value})} placeholder="URL gambar" className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3"/><input value={bannerDraft.target_url} onChange={e=>setBannerDraft({...bannerDraft,target_url:e.target.value})} placeholder="URL tujuan (opsional)" className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3"/><input type="number" value={bannerDraft.sort_order} onChange={e=>setBannerDraft({...bannerDraft,sort_order:Number(e.target.value)})} placeholder="Urutan" className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3"/></div>
+                <button onClick={()=>void addSiteBanner()} disabled={mediaBusy||!bannerDraft.title.trim()||!bannerDraft.image_url.trim()} className="mt-3 rounded-xl bg-blue-500 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">Tambah banner</button>
+                <div className="mt-4 space-y-2">{siteBanners.map(banner=><div key={banner.id} className="flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-950/60 p-3"><img src={String(banner.image_url)} alt="" className="h-12 w-20 rounded-lg object-cover"/><div className="min-w-0 flex-1"><b className="block truncate text-sm">{String(banner.title)}</b><small className="text-slate-400">{banner.is_active?"Aktif":"Nonaktif"} · Urutan {String(banner.sort_order??0)}</small></div><button onClick={()=>void deleteSiteBanner(String(banner.id))} className="rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-300">Hapus</button></div>)}</div>
+              </div>
+              <div className="mt-8 border-t border-slate-700 pt-6">
+                <h3 className="text-lg font-extrabold text-cyan-200">Popup Promosi Homepage</h3>
+                <div className="mt-4 grid gap-3 md:grid-cols-2"><input value={promotionDraft.title} onChange={e=>setPromotionDraft({...promotionDraft,title:e.target.value})} placeholder="Judul promosi" className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3"/><input value={promotionDraft.image_url} onChange={e=>setPromotionDraft({...promotionDraft,image_url:e.target.value})} placeholder="URL gambar promosi" className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3"/><input value={promotionDraft.target_url} onChange={e=>setPromotionDraft({...promotionDraft,target_url:e.target.value})} placeholder="URL tujuan" className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 md:col-span-2"/></div>
+                <button onClick={()=>void addSitePromotion()} disabled={mediaBusy||!promotionDraft.title.trim()||!promotionDraft.image_url.trim()} className="mt-3 rounded-xl bg-blue-500 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">Tambah popup promosi</button>
+                <div className="mt-4 space-y-2">{sitePromotions.map(promo=><div key={promo.id} className="flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-950/60 p-3"><img src={String(promo.image_url)} alt="" className="h-12 w-20 rounded-lg object-cover"/><div className="min-w-0 flex-1"><b className="block truncate text-sm">{String(promo.title)}</b><small className="text-slate-400">{promo.is_active?"Aktif":"Nonaktif"} · {promo.show_on_first_visit?"Popup kunjungan pertama":"Tidak otomatis"}</small></div><button onClick={()=>void deleteSitePromotion(String(promo.id))} className="rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-300">Hapus</button></div>)}</div>
               </div>
               <button onClick={() => void saveGeneralSettings()} disabled={settingsSaving} className="mt-6 rounded-xl bg-cyan-400 px-5 py-3 font-bold text-slate-950 disabled:opacity-50">{settingsSaving ? "Menyimpan..." : "Simpan Pengaturan"}</button>
             </section>
@@ -896,7 +995,7 @@ export default function QolbiAjraDashboard({
                   Ringkasan aktivitas toko
                 </p>
 
-                <h2 className="mt-1 text-2xl font-bold">Selamat datang 👋</h2>
+                <h2 className="mt-1 text-2xl font-bold">Selamat datang </h2>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

@@ -38,7 +38,7 @@ export default function QolbiAjraLoginPage() {
     <main className="min-h-screen bg-slate-950 px-5 py-12 text-white flex items-center justify-center">
       <div className="w-full max-w-md rounded-3xl border border-cyan-900/60 bg-slate-900 p-8 shadow-2xl shadow-cyan-950/30">
         <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-400/10 text-cyan-300"><LockKeyhole size={28}/></div>
-        <p className="text-sm font-semibold tracking-[.25em] text-cyan-300">AJRASTORE</p>
+        <p className="text-sm font-semibold tracking-[.25em] text-cyan-300">AJRAGAMING</p>
         <h1 className="mt-2 text-3xl font-bold">Pengelola Login</h1>
         <p className="mt-2 text-sm text-slate-400">Masuk untuk membuka panel pengelola.</p>
         <form onSubmit={handleSubmit} className="mt-8 space-y-4">

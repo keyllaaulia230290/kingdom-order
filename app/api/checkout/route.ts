@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { getBuatQrisConfig } from "@/lib/buatqris-config";
+import { submitPaidTransactionToJualanRss } from "@/lib/jualanrss";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,9 +11,9 @@ export const dynamic = "force-dynamic";
 const schema = z.object({
   termsAccepted: z.literal(true),
   buyer: z.object({
-    name: z.string().trim().min(2).max(80),
-    whatsapp: z.string().trim().min(8).max(20),
-  }),
+    name: z.string().trim().min(2).max(80).optional(),
+    whatsapp: z.string().trim().min(8).max(20).optional(),
+  }).optional(),
   promo: z.string().trim().max(40).optional().default(""),
   paymentMethod: z.enum(["qris", "jrapay"]).default("qris"),
   screenshotPath: z.string().max(500).nullable().optional(),
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
         {
           error:
             maintenance.message ||
-            "AJRASTORE sedang dalam pemeliharaan. Silakan coba lagi nanti.",
+            "AJRAGAMING sedang dalam pemeliharaan. Silakan coba lagi nanti.",
           maintenance: true,
         },
         { status: 503 },
@@ -83,10 +84,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const { buyer, items, screenshotPath } = parsed.data;
+    const { items, screenshotPath } = parsed.data;
     const authClient = await getSupabaseServer();
     const { data: authData } = await authClient.auth.getUser();
     const memberId = authData.user?.id ?? null;
+    if (!memberId) return NextResponse.json({ error: "Login member wajib dilakukan sebelum checkout." }, { status: 401 });
+    const { data: memberProfile, error: memberProfileError } = await db.schema("rss").from("member_profiles").select("display_name,whatsapp").eq("user_id", memberId).maybeSingle();
+    if (memberProfileError) throw memberProfileError;
+    const rawPhone = String(memberProfile?.whatsapp || parsed.data.buyer?.whatsapp || "").replace(/\D/g, "");
+    const normalizedPhone = rawPhone.startsWith("0") ? `62${rawPhone.slice(1)}` : rawPhone.startsWith("8") ? `62${rawPhone}` : rawPhone;
+    const buyer = { name: String(memberProfile?.display_name || parsed.data.buyer?.name || ""), whatsapp: normalizedPhone };
+    if (buyer.name.trim().length < 2 || !/^62\d{8,13}$/.test(buyer.whatsapp)) return NextResponse.json({ error: "Lengkapi nama dan nomor WhatsApp pada profil member sebelum checkout." }, { status: 400 });
     const promoCode = parsed.data.promo.trim().toUpperCase();
 
     // 1. Ambil produk dari database.
@@ -133,7 +141,10 @@ export async function POST(request: Request) {
     // 2. Hitung subtotal.
     const subtotal = priced.reduce((sum, item) => sum + item.price, 0);
 
-    let discount = memberId ? Math.round(subtotal * 0.1) : 0;
+    const { data: memberDiscountSetting } = await db.schema("rss").from("site_settings").select("setting_value").eq("setting_key", "member_discount_percent").maybeSingle();
+    const memberDiscountPercent = Number(memberDiscountSetting?.setting_value ?? 10);
+    const memberDiscount = memberId ? Math.round(subtotal * memberDiscountPercent / 100) : 0;
+    let discount = memberDiscount;
     let normalizedPromo: string | null = null;
     let promoId: string | null = null;
 
@@ -153,6 +164,7 @@ export async function POST(request: Request) {
       if (!promo || !promo.is_active) {
         throw new Error("Kode promo tidak valid atau tidak aktif.");
       }
+      if (Array.isArray(promo.product_slugs) && promo.product_slugs.length && priced.some((item) => !promo.product_slugs.includes(String(item.productCode)))) throw new Error("Kode promo tidak berlaku untuk salah satu produk di keranjang.");
 
       const now = Date.now();
 
@@ -351,7 +363,10 @@ export async function POST(request: Request) {
         );
       }
 
-      // Paid orders are queued by rss.pay_order_with_jrapay for the Playwright redeem worker.
+      // Wallet debit and payment confirmation are atomic. Supplier submission
+      // happens only after the RPC reports a successful paid transaction.
+      const supplierResults = await submitPaidTransactionToJualanRss(db, transaction.id);
+      console.log("JraPay JualanRSS submission", { transactionId: transaction.id, supplierResults });
       const { data: paidOrders } = await db
         .schema("rss")
         .from("orders")
@@ -366,7 +381,7 @@ export async function POST(request: Request) {
               order_id: order.id,
               event_type: "payment_confirmed",
               recipient: buyer.whatsapp,
-              message: `✅ *AJRASTORE — PEMBAYARAN BERHASIL*\n\nHalo ${buyer.name}! Pembayaran JraPay kamu sudah berhasil.\n\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${orderNumber}*\n🎮 Player: ${order.player_name}\n📦 Paket: ${order.product_code}\n💰 Dibayar: *Rp ${total.toLocaleString("id-ID")}*\n💳 Metode: *JraPay*\n📌 Status: *LUNAS*\n━━━━━━━━━━━━━━━━━━\n\n⚡ Pesanan sudah masuk antrean pengiriman. Mohon tunggu proses selanjutnya.\n\n💙 Terima kasih telah mempercayai AJRASTORE!`,
+              message: `✅ *AJRAGAMING — PEMBAYARAN BERHASIL*\n\nHalo ${buyer.name}! Pembayaran JraPay kamu sudah berhasil.\n\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${orderNumber}*\n🎮 Player: ${order.player_name}\n📦 Paket: ${order.product_code}\n💰 Dibayar: *Rp ${total.toLocaleString("id-ID")}*\n💳 Metode: *JraPay*\n📌 Status: *LUNAS*\n━━━━━━━━━━━━━━━━━━\n\n⚡ Pesanan sudah masuk antrean pengiriman. Mohon tunggu proses selanjutnya.\n\n💙 Terima kasih telah mempercayai AJRAGAMING!`,
               state: "PENDING",
             })),
             { onConflict: "order_id,event_type", ignoreDuplicates: true },
@@ -400,7 +415,7 @@ export async function POST(request: Request) {
         discount,
         total,
         promoCode: normalizedPromo,
-        memberDiscount: Math.round(subtotal * 0.1),
+        memberDiscount,
         paymentStatus: "paid",
         paymentReady: true,
         paymentMethod: "jrapay",
@@ -416,9 +431,9 @@ export async function POST(request: Request) {
       account_id: accountId!,
       secret_token: secretToken!,
       amount: String(total),
-      description: `AJRASTORE ${transaction.order_number}`,
+      description: `AJRAGAMING ${transaction.order_number}`,
       fee_by: "user",
-      app_name: "AJRASTORE",
+      app_name: "AJRAGAMING",
       app_version: "1.0.0",
     });
 
@@ -478,7 +493,7 @@ export async function POST(request: Request) {
             order_id: order.id,
             event_type: "order_created",
             recipient: buyer.whatsapp,
-            message: `🧊 *AJRASTORE — PESANAN DIBUAT*\n\nHalo ${buyer.name}! 👋\nPesanan kamu berhasil kami catat.\n\n━━━━━━━━━━━━━━━━━━\n📦 *DETAIL PESANAN*\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${orderNumber}*\n🎮 Player: ${order.player_name}\n📦 Paket: ${order.product_code}\n\n🧾 Subtotal: Rp ${subtotal.toLocaleString("id-ID")}\n🏷️ Diskon: -Rp ${discount.toLocaleString("id-ID")}\n🧮 Pajak: Rp ${tax.toLocaleString("id-ID")}\n💰 Total: *Rp ${total.toLocaleString("id-ID")}*\n💳 Metode: *QRIS*\n📌 Status: *Menunggu pembayaran*\n\nSilakan selesaikan pembayaran QRIS untuk memulai pengiriman.\n\n💙 Terima kasih telah memilih AJRASTORE!`,
+            message: `🧊 *AJRAGAMING — PESANAN DIBUAT*\n\nHalo ${buyer.name}! 👋\nPesanan kamu berhasil kami catat.\n\n━━━━━━━━━━━━━━━━━━\n📦 *DETAIL PESANAN*\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${orderNumber}*\n🎮 Player: ${order.player_name}\n📦 Paket: ${order.product_code}\n\n🧾 Subtotal: Rp ${subtotal.toLocaleString("id-ID")}\n🏷️ Diskon: -Rp ${discount.toLocaleString("id-ID")}\n🧮 Pajak: Rp ${tax.toLocaleString("id-ID")}\n💰 Total: *Rp ${total.toLocaleString("id-ID")}*\n💳 Metode: *QRIS*\n📌 Status: *Menunggu pembayaran*\n\nSilakan selesaikan pembayaran QRIS untuk memulai pengiriman.\n\n💙 Terima kasih telah memilih AJRAGAMING!`,
             state: "PENDING",
           })),
           { onConflict: "order_id,event_type", ignoreDuplicates: true },
@@ -523,7 +538,7 @@ export async function POST(request: Request) {
       discount,
       total,
       promoCode: normalizedPromo,
-      memberDiscount: memberId ? Math.round(subtotal * 0.1) : 0,
+      memberDiscount,
       paymentStatus: "waiting_payment",
       paymentMethod: "qris",
       paymentReady: true,
@@ -539,7 +554,7 @@ export async function POST(request: Request) {
       message: "QRIS berhasil dibuat.",
     });
   } catch (error) {
-    console.error("AJRASTORE CHECKOUT ERROR:", error);
+    console.error("AJRAGAMING CHECKOUT ERROR:", error);
 
     return NextResponse.json(
       {

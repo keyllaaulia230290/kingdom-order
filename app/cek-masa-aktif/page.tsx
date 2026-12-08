@@ -99,7 +99,7 @@ export default function CekMasaAktifPage() {
   function openWhatsApp() {
     if (!bot) return;
 
-    const message = `Halo Admin AJRASTORE, saya ingin memperpanjang bot.\n\nNama Bot: ${bot.nickname}\nIGG ID: ${bot.bot_code}\n\nMohon informasi perpanjangannya.`;
+    const message = `Halo Admin AJRAGAMING, saya ingin memperpanjang bot.\n\nNama Bot: ${bot.nickname}\nIGG ID: ${bot.bot_code}\n\nMohon informasi perpanjangannya.`;
     const url = `https://wa.me/6285885385659?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   }
@@ -130,10 +130,10 @@ export default function CekMasaAktifPage() {
 
       <div className="expiry-container">
         <header className="expiry-header">
-          <Link href="/"  className="expiry-brand" aria-label="AJRASTORE Beranda">
+          <Link href="/"  className="expiry-brand" aria-label="AJRAGAMING Beranda">
             <img src="/ajra-logo.jpeg" alt="" />
             <span>
-              <strong>AJRASTORE</strong>
+              <strong>AJRAGAMING</strong>
               <small>LORDSMOBILE SERVICE</small>
             </span>
           </Link>
@@ -141,11 +141,11 @@ export default function CekMasaAktifPage() {
         </header>
 
         <section className="expiry-hero">
-          <span className="expiry-eyebrow">AJRASTORE BOT SERVICE</span>
+          <span className="expiry-eyebrow">AJRAGAMING BOT SERVICE</span>
           <h1>CEK MASA <span>AKTIF</span></h1>
           <p>Periksa status layanan bot, paket, dan tanggal berakhir secara praktis.</p>
           <div className="expiry-hero-line">
-            <span /> DATA LAYANAN BOT AJRASTORE <span />
+            <span /> DATA LAYANAN BOT AJRAGAMING <span />
           </div>
         </section>
 
@@ -227,7 +227,7 @@ export default function CekMasaAktifPage() {
                 <div className="expiry-renew-box">
                   <div>
                     <strong>Perpanjang layanan bot</strong>
-                    <p>Hubungi Admin AJRASTORE untuk informasi perpanjangan.</p>
+                    <p>Hubungi Admin AJRAGAMING untuk informasi perpanjangan.</p>
                   </div>
                   <button type="button" onClick={openWhatsApp}>HUBUNGI ADMIN</button>
                 </div>
@@ -239,16 +239,16 @@ export default function CekMasaAktifPage() {
         <section className="expiry-help-strip">
           <div>
             <span className="expiry-kicker">BUTUH BANTUAN?</span>
-            <strong>Tim AJRASTORE siap membantu.</strong>
+            <strong>Tim AJRAGAMING siap membantu.</strong>
             <p>Hubungi customer service jika mengalami kendala saat pengecekan.</p>
           </div>
           <a href="https://wa.me/6285885385659" target="_blank" rel="noreferrer">HUBUNGI CUSTOMER SERVICE</a>
         </section>
 
         <footer className="expiry-footer">
-          <Link href="/"  className="expiry-footer-brand">AJRASTORE</Link>
+          <Link href="/"  className="expiry-footer-brand">AJRAGAMING</Link>
           <span>Solusi kebutuhan Lords Mobile</span>
-          <small>© {new Date().getFullYear()} AJRASTORE. All rights reserved.</small>
+          <small>© {new Date().getFullYear()} AJRAGAMING. All rights reserved.</small>
         </footer>
       </div>
     </main>

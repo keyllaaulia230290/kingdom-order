@@ -1,27 +1,21 @@
-# AJRASTORE JualanRSS Redeem Worker
+# AJRAGAMING JualanRSS API Status Worker
 
-Worker terpisah untuk VPS. Setiap pesanan paid diambil dari `rss.supplier_jobs`, mendapatkan satu supplier key berdasarkan `product_code`, lalu membuka satu page Playwright ke `https://jualanrss.com/redeem`.
+Worker VPS ini hanya memantau status pesanan yang sudah dikirim oleh aplikasi melalui JualanRSS REST API. Worker tidak memakai Playwright/Chromium, tidak membaca supplier key, dan tidak pernah mengirim ulang pesanan.
 
-## Setup VPS
+## Setup
+1. Gunakan Node.js 20+.
+2. Salin folder ini ke VPS.
+3. Jalankan `npm install`.
+4. Salin `.env.example` menjadi `.env`, lalu isi kredensial Supabase service-role dan akun API JualanRSS.
+5. Jalankan `npm start` (disarankan PM2).
 
-1. Install Node.js 20+.
-2. Salin folder `supplier-worker` ke VPS.
-3. `npm install`
-4. `npx playwright install --with-deps chromium`
-5. Salin `.env.example` menjadi `.env` dan isi variabelnya. Jangan commit `.env`.
-6. Jalankan `npm start` (disarankan memakai PM2).
+## Perilaku
+- Poll `rss.supplier_api_submissions` dengan status `submitted`.
+- Baca status dari `GET /api/v1/orders/{id}`.
+- Update `rss.orders.delivery_status` dan log respons.
+- Status supplier yang tidak dikenal hanya dicatat untuk pemeriksaan; tidak diasumsikan sukses.
+- Status gagal/ditolak diarahkan ke `manual_review`.
+- Tidak ada auto-retry POST order karena dapat menimbulkan order supplier ganda.
 
-Wajib mengisi `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `SUPPLIER_KEY_ENCRYPTION_SECRET`. Nilai encryption secret harus sama dengan secret yang digunakan aplikasi admin untuk mengenkripsi supplier key. Jangan bagikan service-role key.
-
-## Proses
-
-- Poll antrean setiap 5 detik, satu job dalam satu waktu.
-- Mengirim heartbeat ke `rss.worker_heartbeats` setiap 30 detik agar Worker Monitor menampilkan status worker.
-- Satu job membuat satu page baru, lalu menutup browser context setelah selesai.
-- Jeda 5 detik antar langkah UI.
-- Kolom Your Name dan Contact dilewati.
-- Setelah Confirm & Redeem, worker menunggu heading sukses `h3[data-i18n="successTitle"]` yang terlihat, lalu mengambil order number dari area konfirmasi.
-- Timeout atau hasil yang tidak pasti masuk `MANUAL_REVIEW`; tidak ada retry otomatis agar tidak terjadi redeem ganda.
-- Kuota key direservasi atomik di database: satu key per produk, maksimal 20 order.
-
-Jalankan migrasi `supabase/009_supplier_redeem_worker.sql` terlebih dahulu. Uji dengan satu pesanan kecil dan akun supplier yang memang diizinkan.
+## Catatan migrasi
+Matikan proses Playwright lama sebelum menjalankan worker ini. Worker ini tidak memproses antrean `rss.supplier_jobs`; pastikan alur pembayaran/checkout baru menggunakan `lib/jualanrss.ts` untuk mengirim pesanan satu kali.

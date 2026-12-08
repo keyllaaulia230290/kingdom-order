@@ -25,7 +25,7 @@ export async function PATCH(request: NextRequest) {
         order_id: order.id,
         event_type: "order_cancelled",
         recipient: customer.whatsapp,
-        message: `❌ *AJRASTORE — PESANAN DIBATALKAN*\n\nHalo ${customer?.name || "Kak"}! Pesanan kamu telah dibatalkan oleh admin.\n\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${transaction?.order_number || order.id}*\n🎮 Player: ${order.player_name}\n📌 Status: *DIBATALKAN*\n━━━━━━━━━━━━━━━━━━\n\nJika kamu membutuhkan informasi lebih lanjut, silakan hubungi Customer Service AJRASTORE.\n\n💙 Terima kasih.`,
+        message: `❌ *AJRAGAMING — PESANAN DIBATALKAN*\n\nHalo ${customer?.name || "Kak"}! Pesanan kamu telah dibatalkan oleh admin.\n\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${transaction?.order_number || order.id}*\n🎮 Player: ${order.player_name}\n📌 Status: *DIBATALKAN*\n━━━━━━━━━━━━━━━━━━\n\nJika kamu membutuhkan informasi lebih lanjut, silakan hubungi Customer Service AJRAGAMING.\n\n💙 Terima kasih.`,
         state: "PENDING",
       }, { onConflict: "order_id,event_type", ignoreDuplicates: true });
       if (notifyError) console.error("Cancel notification queue failed", notifyError.message);

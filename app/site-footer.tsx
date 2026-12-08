@@ -3,9 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function SiteFooter() {
   const pathname = usePathname();
+  const [content, setContent] = useState({ logo: "/ajra-mark.png", description: "Solusi kebutuhan Lords Mobile dalam satu tempat: layanan RSS, bot, jual beli akun, dan dukungan pelanggan.", footer: "CEPAT • JELAS • DIDAMPINGI", whatsapp: "6285885385659", instagram: "https://www.instagram.com/ajrastoree/", tiktok: "https://www.tiktok.com/@ajramarketlm" });
+  useEffect(() => { fetch("/api/public-settings", { cache: "no-store" }).then(r=>r.json()).then(v=>setContent(old=>({...old,logo:v.site_logo_url||old.logo,description:v.site_footer_text||old.description,whatsapp:String(v.support_whatsapp||old.whatsapp).replace(/\D/g,""),instagram:v.site_instagram_url||old.instagram,tiktok:v.site_tiktok_url||old.tiktok}))).catch(()=>{}); }, []);
   if (pathname.startsWith("/calonpengusahasuksessebelum20tahun")) return null;
 
   return (
@@ -13,20 +16,20 @@ export default function SiteFooter() {
         <div className="footer-main footer-columns">
           <div className="footer-about">
             <Link className="footer-brand" href="/">
-              <Image src="/ajra-mark.png" alt="Simbol AJRASTORE" width={48} height={48} />
-              <span><strong>AJRASTORE</strong><small>LORDS MOBILE SERVICE</small></span>
+              <Image src={content.logo} alt="Simbol AJRAGAMING" width={48} height={48} unoptimized />
+              <span><strong>AJRAGAMING</strong><small>LORDS MOBILE SERVICE</small></span>
             </Link>
-            <p>Solusi kebutuhan Lords Mobile dalam satu tempat: layanan RSS, bot, jual beli akun, dan dukungan pelanggan.</p>
+            <p>{content.description}</p>
             <div className="footer-socials">
-              <a href="https://www.instagram.com/ajrastoree?srtk=MXNpdDcyMGVudmZpcA==" target="_blank" rel="noreferrer">INSTAGRAM <b>↗</b></a>
-              <a href="https://www.tiktok.com/@ajramarketlm?_r=1&_t=ZS-9BDea145QRg" target="_blank" rel="noreferrer">TIKTOK <b>↗</b></a>
+              <a href={content.instagram} target="_blank" rel="noreferrer">INSTAGRAM <b>↗</b></a>
+              <a href={content.tiktok} target="_blank" rel="noreferrer">TIKTOK <b>↗</b></a>
             </div>
           </div>
           <div className="footer-column"><h3>NAVIGASI</h3><a href="#layanan">Beranda & Layanan</a><a href="#keunggulan-akun">Keunggulan</a><a href="#owner">Tentang Kami</a><a href="/order-rss">Order RSS</a></div>
           <div className="footer-column"><h3>LAYANAN</h3><a href="/order-rss">RSS Otomatis</a><a href="#layanan">RSS Manual</a><a href="/pasang-bot">Bot Bank / Farm</a><a href="#keunggulan-akun">Jual Beli Akun</a></div>
-          <div className="footer-column footer-contact"><h3>KONTAK KAMI</h3><p><span>WHATSAPP CUSTOMER SERVICE</span><a href="https://wa.me/6285885385659" target="_blank" rel="noreferrer">+62 858-8538-5659 ↗</a></p><p><span>INSTAGRAM</span><a href="https://www.instagram.com/ajrastoree?srtk=MXNpdDcyMGVudmZpcA==" target="_blank" rel="noreferrer">@ajrastoree ↗</a></p><p><span>TIKTOK</span><a href="https://www.tiktok.com/@ajramarketlm?_r=1&_t=ZS-9BDea145QRg" target="_blank" rel="noreferrer">@ajramarketlm ↗</a></p></div>
+          <div className="footer-column footer-contact"><h3>KONTAK KAMI</h3><p><span>WHATSAPP CUSTOMER SERVICE</span><a href={`https://wa.me/${content.whatsapp}`} target="_blank" rel="noreferrer">+62 858-8538-5659 ↗</a></p><p><span>INSTAGRAM</span><a href={content.instagram} target="_blank" rel="noreferrer">@ajrastoree ↗</a></p><p><span>TIKTOK</span><a href={content.tiktok} target="_blank" rel="noreferrer">@ajramarketlm ↗</a></p></div>
         </div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} AJRASTORE. ALL RIGHTS RESERVED.</span><span>CEPAT • JELAS • DIDAMPINGI</span></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} AJRAGAMING. ALL RIGHTS RESERVED.</span><span>{content.footer}</span></div>
       </footer>
   );
 }

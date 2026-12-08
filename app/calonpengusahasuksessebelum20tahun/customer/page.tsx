@@ -181,7 +181,7 @@ export default function CustomerPage() {
 
         <header className="admin-header">
           <div>
-            <span className="admin-brand">AJRASTORE</span>
+            <span className="admin-brand">AJRAGAMING</span>
 
             <h1>Customer</h1>
 

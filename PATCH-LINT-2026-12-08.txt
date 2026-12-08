@@ -1,0 +1,16 @@
+AJRAGAMING - PATCH LINT
+Tanggal: 8 Desember 2026
+
+Perubahan pada patch ini:
+- Mengganti tipe `any` pada webhook WAHA dan adapter WAHA dengan tipe yang lebih aman.
+- Mengubah variabel state yang tidak perlu diubah menjadi const.
+- Menunda pemuatan data awal pada halaman Bot War Trial dan cookie consent agar sesuai aturan React Hooks.
+- Mengganti variabel screenshotPath menjadi const.
+- Menghindari pemanggilan Date.now() langsung saat render portal member dengan menyimpan waktu setelah mount.
+
+PENTING:
+- Patch ini belum dapat diverifikasi dengan `npm run lint` atau `npm run build` di lingkungan pembuat karena instalasi dependency tidak selesai.
+- Build yang dikirim pengguna sebelumnya berhasil sebelum patch ini.
+- Setelah ekstrak, jalankan `npm ci`, `npm run lint`, lalu `npm run build`.
+- Peringatan lint yang tersisa belum semuanya dibersihkan; fokus patch ini adalah error yang dilaporkan.
+- Jangan deploy ke produksi sebelum pengujian ulang dan pemeriksaan integrasi WAHA/Supabase.

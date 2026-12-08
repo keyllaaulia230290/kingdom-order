@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ConditionalChrome from "./conditional-chrome";
 import ConditionalFooter from "./conditional-footer";
+import CookieConsent from "./cookie-consent";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AJRASTORE | Lords Mobile Service",
-  description: "AJRASTORE - Order RSS, layanan bot, dan kebutuhan Lords Mobile.",
+  title: "AJRAGAMING | Lords Mobile Service",
+  description: "AJRAGAMING - Order RSS, layanan bot, dan kebutuhan Lords Mobile.",
   icons: {
     icon: "/ajra-favicon.png",
     apple: "/apple-touch-icon.png",
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><ConditionalChrome />{children}<ConditionalFooter /></body>
+      <body className="min-h-full flex flex-col"><ConditionalChrome />{children}<ConditionalFooter /><CookieConsent /></body>
     </html>
   );
 }

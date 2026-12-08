@@ -31,6 +31,7 @@ const schema = z.object({
   ends_at: z.string().nullable().optional(),
 
   is_active: z.boolean().default(true),
+  product_slugs: z.array(z.string().trim().min(1).max(80)).default([]),
 });
 
 function errorResponse(message: string, status = 400) {

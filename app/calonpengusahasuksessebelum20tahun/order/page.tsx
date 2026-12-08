@@ -286,7 +286,7 @@ export default function OrderPage() {
 
         <header className="admin-header">
           <div>
-            <span className="admin-brand">AJRASTORE</span>
+            <span className="admin-brand">AJRAGAMING</span>
 
             <h1>Order</h1>
 

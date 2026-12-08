@@ -1706,7 +1706,7 @@ footer {
 }
 
 /* =========================================
-   AJRASTORE PREMIUM LANDING
+   AJRAGAMING PREMIUM LANDING
 ========================================= */
 
 .landing {
@@ -2518,7 +2518,7 @@ footer {
 }
 
 /* =========================================
-   AJRASTORE — PASANG BOT
+   AJRAGAMING — PASANG BOT
    PREMIUM / ELITE UI
 ========================================= */
 
@@ -3980,7 +3980,7 @@ footer {
 }
 
 /* =========================================
-   AJRASTORE PREMIUM PAYMENT
+   AJRAGAMING PREMIUM PAYMENT
 ========================================= */
 
 .payment-page {
@@ -4704,7 +4704,7 @@ footer {
 }
 
 /* =========================================================
-   AJRASTORE — LUXURY ADMIN UI
+   AJRAGAMING — LUXURY ADMIN UI
    ========================================================= */
 
 :root {
@@ -7464,7 +7464,7 @@ body {
 
 
 /* =========================================================
-   AJRASTORE LANDING PAGE — refreshed gaming storefront
+   AJRAGAMING LANDING PAGE — refreshed gaming storefront
 ========================================================= */
 .ajra-landing {
   --ice: #a9edff;
@@ -7675,7 +7675,7 @@ body {
 .ajra-footer { margin-top: 0; }
 
 /* =========================================================
-   AJRASTORE VISUAL REVISION — cinematic commander / ice storm
+   AJRAGAMING VISUAL REVISION — cinematic commander / ice storm
    Decorative layer only: no route, data, payment or API changes.
 ========================================================= */
 .ajra-landing {
@@ -7844,7 +7844,7 @@ body {
 }
 @keyframes cs-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 
-/* Hide the Next.js development badge; it is tooling UI, not part of AJRASTORE. */
+/* Hide the Next.js development badge; it is tooling UI, not part of AJRAGAMING. */
 nextjs-portal { display: none !important; }
 
 @media (max-width: 640px) {
@@ -7883,7 +7883,7 @@ nextjs-portal { display: none !important; }
 
 
 /* =========================================================
-   AJRASTORE REVISION 3 — cleaner typography, bright blue,
+   AJRAGAMING REVISION 3 — cleaner typography, bright blue,
    full-page fast snowfall, compact CS headset, clean benefits.
 ========================================================= */
 .ajra-landing {
@@ -8016,7 +8016,7 @@ nextjs-portal { display: none !important; }
 .service-content h3 { font-size: 22px; letter-spacing: .015em; font-weight: 700; }
 .service-content p { font-size: 15px; line-height: 1.65; }
 .service-action { font-size: 13px; letter-spacing: .04em; }
-/* Why AJRASTORE: editorial rows instead of generic glowing AI-looking tiles. */
+/* Why AJRAGAMING: editorial rows instead of generic glowing AI-looking tiles. */
 .benefit-section { padding-top: 76px; }
 .centered-heading { max-width: 700px; }
 .centered-heading h2 { font-size: clamp(32px, 4vw, 48px); }
@@ -8159,7 +8159,7 @@ nextjs-portal { display: none !important; }
 }
 
 /* =====================================================
-   AJRASTORE REVISION 4 — refined typography, imagery,
+   AJRAGAMING REVISION 4 — refined typography, imagery,
    partner marquee and shared Pasang Bot visual system
 ===================================================== */
 
@@ -8284,7 +8284,7 @@ nextjs-portal { display: none !important; }
   color: #729bb8; font: 600 9px/1.5 "Oxanium", sans-serif; letter-spacing: .12em;
 }
 
-/* Pasang Bot now shares AJRASTORE's icy-blue background and continuous snow. */
+/* Pasang Bot now shares AJRAGAMING's icy-blue background and continuous snow. */
 .bot-page {
   isolation: isolate;
   min-height: 100svh;
@@ -8388,7 +8388,7 @@ nextjs-portal { display: none !important; }
 }
 
 /* =========================================================
-   CEK MASA AKTIF — MATCH AJRASTORE LANDING / BOT SERVICE
+   CEK MASA AKTIF — MATCH AJRAGAMING LANDING / BOT SERVICE
    ========================================================= */
 .expiry-page {
   position: relative;
@@ -8580,7 +8580,7 @@ nextjs-portal { display: none !important; }
   .expiry-snow-particle, .expiry-loader { animation: none !important; }
 }
 
-/* AJRASTORE master rebuild commerce surfaces */
+/* AJRAGAMING master rebuild commerce surfaces */
 .home-banner-shell{position:relative;overflow:hidden;margin:10px auto 54px;border:1px solid rgba(117,211,255,.28);border-radius:22px;background:rgba(3,24,61,.65);box-shadow:0 18px 55px rgba(0,0,0,.24)}
 .home-banner-track{display:flex;transition:transform .65s cubic-bezier(.2,.75,.2,1)}
 .home-banner{position:relative;display:block;min-width:100%;height:clamp(145px,27vw,330px);overflow:hidden}
@@ -8665,7 +8665,7 @@ nextjs-portal { display: none !important; }
 .add-target:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:640px){.commerce-modal{border-radius:18px;padding:22px 18px}.commerce-modal ol{gap:9px;font-size:.94rem}}
 
-/* AJRASTORE Winter Edition — shared snowfall and polished checkout UI */
+/* AJRAGAMING Winter Edition — shared snowfall and polished checkout UI */
 .global-snow-layer{position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none;isolation:isolate}
 .global-snowflake{position:absolute;top:-12px;display:block;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#e8faff 42%,rgba(157,224,255,.65) 100%);box-shadow:0 0 7px rgba(197,240,255,.75);animation:global-snowfall linear infinite;will-change:transform}
 @keyframes global-snowfall{0%{transform:translate3d(0,-3vh,0) rotate(0);opacity:0}9%{opacity:.85}50%{transform:translate3d(22px,52vh,0) rotate(160deg)}100%{transform:translate3d(-16px,108vh,0) rotate(330deg);opacity:.08}}
@@ -8718,10 +8718,10 @@ nextjs-portal { display: none !important; }
 @media(max-width:700px){.commerce-page{padding:20px 12px 54px}.commerce-heading{padding:23px 18px;border-radius:19px}.commerce-heading:after{right:14px;top:17px;font-size:55px}.commerce-heading h1{max-width:90%;font-size:29px}.checkout-trust-row{gap:6px}.checkout-trust-row span{font-size: 13px;padding:7px 9px}.commerce-panel{padding:19px 15px;border-radius:18px}.rss-package-grid{grid-template-columns:1fr 1fr;gap:8px}.rss-package-option{min-height:126px;padding:11px}.rss-package-option small{font-size: 13px}.commerce-choice{align-items:flex-start;flex-wrap:wrap}.commerce-choice b{margin-left:31px}.commerce-total{align-items:flex-start;gap:12px}.commerce-total strong{text-align:right}.global-snowflake{box-shadow:0 0 5px rgba(197,240,255,.65)}}
 @media(prefers-reduced-motion:reduce){.global-snowflake{animation:none!important;display:none}.commerce-choice,.rss-package-option,.commerce-primary{transition:none!important}}
 
-/* AJRASTORE typography readability pass: keep micro-labels readable and consistent. */
+/* AJRAGAMING typography readability pass: keep micro-labels readable and consistent. */
 body { text-rendering: optimizeLegibility; }
 
-/* AJRASTORE account marketplace section and refined high-resolution-feel backdrop */
+/* AJRAGAMING account marketplace section and refined high-resolution-feel backdrop */
 .landing-backdrop {
   background:
     radial-gradient(ellipse at 14% 12%, rgba(31, 158, 255, .24), transparent 38%),
@@ -8761,7 +8761,7 @@ body { text-rendering: optimizeLegibility; }
 @media(max-width:900px){.account-benefit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-columns{grid-template-columns:1.3fr 1fr 1fr}.footer-contact{grid-column:2/4}}
 @media(max-width:600px){.account-benefit-grid{grid-template-columns:1fr}.account-benefit-card{min-height:0;padding:21px}.account-benefit-note{align-items:flex-start;flex-direction:column;gap:10px}.footer-columns{grid-template-columns:1fr 1fr;gap:26px 18px}.footer-about{grid-column:1/-1}.footer-contact{grid-column:auto}.footer-column>a,.footer-contact p>a{font-size:13px}.footer-bottom{gap:10px;flex-direction:column;align-items:flex-start}}
 
-/* AJRASTORE signature motion, editorial colour panels and scroll reveals */
+/* AJRAGAMING signature motion, editorial colour panels and scroll reveals */
 .ajra-header {
   position: sticky !important;
   top: 0;
@@ -8855,7 +8855,7 @@ body { text-rendering: optimizeLegibility; }
 
 
 /* =========================================================
-   AJRASTORE VISUAL REDESIGN — BRIGHT FANTASY MARKETPLACE
+   AJRAGAMING VISUAL REDESIGN — BRIGHT FANTASY MARKETPLACE
    Existing fonts, routes and business logic are preserved.
 ========================================================= */
 html { scroll-behavior: smooth; background: #eaf8ff; }
@@ -9201,7 +9201,7 @@ body { background: #eaf8ff; }
 .homepage-form-actions{display:flex;gap:10px;flex-wrap:wrap}.homepage-form-actions button{padding:12px 18px}.product-admin-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.product-admin-row>div{flex:1;min-width:220px}
 
 /* =========================================================
-   AJRASTORE CREATIVE PASS — vivid, readable, cohesive
+   AJRAGAMING CREATIVE PASS — vivid, readable, cohesive
    Overrides the earlier winter/light presets without changing
    application logic, routes, fonts or database contracts.
 ========================================================= */
@@ -9438,7 +9438,7 @@ input:focus,textarea:focus,select:focus { outline:0; }
 }
 
 
-/* AJRASTORE REVISION 3 — readable daylight palette + rain */
+/* AJRAGAMING REVISION 3 — readable daylight palette + rain */
 :root { color-scheme: light; }
 body { font-family:"Rajdhani",system-ui,sans-serif !important; font-weight:600; color:#173b61 !important; background:linear-gradient(135deg,#dff7ff 0%,#eaf1ff 42%,#fcecff 76%,#ddfbf4 100%) !important; }
 h1,h2,h3,h4,.brand strong,.ajra-brand strong,.hero-copy h1,.commerce-heading h1,.commerce-panel h2 { font-family:"Oxanium","Rajdhani",sans-serif !important; font-weight:800 !important; letter-spacing:.015em; }
@@ -9482,7 +9482,7 @@ h1,h2,h3,h4,.brand strong,.ajra-brand strong,.hero-copy h1,.commerce-heading h1,
 @media(max-width:760px) { .brand-mark-wrap{animation-duration:5.8s !important}.ajra-brand{min-width:0}.brand-wordmark small{font-size:9px !important}.commerce-choice{align-items:flex-start !important;gap:10px !important}.commerce-choice b{font-size:13px !important} }
 @media(prefers-reduced-motion:reduce) { .brand-mark-wrap,.brand-wordmark,.global-raindrop { animation:none !important; } }
 
-/* AJRASTORE REVISION 4 — shared navigation, clear contrast and rain on every public page */
+/* AJRAGAMING REVISION 4 — shared navigation, clear contrast and rain on every public page */
 .site-global-header{position:sticky;top:0;z-index:120;width:100%;min-height:78px;padding:10px max(22px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:22px;background:linear-gradient(105deg,rgba(5,65,125,.97),rgba(9,113,165,.97) 58%,rgba(28,91,155,.97));border-bottom:1px solid rgba(170,235,255,.42);box-shadow:0 9px 28px rgba(6,48,91,.22);backdrop-filter:blur(16px)}
 .site-global-brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
 .site-global-brand img{width:43px;height:43px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.2))}
@@ -9526,7 +9526,7 @@ h1,h2,h3,h4,.brand strong,.ajra-brand strong,.hero-copy h1,.commerce-heading h1,
 .commerce-page .commerce-panel:after{content:"";position:absolute;right:-55px;top:-70px;width:190px;height:190px;border:1px solid rgba(208,244,255,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(208,244,255,.035),0 0 0 48px rgba(208,244,255,.025);pointer-events:none}
 @media(max-width:700px){.site-global-header{min-height:68px;padding:8px 14px;gap:10px}.site-global-brand img{width:36px;height:36px}.site-global-brand strong{font-size:16px}.site-global-brand small{font-size:8px;letter-spacing:.13em}.site-global-nav{gap:10px}.site-global-nav a{font-size:13px}.site-global-nav .site-global-cta{padding:9px 10px;border-radius:9px}.site-global-nav a[href="/#owner"]{display:none}}
 @media(prefers-reduced-motion:reduce){.global-raindrop{animation:none!important;display:none!important}.site-global-nav a{transition:none!important}}
-/* Keep the AJRASTORE mark alive in the shared blue navigation on every route. */
+/* Keep the AJRAGAMING mark alive in the shared blue navigation on every route. */
 .site-global-brand img{transform-origin:center;animation:site-mark-loop 5.2s cubic-bezier(.65,0,.35,1) infinite;}
 .site-global-brand span{animation:site-word-loop 5.2s ease-in-out infinite;}
 @keyframes site-mark-loop{0%,9%{transform:translateX(0) rotate(0) scale(1)}22%{transform:translateX(24px) rotate(180deg) scale(1.12)}38%,48%{transform:translateX(24px) rotate(360deg) scale(1.12)}64%{transform:translateX(0) rotate(540deg) scale(1)}100%{transform:translateX(0) rotate(720deg) scale(1)}}
@@ -9534,7 +9534,7 @@ h1,h2,h3,h4,.brand strong,.ajra-brand strong,.hero-copy h1,.commerce-heading h1,
 @media(prefers-reduced-motion:reduce){.site-global-brand img,.site-global-brand span{animation:none!important}}
 
 /* =========================================================
-   AJRASTORE VISUAL REPAIR — contrast, water drops & typography
+   AJRAGAMING VISUAL REPAIR — contrast, water drops & typography
    Final overrides intentionally centralize fixes for every route.
 ========================================================= */
 :root { color-scheme: light; }
@@ -9710,7 +9710,7 @@ body { color:#173b61 !important; background:linear-gradient(135deg,#dff7ff 0%,#e
 @media(prefers-reduced-motion:reduce){.site-global-brand img,.global-raindrop{animation:none!important}}
 .commerce-heading{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 
-/* AJRASTORE VISUAL REVISION — explicit final overrides */
+/* AJRAGAMING VISUAL REVISION — explicit final overrides */
 /* Solid blue topbar: no glass, blur, or translucent overlay. */
 .site-global-header {
   background: #0879b5 !important;
@@ -9871,7 +9871,7 @@ body::before {
 .ajra-landing .hero-copy .hero-proof span { color: #45677f !important; }
 
 
-/* AJRASTORE global finish: subtle square grid, theme, admin contrast */
+/* AJRAGAMING global finish: subtle square grid, theme, admin contrast */
 :root { --ajra-grid-line: rgba(20,92,150,.075); --ajra-page-bg:#f3f9ff; --ajra-page-fg:#12324d; }
 html { background:var(--ajra-page-bg); color:var(--ajra-page-fg); }
 body { background-color:var(--ajra-page-bg); background-image:linear-gradient(var(--ajra-grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--ajra-grid-line) 1px,transparent 1px),radial-gradient(ellipse at 12% 0%,rgba(93,190,255,.17),transparent 48%),radial-gradient(ellipse at 88% 35%,rgba(192,151,255,.12),transparent 42%); background-size:28px 28px,28px 28px,auto,auto; color:var(--ajra-page-fg); }
@@ -9888,7 +9888,7 @@ html[data-theme="dark"] .payment-ecosystem-global{background:linear-gradient(110
 @media(max-width:700px){.payment-ecosystem-global{margin:28px 14px 0;padding:20px;display:block}.payment-ecosystem-badges{margin-top:15px}.customer-footer-global{grid-template-columns:1fr;padding:28px 20px}.customer-footer-global small{grid-column:auto}}
 
 
-/* AJRASTORE mobile refinement + full-image catalog/promotion */
+/* AJRAGAMING mobile refinement + full-image catalog/promotion */
 .catalog-card { display:block; min-height:0; aspect-ratio: 16 / 9; position:relative; background:#061b3a; }
 .catalog-card .catalog-image { width:100%; height:100%; min-height:0; position:absolute; inset:0; }
 .catalog-card .catalog-image img { object-fit:cover; }
@@ -10104,7 +10104,7 @@ html[data-theme="dark"] .payment-ecosystem-global{background:linear-gradient(110
   .promotion-cta { bottom: 16px !important; }
 }
 
-/* AJRASTORE checkout target inputs: keep readable white surface on focus/autofill. */
+/* AJRAGAMING checkout target inputs: keep readable white surface on focus/autofill. */
 .commerce-panel input:not([type=radio]):not([type=checkbox]),
 .commerce-panel textarea, .commerce-panel select,
 .commerce-panel input:not([type=radio]):not([type=checkbox]):focus,
@@ -10116,7 +10116,7 @@ html[data-theme="dark"] .payment-ecosystem-global{background:linear-gradient(110
 
 .manual-detail-grid{margin-top:18px;padding:16px;border:1px solid rgba(120,140,170,.22);border-radius:14px;background:rgba(120,140,170,.06)}.manual-detail-grid>div>b{display:block;margin-bottom:10px;font-size:11px;letter-spacing:.12em;opacity:.72}.manual-detail-grid p{display:grid;grid-template-columns:minmax(110px, .7fr) minmax(0,1.3fr);gap:12px;margin:0;padding:8px 0;border-top:1px solid rgba(120,140,170,.16);font-size:13px}.manual-detail-grid p span{text-transform:capitalize;opacity:.7}.manual-detail-grid p strong{overflow-wrap:anywhere;font-weight:600}.manual-order-card pre{white-space:pre-wrap;overflow-wrap:anywhere}
 
-/* AJRASTORE unified accessibility and support-widget adjustments */
+/* AJRAGAMING unified accessibility and support-widget adjustments */
 .commerce-panel h2,.commerce-panel h3,.commerce-panel label:not(.commerce-choice):not(.commerce-consent){color:#f4fbff!important}
 .commerce-panel p,.commerce-panel li,.commerce-choice span,.commerce-choice small{color:#e0efff!important}
 .commerce-choice b{color:#baf3ff!important}
@@ -10128,3 +10128,341 @@ html[data-theme="dark"] .payment-ecosystem-global{background:linear-gradient(110
 .floating-cs .cs-bubble{max-width:148px!important;padding:7px 9px!important;font-size:12px!important;line-height:1.2!important}
 .floating-cs .cs-online{font-size:10px!important;padding:4px 6px!important;letter-spacing:.6px!important}
 @media(max-width:640px){.floating-cs{right:8px!important;bottom:8px!important;width:108px!important;height:120px!important}.floating-cs>img{width:90px!important;height:90px!important}.floating-cs .cs-headset{left:29px!important;top:28px!important;width:57px!important;height:49px!important}.floating-cs .cs-bubble{max-width:125px!important;font-size:11px!important}.floating-cs .cs-online{font-size:9px!important}}
+
+/* AJRAGAMING shared cookie-consent layer */
+.cookie-consent{position:fixed;z-index:10000;inset:auto 18px 18px;display:flex;justify-content:center;pointer-events:none}
+.cookie-consent-card{width:min(100%,560px);padding:22px;border:1px solid rgba(105,165,255,.24);border-radius:18px;background:#0c1930;color:#eef5ff;box-shadow:0 18px 70px rgba(0,0,0,.48);pointer-events:auto}
+.cookie-consent-card h2{margin:0 0 8px;font-size:19px;color:#fff}.cookie-consent-card p{margin:0 0 16px;color:#b7c6dc;font-size:13px;line-height:1.6}.cookie-actions{display:flex;gap:8px;flex-wrap:wrap}.cookie-actions button{border:1px solid #34527a;border-radius:10px;padding:10px 13px;background:#142846;color:#eaf3ff;font-size:12px;font-weight:700}.cookie-actions button:first-child{background:#2467c8;border-color:#2467c8;color:white}.cookie-toggle{display:flex;gap:9px;align-items:center;margin:12px 0;color:#d7e4f6;font-size:13px}
+.commerce-secondary{display:block;width:100%;margin:10px 0;padding:13px 16px;border:1px solid #4a80c8;border-radius:12px;background:#122c50;color:#e8f2ff;font-weight:700}
+
+/* AJRAGAMING unified visual system — applies across customer and legacy routes. */
+:root {
+  --ajra-bg: #071326;
+  --ajra-surface: #0d1d35;
+  --ajra-surface-raised: #122744;
+  --ajra-border: rgba(143, 184, 235, .18);
+  --ajra-text: #edf5ff;
+  --ajra-muted: #9db2cc;
+  --ajra-blue: #4d9cff;
+  --ajra-blue-strong: #2379e8;
+  --ajra-success: #31c48d;
+  --ajra-warning: #f3bd4f;
+  --ajra-danger: #ef626c;
+}
+html { background: var(--ajra-bg); color-scheme: dark; scroll-behavior: smooth; }
+body {
+  background: radial-gradient(ellipse at 50% -15%, rgba(36, 115, 213, .2), transparent 48%), var(--ajra-bg);
+  color: var(--ajra-text);
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(77,156,255,.35); color: #fff; }
+:where(button,a,input,select,textarea):focus-visible { outline: 2px solid #77b8ff; outline-offset: 3px; }
+:where(input,select,textarea) { border-color: var(--ajra-border); border-radius: 12px; background-color: #08172b; color: var(--ajra-text); }
+:where(input,select,textarea)::placeholder { color: #738ba8; }
+:where(button) { transition: background-color .16s ease, border-color .16s ease, transform .16s ease, opacity .16s ease; }
+:where(button:disabled) { cursor: not-allowed; opacity: .58; }
+:where(.member-auth-card,.member-content-card,.member-order-callout,.member-wallet-hero,.member-stat-grid article,.order-card,.cart-card,.homepage-panel,.account-benefit-card,.site-global-header,.ajra-footer) {
+  border-color: var(--ajra-border);
+  box-shadow: 0 18px 55px rgba(0, 7, 20, .24);
+}
+.member-auth-shell,.member-portal { background: var(--ajra-bg); color: var(--ajra-text); }
+.member-auth-card,.member-content-card,.member-stat-grid article,.member-order-callout { background: linear-gradient(150deg, #102541, #0a1a30); border: 1px solid var(--ajra-border); border-radius: 20px; }
+.member-primary,.site-global-cta,.primary-cta,.member-renew-link { background: linear-gradient(135deg, #3889ed, #2369c7); color: #fff; border: 1px solid rgba(150,200,255,.25); border-radius: 12px; font-weight: 750; }
+.member-primary:hover,.site-global-cta:hover,.primary-cta:hover,.member-renew-link:hover { background: #4b9af5; transform: translateY(-1px); }
+.member-sidebar { background: #091a30; border-color: var(--ajra-border); }
+.member-sidebar nav a.active { background: rgba(55,139,235,.18); color: #a9d3ff; border-color: rgba(88,164,255,.28); }
+.member-main { color: var(--ajra-text); }
+.member-muted,.member-empty,.member-row small,.member-profile-field small { color: var(--ajra-muted); }
+.member-welcome,.member-balance-card,.member-wallet-hero { background: linear-gradient(135deg, #17477d, #102b4c 75%); border: 1px solid rgba(125,184,255,.25); border-radius: 20px; }
+.member-row { border-color: var(--ajra-border); }
+.member-status.paid,.member-status.active { color: var(--ajra-success); }
+.member-status.waiting_payment,.member-status.pending { color: var(--ajra-warning); }
+.member-status.expired,.member-status.failed { color: var(--ajra-danger); }
+.member-renew-link { display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; text-decoration: none; font-size: 12px; white-space: nowrap; }
+.member-linked-bots .member-card-heading span { color: var(--ajra-muted); font-size: 13px; }
+.site-global-header { background: rgba(7,19,38,.9); border-bottom: 1px solid var(--ajra-border); backdrop-filter: blur(18px); }
+.site-global-brand strong { color: #f3f8ff; }
+.site-global-brand small,.site-global-nav a { color: #a7bdd8; }
+.ajra-footer { background: #061226; border-top: 1px solid var(--ajra-border); }
+.footer-about p,.footer-column a,.footer-contact p span { color: var(--ajra-muted); }
+.homepage-panel,.account-benefit-card { background: linear-gradient(150deg, rgba(17,39,67,.96), rgba(9,25,46,.96)); border: 1px solid var(--ajra-border); border-radius: 22px; }
+.section-kicker { color: #83bdff; }
+:where(.member-form label,.member-deposit-label) { color: #d9e8fb; }
+:where(.member-form input,.member-deposit-label input) { width: 100%; min-height: 46px; padding: 11px 13px; margin-top: 7px; border: 1px solid var(--ajra-border); border-radius: 11px; background: #07172b; }
+.member-otp-resend { display: block; margin: 12px auto 0; padding: 8px; color: #9ccaff; background: transparent; border: 0; }
+.member-otp-resend:hover { color: #fff; }
+@media (max-width: 760px) {
+  .member-layout { display: block; }
+  .member-sidebar { position: static; width: 100%; min-height: auto; padding: 14px; border-right: 0; border-bottom: 1px solid var(--ajra-border); }
+  .member-sidebar nav { display: flex; overflow-x: auto; gap: 6px; padding: 10px 0; }
+  .member-sidebar nav a { flex: 0 0 auto; white-space: nowrap; }
+  .member-side-bottom { display: flex; align-items: center; gap: 12px; }
+  .member-mini-wallet { flex: 1; }
+  .member-main { padding: 20px 14px 36px; }
+  .member-row { gap: 10px; flex-wrap: wrap; }
+  .member-row > div { min-width: 55%; }
+  .member-renew-link { margin-left: auto; }
+  .site-global-header { padding-inline: 14px; }
+  .site-global-nav { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* Shared visual language for RSS checkout, giveaway, and legacy service screens. */
+.site-shell,.site { background: transparent; color: var(--ajra-text); }
+.panel,.order-card,.cart-card,.product-card,.giveaway-prize-card,.giveaway-rules,.giveaway-stats,.giveaway-table-wrap {
+  background: linear-gradient(155deg, rgba(17,40,69,.97), rgba(8,24,44,.98));
+  border: 1px solid var(--ajra-border);
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(0,7,20,.22);
+}
+.panel-title,.hero h1,.giveaway-heading,.giveaway-hero h1 { color: #f1f7ff; }
+.panel-desc,.muted,.field-label,.step-label,.example-note { color: var(--ajra-muted); }
+.field input,.field select,.field textarea,.site-shell input,.site-shell select,.site-shell textarea {
+  width: 100%; min-height: 44px; padding: 10px 12px; color: var(--ajra-text);
+  background: #07172b; border: 1px solid var(--ajra-border); border-radius: 11px;
+}
+.primary,.member-auth-button,.member-promo-cta,.giveaway-pagination button.active {
+  color: #fff; background: linear-gradient(135deg,#3e91f2,#236bc6); border: 1px solid rgba(153,202,255,.25); border-radius: 11px; font-weight: 750;
+}
+.secondary,.member-auth-secondary { color: #c7ddf7; background: #122a47; border: 1px solid var(--ajra-border); border-radius: 11px; }
+.notice,.member-alert { color: #ffe6a6; background: rgba(183,132,36,.12); border: 1px solid rgba(243,189,79,.28); border-radius: 12px; }
+.modal,.member-promo-card { background: #0d2039; color: var(--ajra-text); border: 1px solid var(--ajra-border); border-radius: 20px; box-shadow: 0 24px 90px rgba(0,0,0,.55); }
+.modal-backdrop,.member-promo-overlay { background: rgba(1,8,18,.78); backdrop-filter: blur(8px); }
+.giveaway-page { background: var(--ajra-bg); color: var(--ajra-text); }
+.giveaway-heading em,.giveaway-kicker { color: #83bdff; }
+.giveaway-table th { color: #c6ddf8; background: #132d4d; }
+.giveaway-table td { border-color: var(--ajra-border); color: #dceaff; }
+@media (max-width: 640px) {
+  .site { padding: 20px 14px 40px; }
+  .order-card,.cart-card,.panel { padding: 18px; border-radius: 16px; }
+  .main-grid,.main-grid-stacked { grid-template-columns: minmax(0,1fr); }
+  .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .giveaway-page { padding-inline: 14px; }
+}
+
+/* =========================================================
+   AJRAGAMING — FINAL UNIFIED NAVY / BLUE THEME + CONTRAST FIX
+   All customer-facing product, checkout and service surfaces use
+   dark blue surfaces with light text. Form controls use light
+   surfaces with dark text for clear contrast.
+========================================================= */
+:root {
+  --ajra-bg: #071326;
+  --ajra-surface: #0d1d35;
+  --ajra-surface-raised: #132b49;
+  --ajra-surface-soft: #183757;
+  --ajra-border: rgba(151, 190, 235, .22);
+  --ajra-text: #f3f7ff;
+  --ajra-muted: #b4c5dc;
+  --ajra-blue: #65adff;
+  --ajra-blue-strong: #287fe5;
+  --ajra-success: #55d6a4;
+  --ajra-warning: #ffd166;
+  --ajra-danger: #ff7b83;
+}
+
+html, body { background-color: var(--ajra-bg) !important; color: var(--ajra-text); }
+body { background-image: radial-gradient(ellipse at 50% -18%, rgba(38,115,210,.20), transparent 48%) !important; }
+
+/* Shared customer-facing product pages */
+.commerce-page,
+.bot-page,
+.expiry-page,
+.payment-page,
+.keys-page,
+.product-detail-page {
+  color: var(--ajra-text) !important;
+  background: linear-gradient(155deg, #081a32 0%, #071326 58%, #0b1d36 100%) !important;
+}
+.commerce-shell { color: var(--ajra-text) !important; }
+.commerce-back { color: #a9d2ff !important; }
+.commerce-heading h1,
+.commerce-heading h2,
+.commerce-heading p,
+.commerce-heading small { color: var(--ajra-text) !important; }
+.commerce-detail {
+  background: linear-gradient(150deg, #102744, #0b1d35) !important;
+  border: 1px solid var(--ajra-border) !important;
+  box-shadow: 0 22px 60px rgba(0,0,0,.28) !important;
+}
+.commerce-detail-copy,
+.commerce-detail-copy h1,
+.commerce-detail-copy p { color: var(--ajra-text) !important; }
+.commerce-detail-copy p { color: #c2d2e7 !important; }
+.commerce-detail-copy .commerce-kicker { color: #91c6ff !important; }
+.commerce-detail-copy .commerce-price { color: #8edfff !important; }
+
+/* Product checkout panels: consistent dark surfaces */
+.commerce-panel {
+  color: var(--ajra-text) !important;
+  background: linear-gradient(150deg, #102744 0%, #0b1d35 100%) !important;
+  border: 1px solid var(--ajra-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 18px 48px rgba(0, 5, 18, .28) !important;
+}
+.commerce-panel:nth-of-type(odd) {
+  background: linear-gradient(150deg, #102744 0%, #0b1d35 100%) !important;
+}
+.commerce-panel h2,
+.commerce-panel h3,
+.commerce-panel .commerce-kicker,
+.commerce-panel label:not(.commerce-choice):not(.commerce-consent) {
+  color: #f3f7ff !important;
+}
+.commerce-panel p,
+.commerce-panel li,
+.commerce-panel ol,
+.commerce-panel ul { color: #c5d5e9 !important; }
+.commerce-panel small { color: #b9cbe1 !important; }
+
+/* Inputs deliberately use light backgrounds + dark text */
+.commerce-panel input:not([type=radio]):not([type=checkbox]),
+.commerce-panel textarea,
+.commerce-panel select,
+.commerce-panel input:not([type=radio]):not([type=checkbox]):focus,
+.commerce-panel textarea:focus,
+.commerce-panel select:focus {
+  background: #f8fbff !important;
+  color: #142f4d !important;
+  -webkit-text-fill-color: #142f4d !important;
+  border: 1px solid #9db9d7 !important;
+  box-shadow: inset 0 1px 2px rgba(12,38,70,.08) !important;
+}
+.commerce-panel input::placeholder,
+.commerce-panel textarea::placeholder { color: #657e99 !important; opacity: 1 !important; }
+.commerce-panel input[type=file] { color: #d9e8fa !important; }
+.commerce-panel input[type=radio],
+.commerce-panel input[type=checkbox] { accent-color: #398ce8; }
+
+/* Choice and package cards: dark background MUST have light text */
+.commerce-choice,
+.rss-package-option {
+  background: #173452 !important;
+  color: #f3f7ff !important;
+  border: 1px solid rgba(154,195,239,.28) !important;
+  box-shadow: none !important;
+}
+.commerce-choice span,
+.commerce-choice small,
+.rss-package-option span,
+.rss-package-option small { color: #e0ecfa !important; opacity: 1 !important; }
+.commerce-choice b,
+.rss-package-option strong { color: #8edfff !important; }
+.commerce-choice:has(input:checked),
+.rss-package-option.is-selected {
+  background: #204b73 !important;
+  border-color: #69baff !important;
+  box-shadow: 0 0 0 2px rgba(92,174,255,.16) !important;
+}
+.commerce-choice:hover,
+.rss-package-option:hover { border-color: #83c4ff !important; }
+
+/* Consent, totals, payment result and notices */
+.commerce-consent {
+  color: #edf5ff !important;
+  background: rgba(5,20,39,.62) !important;
+  border-color: rgba(151,190,235,.28) !important;
+}
+.commerce-total {
+  color: #f3f7ff !important;
+  background: #091a30 !important;
+  border: 1px solid var(--ajra-border) !important;
+}
+.commerce-total span,
+.commerce-total small { color: #b7cbe3 !important; }
+.commerce-total strong { color: #8edfff !important; }
+.commerce-notice { color: #f3f7ff !important; }
+.commerce-soon { color: #f3f7ff !important; background: #173452 !important; border-color: var(--ajra-border) !important; }
+.commerce-payment { color: #f3f7ff !important; background: #091a30 !important; border: 1px solid var(--ajra-border) !important; border-radius: 14px; padding: 16px; }
+.commerce-primary,
+.commerce-secondary,
+.add-target {
+  color: #fff !important;
+  background: linear-gradient(135deg, #287fe5, #1762bd) !important;
+  border: 1px solid rgba(151,200,255,.28) !important;
+}
+.commerce-secondary { background: #173452 !important; }
+.commerce-modal { background: #f7fbff !important; color: #173452 !important; }
+.commerce-modal h2 { color: #123253 !important; }
+.commerce-modal p,.commerce-modal li { color: #3f5c78 !important; }
+
+/* Homepage catalog cards and section surfaces */
+.ajra-landing { color: var(--ajra-text) !important; background: var(--ajra-bg) !important; }
+.homepage-panel,
+.account-benefit-card,
+.catalog-card,
+.popular-card {
+  color: var(--ajra-text) !important;
+  background: linear-gradient(150deg, #102744, #0b1d35) !important;
+  border: 1px solid var(--ajra-border) !important;
+}
+.section-heading h1,
+.section-heading h2,
+.section-heading h3,
+.catalog-product-title,
+.catalog-category,
+.popular-card h3,
+.account-benefit-card h3 { color: #f3f7ff !important; }
+.section-heading p,
+.catalog-card p,
+.popular-card p,
+.account-benefit-card p { color: #bdcde2 !important; }
+.section-kicker { color: #91c6ff !important; }
+
+/* Consistent links and keyboard focus */
+.commerce-page a:not(.commerce-primary),
+.ajra-landing a:not(.primary-cta) { text-underline-offset: 3px; }
+:where(.commerce-page, .ajra-landing, .member-portal) :where(a,button,input,select,textarea):focus-visible {
+  outline: 2px solid #8bc5ff !important;
+  outline-offset: 3px !important;
+}
+
+@media (max-width: 760px) {
+  .commerce-page { padding: 22px 13px 54px !important; }
+  .commerce-detail { grid-template-columns: minmax(0,1fr) !important; gap: 18px !important; padding: 16px !important; }
+  .commerce-detail-image { min-height: 230px !important; }
+  .commerce-panel { padding: 18px !important; }
+  .commerce-choice { flex-wrap: wrap !important; }
+  .commerce-choice b { margin-left: 30px; }
+}
+
+/* AJRAGAMING unified contrast and product card refinement */
+.commerce-page .commerce-panel h2,.commerce-page .commerce-panel h3,.commerce-page .commerce-panel label{color:#f4f9ff!important}
+.commerce-page .commerce-panel p,.commerce-page .commerce-panel li{color:#dcecff!important}
+.feature-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0 24px}
+.feature-mini-card{display:flex;align-items:flex-start;gap:12px;min-height:82px;padding:16px;border:1px solid rgba(125,211,252,.38);border-radius:16px;background:linear-gradient(145deg,rgba(18,91,151,.82),rgba(7,35,73,.94));color:#f5faff;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.feature-mini-card span{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:rgba(56,189,248,.2);color:#a5f3fc;font-size:19px}
+.feature-mini-card strong{color:#f5faff;font-size:14px;line-height:1.55}
+.commands-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:fit-content;margin:16px 0 24px;padding:13px 18px;border-radius:12px;background:linear-gradient(110deg,#fbbf24,#f97316);color:#172033!important;font-weight:900;text-decoration:none;box-shadow:0 8px 22px rgba(249,115,22,.2)}
+.commerce-choice.is-selected,.plan-card.is-selected{border-color:#67e8f9!important;background:rgba(8,145,178,.2)!important;box-shadow:0 0 0 2px rgba(103,232,249,.18)}
+.plan-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 22px}
+.plan-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:20px;border:1px solid rgba(125,211,252,.38);border-radius:16px;background:linear-gradient(145deg,#123f70,#092748);color:#f8fbff;text-align:left;cursor:pointer}
+.plan-card span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(56,189,248,.2);color:#a5f3fc;font-size:20px}
+.plan-card strong,.plan-card b{color:#fff;font-size:17px}.plan-card small{color:#c6ddf5}
+.package-icon{display:grid!important;place-items:center;width:48px;height:48px;margin:0 auto 12px;border:1px solid rgba(125,211,252,.55);border-radius:15px;background:rgba(56,189,248,.18);color:#e0f2fe;font-size:22px}
+.package-card:nth-child(1) .package-icon:before{content:"◷"}.package-card:nth-child(2) .package-icon:before{content:"✦"}.package-card:nth-child(3) .package-icon:before{content:"♜"}.package-card:nth-child(4) .package-icon:before{content:"♛"}.package-card:nth-child(5) .package-icon:before{content:"∞"}
+.package-check{color:#f8fbff!important}
+.notice-card{display:grid;grid-template-columns:1fr;gap:12px}.notice-card ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0;margin:12px 0 0;list-style:none}.notice-card li{padding:16px;border:1px solid rgba(125,211,252,.35);border-radius:14px;background:rgba(7,43,78,.72);color:#eff8ff;line-height:1.6}.notice-card li:before{content:"✓";display:inline-grid;place-items:center;width:24px;height:24px;margin-right:9px;border-radius:8px;background:rgba(34,211,238,.18);color:#a5f3fc;font-weight:900}
+.account-benefit-card{background:#f8fafc!important;border-color:#dbe4ef!important}.account-benefit-card h3,.account-benefit-card p{color:#172b45!important}.account-benefit-card p{opacity:1!important}.account-benefit-card .benefit-icon{color:#075985!important;background:#dbeafe!important}
+@media(max-width:640px){.plan-card-grid{grid-template-columns:1fr 1fr}.feature-card-grid{grid-template-columns:1fr 1fr}.feature-mini-card{padding:12px;min-height:76px}.feature-mini-card strong{font-size:12px}}
+
+
+/* AJRAGAMING requested revisions 1-6 and 10 — final scoped overrides */
+.catalog-heading-contrast{padding:18px 22px!important;border-radius:16px!important;background:linear-gradient(110deg,#0d416d,#0a6b8e 65%,#3c4d83)!important;border:1px solid rgba(160,225,255,.25)!important}.catalog-heading-contrast h2,.catalog-heading-contrast h2 em,.catalog-heading-contrast p,.catalog-heading-contrast .section-kicker{color:#f5fbff!important;-webkit-text-fill-color:#f5fbff!important;text-shadow:0 2px 12px rgba(0,0,0,.25)!important}
+.closing-cta{background:linear-gradient(105deg,#d9f5ff 0%,#e8e4ff 58%,#ffe4f1 100%)!important;border-color:rgba(69,143,190,.24)!important}
+.closing-cta .closing-copy .section-kicker,.closing-cta .closing-copy h2,.closing-cta .closing-copy h2 em{color:#123b63!important;-webkit-text-fill-color:#123b63!important;text-shadow:none!important}
+.bot-page .bot-section .section-heading h2,.bot-page .bot-section .section-heading p,.bot-page .package-section .section-heading h2,.bot-page .package-section .section-heading p{color:#f4fbff!important;text-shadow:0 2px 10px rgba(0,0,0,.25)!important}
+.bot-page .bot-section .section-heading{background:linear-gradient(110deg,#0c4777,#0b7192 70%,#334c85)!important;border:1px solid rgba(175,231,255,.24)!important;border-radius:16px!important;padding:16px 20px!important;margin-bottom:18px!important}
+.bot-page .bot-section .section-heading>span{color:#d8f7ff!important}
+.bot-page .feature-card{display:flex!important;align-items:center!important;gap:12px!important;min-height:76px!important}
+.bot-page .feature-card .feature-emoji{display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;border-radius:12px!important;background:rgba(255,255,255,.13)!important;color:#f7fdff!important}
+.bot-page .package-icon{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;border-radius:14px!important;background:rgba(33,163,207,.13)!important;color:#087da9!important}
+.bot-page .notice-card{display:grid!important;grid-template-columns:auto 1fr!important;gap:16px!important;background:linear-gradient(140deg,#0e4978,#116c8d)!important;color:#f7fcff!important;border:1px solid rgba(173,231,255,.35)!important;border-radius:20px!important;padding:22px!important}
+.bot-page .notice-card h3,.bot-page .notice-card li,.bot-page .notice-card strong{color:#f7fcff!important}
+.bot-promo-panel{margin-top:22px;padding:22px;border-radius:18px;background:linear-gradient(145deg,#f8fdff,#e9f7ff);border:1px solid #b9dfef;box-shadow:0 12px 28px rgba(22,91,135,.10);color:#173b61}
+.bot-promo-title{display:flex;align-items:center;gap:12px;color:#087da9;margin-bottom:14px}.bot-promo-title>div{display:flex;flex-direction:column;gap:3px}.bot-promo-title strong{font-size:16px;color:#16476d}.bot-promo-title small{color:#5c7890}
+.bot-promo-input{display:flex;gap:10px}.bot-promo-input input{flex:1;min-width:0;min-height:48px;padding:12px 14px;border:1px solid #a9d8eb;border-radius:11px;background:#fff;color:#173b61;font:inherit}.bot-promo-input button{padding:0 20px;border:0;border-radius:11px;background:#087eaa;color:#fff;font-weight:900;letter-spacing:.05em}.bot-promo-input button:disabled{opacity:.55;cursor:not-allowed}
+.bot-promo-feedback{display:flex;align-items:center;gap:7px;margin:12px 0 0;font-size:13px;font-weight:800}.bot-promo-feedback.success{color:#087a54}.bot-promo-feedback.error{color:#b43d4c}
+.bot-payment-summary{display:grid;gap:9px;margin-top:17px;padding-top:15px;border-top:1px solid #c8e3ef}.bot-payment-summary>div{display:flex;justify-content:space-between;gap:12px;color:#58748b;font-size:14px}.bot-payment-summary strong{color:#17476e}.bot-payment-summary .bot-payment-total{padding-top:10px;border-top:1px dashed #a9cddd;color:#123b63;font-weight:900}.bot-payment-summary .bot-payment-total strong{font-size:20px;color:#087da9}
+@media(max-width:560px){.bot-promo-input{flex-direction:column}.bot-promo-input button{min-height:46px}.bot-page .bot-section .section-heading{padding:13px!important}}

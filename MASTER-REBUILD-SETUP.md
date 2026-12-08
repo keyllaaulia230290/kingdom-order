@@ -35,7 +35,7 @@ A full `npm run build` could not be completed in this environment because depend
 
 ## WhatsApp Cloud API
 
-Notifikasi pesanan menggunakan Meta WhatsApp Cloud API melalui `lib/whatsapp.ts`. Tambahkan `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_GRAPH_API_VERSION`, dan `AJRA_ADMIN_WHATSAPP` ke environment server. Nomor admin default di `.env.example` adalah nomor yang diberikan pemilik. Pastikan nomor bisnis, token, izin aplikasi, dan template/aturan jendela pesan Meta sudah benar.
+Notifikasi pesanan menggunakan Meta WhatsApp Cloud API melalui `lib/whatsapp.ts`. Tambahkan `WhatsApp Cloud API_BASE_URL`, `WhatsApp Cloud API_API_KEY`, `WhatsApp Cloud API_SESSION`, `WhatsApp Cloud API_WEBHOOK_SECRET`, `WhatsApp Cloud API_WEBHOOK_URL`, dan `AJRA_ADMIN_WHATSAPP` ke environment server. Pairing QR dilakukan dari Admin → WhatsApp Auto Order. Lihat `WhatsApp Cloud API-SETUP.md`.
 
 Notifikasi pembayaran dan perubahan status disimpan di `whatsapp_notification_outbox` dengan unique key per event agar polling atau perubahan status berulang tidak mengirim pesan ganda. Jika WhatsApp belum dikonfigurasi atau pengiriman gagal, event tetap dapat dicoba ulang dari tombol **ULANGI NOTIFIKASI WA** pada halaman Pesanan Manual.
 

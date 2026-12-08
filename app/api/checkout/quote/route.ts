@@ -22,7 +22,9 @@ export async function POST(request: Request) {
       if (!product?.is_active) throw new Error(`Paket ${item.productCode} tidak tersedia.`);
       const kd = item.kingdom; const tier = kd <= 1959 ? 1 : kd <= 1999 ? 2 : kd >= 2001 ? 3 : 0; if (!tier) throw new Error(`KD ${kd} tidak tersedia.`); const tierPrice = product[`price_kd_${tier}`]; return sum + Number(tierPrice ?? product.price ?? 0);
     }, 0);
-    const memberDiscount = memberId ? Math.round(subtotal * 0.10) : 0;
+    const { data: memberDiscountSetting } = await db.schema("rss").from("site_settings").select("setting_value").eq("setting_key", "member_discount_percent").maybeSingle();
+    const memberDiscountPercent = Number(memberDiscountSetting?.setting_value ?? 10);
+    const memberDiscount = memberId ? Math.round(subtotal * memberDiscountPercent / 100) : 0;
     let promoDiscount = 0;
     let promoCode: string | null = null;
     const code = parsed.data.promo.trim().toUpperCase();
@@ -30,6 +32,7 @@ export async function POST(request: Request) {
       const { data: promo, error } = await db.schema("rss").from("promo_codes").select("*").eq("code", code).maybeSingle();
       if (error) throw error;
       if (!promo || !promo.is_active) throw new Error("Kode promo tidak valid atau tidak aktif.");
+      if (Array.isArray(promo.product_slugs) && promo.product_slugs.length && parsed.data.items.some((item) => !promo.product_slugs.includes(String(item.productCode)))) throw new Error("Kode promo tidak berlaku untuk salah satu produk di keranjang.");
       const now = Date.now();
       if (promo.starts_at && now < new Date(promo.starts_at).getTime()) throw new Error("Kode promo belum mulai berlaku.");
       if (promo.ends_at && now > new Date(promo.ends_at).getTime()) throw new Error("Masa berlaku kode promo sudah berakhir.");

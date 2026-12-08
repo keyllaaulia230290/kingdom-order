@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ShieldCheck, ListChecks, Gift, Pickaxe, Swords, Truck, Crown, Hammer, FlaskConical, HeartPulse, Users, Ban, CheckCircle2, Sparkles, CalendarDays, CalendarRange, Infinity as InfinityIcon, Clock3, Gem, TicketPercent, BadgeCheck } from "lucide-react";
 
 const miningOptions = ["Food", "Stone", "Wood", "Ore", "Gold"];
 
@@ -10,6 +11,9 @@ export default function PasangBot() {
   const router = useRouter();
   const [mining, setMining] = useState<string[]>([]);
   const [selectedPackage, setSelectedPackage] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [promoStatus, setPromoStatus] = useState<{ok:boolean; message:string; discount:number; total:number; subtotal:number} | null>(null);
+  const [promoBusy, setPromoBusy] = useState(false);
 
   const [form, setForm] = useState({
     nickname: "",
@@ -48,22 +52,30 @@ export default function PasangBot() {
     );
   }
 
+  const packagePrices: Record<string, number> = { "1 Bulan": 25000, "3 Bulan": 75000, "6 Bulan": 135000, "1 Tahun": 200000, Permanent: 400000 };
+  const selectedPrice = packagePrices[selectedPackage] || 0;
+  const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
+
+  async function applyPromo() {
+    if (!selectedPackage) { setPromoStatus({ok:false,message:"Pilih paket terlebih dahulu.",discount:0,total:0,subtotal:0}); return; }
+    if (!promoCode.trim()) { setPromoStatus({ok:false,message:"Masukkan kode promo terlebih dahulu.",discount:0,total:selectedPrice,subtotal:selectedPrice}); return; }
+    setPromoBusy(true); setPromoStatus(null);
+    try {
+      const response = await fetch("/api/bot/quote", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ packageName:selectedPackage, promo:promoCode.trim() }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Kode promo tidak dapat digunakan.");
+      setPromoStatus({ok:true,message:`Kode ${result.promoCode} berhasil digunakan.`,discount:result.discount,total:result.total,subtotal:result.subtotal});
+    } catch (error) {
+      setPromoStatus({ok:false,message:error instanceof Error ? error.message : "Gagal memeriksa promo.",discount:0,total:selectedPrice,subtotal:selectedPrice});
+    } finally { setPromoBusy(false); }
+  }
+
   function handleContinue() {
-  const { password, ...safeForm } = form;
-
-  const botData = {
-    ...safeForm,
-    mining,
-    selectedPackage,
-  };
-
-  sessionStorage.setItem(
-    "ajra_bot_data",
-    JSON.stringify(botData),
-  );
-
-  router.push("/pembayaran");
-}
+    if (!selectedPackage) return;
+    const { password, ...safeForm } = form;
+    sessionStorage.setItem("ajra_bot_data", JSON.stringify({ ...safeForm, mining, selectedPackage, promoCode: promoStatus?.ok ? promoCode.trim().toUpperCase() : "" }));
+    router.push("/pembayaran");
+  }
 
   return (
     <main className="bot-page">
@@ -77,7 +89,7 @@ export default function PasangBot() {
 
         <header className="bot-header">
           <div className="bot-brand">
-            <span>AJRASTORE</span>
+            <span>AJRAGAMING</span>
             <small>LORDSMOBILE BOT SERVICE</small>
           </div>
 
@@ -89,7 +101,7 @@ export default function PasangBot() {
         {/* HERO */}
 
         <section className="bot-hero">
-          <span className="bot-eyebrow">AJRASTORE • BOT SERVICE</span>
+          <span className="bot-eyebrow">AJRAGAMING • BOT SERVICE</span>
 
           <h1>
             Pasang <span>Bot</span>
@@ -114,31 +126,14 @@ export default function PasangBot() {
 
           <div className="feature-grid">
             {[
-              ["🛡️", "Auto Shield & Anti"],
-              ["📜", "Auto Daily Quest"],
-              ["🏰", "Send Help & Collect Gifts"],
-              ["📦", "Auto Supply RSS"],
-              ["⛏️", "Nambang & Realm"],
-              ["⚔️", "Join Rally Darknest"],
-              ["🚢", "Auto Cargo"],
-              ["🦸", "Hero Stage"],
-              ["🏆", "Auto Colosseum"],
-              ["🏗️", "Auto Build"],
-              ["🔬", "Auto Research"],
-              ["❤️", "Auto Heal"],
-              ["⚔️", "Auto Train"],
-              ["🐉", "Attack Monster"],
-              ["🔮", "Auto Familiar"],
-              ["🏦", "Guild Bank"],
-              ["⛔", "Blacklist"],
-              ["✅", "Whitelist"],
-              ["＋", "Dan Lain-lain"],
-            ].map(([icon, title]) => (
-              <div className="feature-card" key={title}>
-                <span className="feature-emoji" aria-hidden="true">{icon}</span>
-                <strong>{title}</strong>
-              </div>
-            ))}
+              [ShieldCheck, "Auto Shield & Anti"], [ListChecks, "Auto Daily Quest"], [Gift, "Send Help & Collect Gifts"], [Truck, "Auto Supply RSS"], [Pickaxe, "Nambang & Realm"], [Swords, "Join Rally Darknest"], [Truck, "Auto Cargo"], [Crown, "Hero Stage"], [Sparkles, "Auto Colosseum"], [Hammer, "Auto Build"], [FlaskConical, "Auto Research"], [HeartPulse, "Auto Heal"], [Swords, "Auto Train"], [ShieldCheck, "Attack Monster"], [Sparkles, "Auto Familiar"], [Users, "Guild Bank"], [Ban, "Blacklist"], [CheckCircle2, "Whitelist"], [Sparkles, "Dan Lain-lain"],
+            ].map(([Icon, title]) => {
+              const FeatureIcon = Icon as typeof ShieldCheck;
+              return <div className="feature-card" key={String(title)}>
+                <span className="feature-emoji" aria-hidden="true"><FeatureIcon size={22} strokeWidth={2.2} /></span>
+                <strong>{String(title)}</strong>
+              </div>;
+            })}
           </div>
         </section>
 
@@ -348,21 +343,13 @@ export default function PasangBot() {
             <h3>Keterangan Tambahan</h3>
 
             <ul>
-              <li>
-                Selain pengaturan di atas akan dijalankan otomatis oleh sistem.
-              </li>
+              <li><strong>Otomatis:</strong> Selain pengaturan di atas akan dijalankan otomatis oleh sistem.</li>
 
-              <li>
-                Akun wajib sudah melakukan top up (minimal paket pemula
-                Rp3.000).
-              </li>
+              <li><strong>Top up:</strong> Akun wajib sudah melakukan top up minimal paket pemula Rp3.000.</li>
 
-              <li>Minimal Castle Lv 20 untuk akses Bank Klan.</li>
+              <li><strong>Bank Klan:</strong> Minimal Castle Lv 20 untuk akses Bank Klan.</li>
 
-              <li>
-                Jika masih di bawah Lv 20, fokus utama upgrade Castle terlebih
-                dahulu.
-              </li>
+              <li><strong>Upgrade Castle:</strong> Jika masih di bawah Lv 20, fokus utama upgrade Castle terlebih dahulu.</li>
             </ul>
           </div>
         </section>
@@ -421,7 +408,7 @@ export default function PasangBot() {
             <span className="package-badge">BEST VALUE</span>
           )}
 
-          <span className="package-icon"></span>
+          <span className="package-icon" aria-hidden="true">{pkg.name === "1 Bulan" ? <CalendarDays size={25}/> : pkg.name === "3 Bulan" ? <CalendarRange size={25}/> : pkg.name === "6 Bulan" ? <Clock3 size={25}/> : pkg.name === "1 Tahun" ? <Gem size={25}/> : <InfinityIcon size={27}/>}</span>
 
           <strong className="package-name">{pkg.name}</strong>
 
@@ -435,6 +422,12 @@ export default function PasangBot() {
         </button>
       );
     })}
+  </div>
+  <div className="bot-promo-panel">
+    <div className="bot-promo-title"><TicketPercent size={20}/><div><strong>Punya Kode Promo?</strong><small>Masukkan kode untuk melihat potongan harga.</small></div></div>
+    <div className="bot-promo-input"><input aria-label="Kode promo" value={promoCode} onChange={(e)=>{setPromoCode(e.target.value.toUpperCase());setPromoStatus(null);}} placeholder="Masukkan kode promo" maxLength={40}/><button type="button" onClick={applyPromo} disabled={promoBusy || !selectedPackage}>{promoBusy ? "MEMERIKSA..." : "GUNAKAN"}</button></div>
+    {promoStatus && <p className={promoStatus.ok ? "bot-promo-feedback success" : "bot-promo-feedback error"}>{promoStatus.ok ? <BadgeCheck size={16}/> : <ShieldCheck size={16}/>} {promoStatus.message}</p>}
+    {selectedPackage && <div className="bot-payment-summary"><div><span>Harga paket</span><strong>{money(selectedPrice)}</strong></div><div><span>Diskon promo</span><strong>−{money(promoStatus?.ok ? promoStatus.discount : 0)}</strong></div><div className="bot-payment-total"><span>Total pembayaran</span><strong>{money(promoStatus?.ok ? promoStatus.total : selectedPrice)}</strong></div></div>}
   </div>
 <button
   type="button"

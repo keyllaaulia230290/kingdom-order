@@ -205,7 +205,7 @@ Ketentuan:
         success: false,
         valid: false,
         unsupportedKingdom: true,
-        message: `KD ${kingdom} tidak tersedia. AJRASTORE melayani KD 1–1959, 1960–1999, dan 2001–2011.`,
+        message: `KD ${kingdom} tidak tersedia. AJRAGAMING melayani KD 1–1959, 1960–1999, dan 2001–2011.`,
       });
     }
 

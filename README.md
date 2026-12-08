@@ -1,22 +1,18 @@
-# AJRASTORE — Master Rebuild
+# AJRAGAMING
 
-Project Next.js App Router untuk AJRASTORE. Source ini mempertahankan halaman lama dan menambahkan katalog produk, checkout manual terpisah, pengelolaan konten homepage, Product Management, Media Manager, pesanan gabungan, dan notifikasi WhatsApp Cloud API.
+Next.js 16 / React / TypeScript / Supabase / Cloudflare project for Lords Mobile services.
 
-## Development
+Included modules:
+- RSS order using Paste Target text format.
+- Member login and registration by WhatsApp OTP.
+- Member portal, JraPay wallet, deposit cashback, order history, and linked Bot Bank/Farm accounts.
+- Bot Bank/Farm, Bot Help, Bot War, Full Prison, and GB Kills product flows.
+- Admin-managed catalog, prices, promo codes, site content, media, giveaway, manual orders, and finance.
+- JualanRSS REST API supplier worker.
+- WAHA QR WhatsApp notification worker and inbound webhook.
 
-```bash
-npm install
-npm run dev
-```
+Primary production domain target: `https://ajragaming.com`.
 
-## Environment
-Salin `.env.example` menjadi `.env.local`, lalu isi credential dari project Supabase dan BuatQris yang benar. Jangan pernah mengunggah `.env.local` atau secret ke GitHub.
+Setup: see `INSTALLATION.md` and `WAHA-SETUP.md`.
 
-## Database
-Jalankan migration `supabase/migrations/202611280001_master_rebuild.sql` pada project Supabase yang benar setelah backup.
-
-## Deployment Cloudflare
-Ikuti `CLOUDFLARE-DEPLOYMENT.md` untuk memasang OpenNext adapter dan Wrangler.
-
-## Status verifikasi
-Lihat `MASTER-REBUILD-STATUS.md`. Build penuh dan transaksi real belum dapat diverifikasi dalam lingkungan penyusunan ZIP ini.
+Important: source-level implementation does not mean production integration is active. Apply the required Supabase migrations, configure WAHA URL/API key/QR session, Cloudflare domain, BuatQRIS, and JualanRSS credentials, then run build and staging smoke tests before DNS cutover. This archive does not contain production secrets.

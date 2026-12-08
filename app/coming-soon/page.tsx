@@ -45,7 +45,7 @@ export default function ComingSoonPage() {
 
       <section className="coming-card">
         <div className="coming-logo">
-          <span>AJRASTORE</span>
+          <span>AJRAGAMING</span>
           <strong>LM</strong>
         </div>
 
@@ -58,7 +58,7 @@ export default function ComingSoonPage() {
         </h1>
 
         <p className="coming-description">
-          Kami sedang mempersiapkan website AJRASTORE dengan sistem yang lebih
+          Kami sedang mempersiapkan website AJRAGAMING dengan sistem yang lebih
           baik dan lebih nyaman untuk digunakan. 
         </p>
 
@@ -97,7 +97,7 @@ export default function ComingSoonPage() {
         </div>
 
         <div className="coming-footer">
-          <span>AJRASTORE</span>
+          <span>AJRAGAMING</span>
           <i>•</i>
           <span>LORDSMOBILE</span>
         </div>

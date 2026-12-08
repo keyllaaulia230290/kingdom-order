@@ -20,7 +20,7 @@ function normalizePhone(value: string) {
   return digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
 }
 
-/** Queue a WhatsApp message. A separate Baileys worker sends it from the linked device. */
+/** Queue a WhatsApp message. A separate worker delivers it through the WAHA (WhatsApp Web QR). */
 export async function queueWhatsAppNotification(input: NotificationInput) {
   const recipient = normalizePhone(input.recipient);
   if (!/^62\d{8,13}$/.test(recipient)) {

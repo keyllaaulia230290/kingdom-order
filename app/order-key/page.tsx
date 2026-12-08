@@ -443,7 +443,7 @@ export default function Home() {
             <div className="rules-image">
               <img
                 src="/delivery-rules.jpeg"
-                alt="Ketentuan Pengiriman RSS AJRASTORE"
+                alt="Ketentuan Pengiriman RSS AJRAGAMING"
               />
             </div>
 

@@ -27,6 +27,10 @@ export async function POST(request: Request) {
       const { data: updated, error: updateError } = await db.from("manual_orders").update({ payment_status: paymentStatus, paid_at: paid ? new Date().toISOString() : null }).eq("id", order.id).eq("payment_status", "pending").select("id");
       if (updateError) throw new Error(`Status pembayaran belum tersimpan: ${updateError.message}`);
       if (paid && updated?.length) {
+        if (order.promo_id) {
+          const { data: promoRow } = await db.schema("rss").from("promo_codes").select("usage_count").eq("id", order.promo_id).maybeSingle();
+          if (promoRow) await db.schema("rss").from("promo_codes").update({ usage_count: Number(promoRow.usage_count || 0) + 1 }).eq("id", order.promo_id);
+        }
         const adminPhone = process.env.AJRA_ADMIN_WHATSAPP || "6285885385659";
         const amount = new Intl.NumberFormat("id-ID").format(Number(order.amount));
         await Promise.allSettled([
@@ -45,9 +49,18 @@ export async function POST(request: Request) {
               const target = String(d.target || (Array.isArray(d.targets) ? (d.targets as {raw?:string}[]).map(x => x.raw || "").filter(Boolean).join("\n") : "") || "");
               const packageCode = String(d.packageCode || "");
               const heads = d.heads ? String(d.heads) : "";
+              const kills = d.kills ? `${Number(d.kills) / 1000}B Kills` : "";
+              const kingdom = d.kingdom ? `Kingdom: ${String(d.kingdom)}` : "";
               const castle = target ? `\nDetail Target:\n${target}` : "";
-              const extra = [packageCode ? `Paket: ${packageCode}` : "", heads ? `Jumlah Kepala: ${heads}` : ""].filter(Boolean).join("\n");
-              return `🔔 PESANAN BARU AJRASTORE\n\nID: ${order.id}\nPelanggan: ${order.customer_name}\nWhatsApp: ${order.whatsapp}\nProduk: ${order.product_name}\n${extra ? extra + "\n" : ""}Total: Rp${amount}${castle}\n\nPembayaran: LUNAS\nStatus Pengerjaan: PENDING\nWaktu: ${new Date(order.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}`;
+              const botWarFields = [
+                ["Nickname Bot", d.botNickname], ["Nickname Admin", d.adminNickname], ["Waktu Relogin", d.reloginTime],
+                ["Train Troops", d.trainTroops], ["Auto Heal", d.autoHeal], ["Monster Level", d.monsterLevel],
+                ["Bot Code", d.botCode], ["Auto Shield", d.autoShield], ["Make Speeds for Heal", d.healSpeed],
+                ["Make RSS from Bag", d.rssFromBag], ["Heal Sanctuary", d.sanctuaryHeal], ["Speed Troops Joining Rally", d.rallyTroopSpeed],
+              ].filter((entry) => entry[1] !== undefined && entry[1] !== null && String(entry[1]).trim() !== "").map(([label, value]) => `${label}: ${String(value)}`);
+              const plan = d.plan === "1-week" ? "1 Minggu" : d.plan === "1-month" ? "1 Bulan" : "";
+              const extra = [packageCode ? `Paket: ${packageCode}` : "", heads ? `Jumlah: ${heads} Hero` : "", kills ? `Paket: ${kills}` : "", kingdom, plan ? `Durasi Bot War: ${plan}` : "", ...botWarFields].filter(Boolean).join("\n");
+              return `PESANAN BARU AJRAGAMING\n\nID: ${order.id}\nPelanggan: ${order.customer_name}\nWhatsApp: ${order.whatsapp}\nProduk: ${order.product_name}\n${extra ? extra + "\n" : ""}Total: Rp${amount}${castle}\n\nPembayaran: LUNAS\nStatus Pengerjaan: PENDING\nWaktu: ${new Date(order.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}`;
             })(),
           }),
         ]);

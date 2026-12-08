@@ -17,7 +17,7 @@ export async function GET() {
   const db = getSupabaseAdmin();
   const { data, error } = await db.schema("rss").from("site_settings").select("setting_value").eq("setting_key", "maintenance_mode").maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ maintenance: data?.setting_value ?? { enabled: false, title: "Kami Sedang Melakukan Pemeliharaan", message: "AJRASTORE sedang menjalani pemeliharaan sistem. Silakan kembali beberapa saat lagi.", estimated: "Kami akan segera kembali." } });
+  return NextResponse.json({ maintenance: data?.setting_value ?? { enabled: false, title: "Kami Sedang Melakukan Pemeliharaan", message: "AJRAGAMING sedang menjalani pemeliharaan sistem. Silakan kembali beberapa saat lagi.", estimated: "Kami akan segera kembali." } });
 }
 
 export async function PATCH(request: Request) {

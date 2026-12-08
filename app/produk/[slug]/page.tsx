@@ -21,7 +21,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
   }
   if (!product) notFound();
   return <main className="commerce-page"><div className="commerce-shell">
-    <Link href="/" className="commerce-back">← AJRASTORE</Link>
+    <Link href="/" className="commerce-back">← AJRAGAMING</Link>
     <section className="commerce-detail">
       <div className="commerce-detail-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width: 760px) 100vw, 50vw" /></div>
       <div className="commerce-detail-copy"><span className="commerce-kicker">{product.category}</span><h1>{product.name}</h1><p>{product.description}</p><strong className="commerce-price">{product.priceLabel}</strong>

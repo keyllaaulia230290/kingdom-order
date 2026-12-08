@@ -109,6 +109,7 @@ export default function Home() {
   const [supportNumber, setSupportNumber] = useState(
     process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "",
   );
+  const [supportImage, setSupportImage] = useState("/images/cs-leader-face.png");
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
 
@@ -132,10 +133,8 @@ export default function Home() {
 
   const [items, setItems] = useState<CartItem[]>([]);
 
-  const [buyer, setBuyer] = useState({
-    name: "",
-    whatsapp: "",
-  });
+  const [buyer, setBuyer] = useState({ name: "", whatsapp: "" });
+  const [memberProfileLoaded, setMemberProfileLoaded] = useState(false);
 
   const [promo, setPromo] = useState("");
   const [appliedPromo, setAppliedPromo] = useState("");
@@ -214,11 +213,14 @@ export default function Home() {
         return response.json();
       })
       .then((result) => {
-        if (!active || !result) return;
+        if (!active) return;
+        if (!result) { setMemberProfileLoaded(true); return; }
         setIsMember(true);
         setWalletBalance(Number(result.balance) || 0);
+        setBuyer({ name: String(result.profile?.display_name || ""), whatsapp: String(result.profile?.whatsapp || "") });
+        setMemberProfileLoaded(true);
       })
-      .catch(() => {});
+      .catch(() => { if (active) setMemberProfileLoaded(true); });
     return () => {
       active = false;
       window.clearTimeout(initialTimer);
@@ -532,8 +534,8 @@ export default function Home() {
   async function pay() {
     if (paymentCreated || busy) return;
 
-    if (!buyer.name.trim() || !buyer.whatsapp.trim()) {
-      setNotice("Isi nama dan nomor WhatsApp pembeli.");
+    if (!isMember || !buyer.name.trim() || !buyer.whatsapp.trim()) {
+      setNotice("Login sebagai member dan lengkapi nama serta WhatsApp pada profil sebelum checkout.");
       return;
     }
 
@@ -656,7 +658,7 @@ export default function Home() {
 
     setNotice(
       paymentStatus === "paid"
-        ? "Pembayaran berhasil. Terima kasih telah memesan di AJRASTORE!"
+        ? "Pembayaran berhasil. Terima kasih telah memesan di AJRAGAMING!"
         : "Pembayaran menunggu konfirmasi. Informasi transaksi tetap tersimpan.",
     );
   }
@@ -679,11 +681,6 @@ export default function Home() {
     setPaymentCreated(false);
     setItems([]);
 
-    setBuyer({
-      name: "",
-      whatsapp: "",
-    });
-
     setPromo("");
     setAppliedPromo("");
     setCheckoutDiscount(0);
@@ -702,7 +699,8 @@ export default function Home() {
       .then((res) => res.json())
       .then((json) => {
         if (active && json.support_whatsapp)
-          setSupportNumber(String(json.support_whatsapp));
+          setSupportNumber(String(json.support_whatsapp).replace(/\D/g, ""));
+        if (active && json.site_cs_image_url) setSupportImage(String(json.site_cs_image_url));
       })
       .catch(() => {});
     fetch("/api/maintenance", { cache: "no-store" })
@@ -723,17 +721,17 @@ export default function Home() {
       <main className="site-shell flex min-h-screen items-center justify-center px-5 py-12">
         <section className="mx-auto w-full max-w-xl rounded-3xl border border-cyan-400/20 bg-slate-950/80 p-8 text-center shadow-2xl">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-400/10 text-3xl">
-            🛠️
+            ️
           </div>
           <p className="text-xs font-bold tracking-[.3em] text-cyan-300">
-            AJRASTORE
+            AJRAGAMING
           </p>
           <h1 className="mt-4 text-2xl font-black text-white">
             {maintenance.title || "Kami Sedang Melakukan Pemeliharaan"}
           </h1>
           <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-300">
             {maintenance.message ||
-              "AJRASTORE sedang menjalani pemeliharaan sistem. Silakan kembali beberapa saat lagi."}
+              "AJRAGAMING sedang menjalani pemeliharaan sistem. Silakan kembali beberapa saat lagi."}
           </p>
           {maintenance.estimated && (
             <p className="mt-5 rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-3 text-sm text-cyan-200">
@@ -756,7 +754,7 @@ export default function Home() {
             <img
               className="brand-emblem"
               src="/images/ajrastore-emblem-bright.jpg"
-              alt="AJRASTORE"
+              alt="AJRAGAMING"
             />
 
             <div className="brand-copy">
@@ -815,7 +813,7 @@ export default function Home() {
         <a href="/member/register" className="member-promo-cta">
           <span className="member-promo-icon">✦</span>
           <span>
-            <b>Gabung Member AJRASTORE</b>
+            <b>Gabung Member AJRAGAMING</b>
             <small>Diskon RSS 10% · Cashback deposit JraPay 5%</small>
           </span>
           <strong>Daftar Gratis →</strong>
@@ -1029,37 +1027,7 @@ export default function Home() {
           </div>
 
           <div className="mt-4 space-y-3">
-            <label className="field-label">
-              Nama pembeli
-              <input
-                className="field mt-2"
-                value={buyer.name}
-                disabled={paymentCreated}
-                onChange={(e) =>
-                  setBuyer({
-                    ...buyer,
-                    name: e.target.value,
-                  })
-                }
-                placeholder="Nama kamu"
-              />
-            </label>
-
-            <label className="field-label">
-              Nomor WhatsApp
-              <input
-                className="field mt-2"
-                value={buyer.whatsapp}
-                disabled={paymentCreated}
-                onChange={(e) =>
-                  setBuyer({
-                    ...buyer,
-                    whatsapp: e.target.value,
-                  })
-                }
-                placeholder="628xxxxxxxxxx"
-              />
-            </label>
+            {!memberProfileLoaded ? <p className="muted text-sm">Memeriksa akun member...</p> : isMember ? <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-4 text-sm"><strong>Data akun member</strong><p className="mt-1">{buyer.name || "Nama belum diatur"}</p><p>{buyer.whatsapp || "WhatsApp belum diatur"}</p><a className="mt-2 inline-block text-cyan-300 underline" href="/member/profile">Kelola profil</a></div> : <div className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 text-sm"><strong>Login diperlukan untuk checkout</strong><p className="mt-1">Kamu tetap bisa memilih paket dan mengisi lokasi. Login member diperlukan sebelum membuat pembayaran.</p><a className="mt-3 inline-block rounded-lg bg-cyan-400 px-4 py-2 font-bold text-slate-950" href="/member/login">Login Member</a></div>}
 
             <label className="field-label">
               Kode promo (opsional)
@@ -1091,7 +1059,7 @@ export default function Home() {
           <div className="mt-5 rounded-2xl border border-slate-700 bg-slate-950/40 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-white">
-                💳 Metode Pembayaran
+                 Metode Pembayaran
               </h3>
               <span className="text-[11px] text-slate-400">
                 Pilih sebelum checkout
@@ -1115,7 +1083,7 @@ export default function Home() {
                 onClick={() => setPaymentMethod("jrapay")}
                 className={`rounded-xl border p-3 text-left transition ${paymentMethod === "jrapay" ? "border-emerald-300 bg-emerald-300/10" : "border-slate-700 bg-slate-900/60"} ${!isMember ? "cursor-not-allowed opacity-60" : ""}`}
               >
-                <div className="text-sm font-black text-white">💎 JraPay</div>
+                <div className="text-sm font-black text-white"> JraPay</div>
                 <div className="mt-1 text-[11px] text-slate-400">
                   Saldo: {formatIDR(walletBalance)}
                 </div>
@@ -1179,6 +1147,7 @@ export default function Home() {
             className="primary mt-4 w-full"
             disabled={
               !items.length ||
+              !isMember ||
               busy ||
               paymentCreated ||
               productsLoading ||
@@ -1221,11 +1190,11 @@ export default function Home() {
         <div className="cs-bubble">Tanya CS kami aja</div>
 
         <a
-          aria-label="Hubungi CS AJRASTORE"
+          aria-label="Hubungi CS AJRAGAMING"
           href={
             supportNumber
               ? `https://wa.me/${supportNumber}?text=${encodeURIComponent(
-                  "Halo CS AJRASTORE, saya ingin bertanya tentang pemesanan RSS.",
+                  "Halo CS AJRAGAMING, saya ingin bertanya tentang pemesanan RSS.",
                 )}`
               : "#support"
           }
@@ -1234,7 +1203,7 @@ export default function Home() {
           className="leader-avatar"
         >
           <img
-            src="/images/cs-leader-face.png"
+            src={supportImage}
             alt="Wajah karakter pemimpin Lords Mobile"
           />
 
@@ -1286,7 +1255,7 @@ export default function Home() {
                   </div>
 
                   <p className="mt-2 text-sm text-white">
-                    Pesanan sudah masuk ke antrean pengiriman AJRASTORE.
+                    Pesanan sudah masuk ke antrean pengiriman AJRAGAMING.
                   </p>
 
                   <p className="muted mt-1 text-xs">
@@ -1346,7 +1315,7 @@ export default function Home() {
                   href={
                     supportNumber
                       ? `https://wa.me/${supportNumber}?text=${encodeURIComponent(
-                          `Halo CS AJRASTORE, saya ingin menanyakan pesanan ${orderNumber}. Status pembayaran: ${paymentStatus}.`,
+                          `Halo CS AJRAGAMING, saya ingin menanyakan pesanan ${orderNumber}. Status pembayaran: ${paymentStatus}.`,
                         )}`
                       : "#support"
                   }
@@ -1369,7 +1338,7 @@ export default function Home() {
               <>
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="step-label">Pembayaran AJRASTORE</div>
+                    <div className="step-label">Pembayaran AJRAGAMING</div>
 
                     <h2 className="mt-1 text-2xl font-black">Scan QRIS</h2>
                   </div>
@@ -1391,7 +1360,7 @@ export default function Home() {
                   <div className="mt-5 rounded-2xl bg-white p-4">
                     <img
                       src={payment.qrImage}
-                      alt="QRIS AJRASTORE"
+                      alt="QRIS AJRAGAMING"
                       className="mx-auto w-full max-w-[280px]"
                     />
                   </div>
@@ -1525,14 +1494,14 @@ export default function Home() {
                   <span>
                     Jika RSS kurang, jangan keluar dari guild atau pindah
                     lokasi. Screenshot kondisi RSS saat itu dan kirimkan kepada
-                    tim AJRASTORE.
+                    tim AJRAGAMING.
                   </span>
                 </div>
                 <div className="rule-row">
                   <span className="rule-num">6</span>
                   <span>
                     Pastikan Kingdom dan koordinat X/Y benar sebelum mengirim
-                    pesanan. AJRASTORE melayani KD 1–1959, 1960–1999, dan
+                    pesanan. AJRAGAMING melayani KD 1–1959, 1960–1999, dan
                     2001–2011.
                   </span>
                 </div>
@@ -1549,7 +1518,7 @@ export default function Home() {
 
               <span>
                 Saya telah membaca dan menyetujui seluruh aturan pengiriman
-                AJRASTORE.
+                AJRAGAMING.
               </span>
             </label>
 

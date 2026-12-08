@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
 
   return <main className="member-auth-shell"><section className="member-auth-card">
     <Link href="/member/login" className="member-back">← Kembali ke Login</Link>
-    <div className="member-orb">✉</div><p className="member-eyebrow">AJRASTORE MEMBER CLUB</p>
+    <div className="member-orb">✉</div><p className="member-eyebrow">AJRAGAMING MEMBER CLUB</p>
     <h1>Lupa Password?</h1>
     <p className="member-muted">Masukkan email akunmu. Kami akan mengirim tautan untuk membuat password baru.</p>
     <form className="member-form" onSubmit={submit}>

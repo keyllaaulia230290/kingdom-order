@@ -32,7 +32,7 @@ export async function PATCH(request: NextRequest) {
           order_id: order.id,
           event_type: "payment_confirmed",
           recipient: customer.whatsapp,
-          message: `Pembayaran AJRASTORE untuk pesanan ${tx.order_number} sudah dikonfirmasi admin. Pengiriman ${order.player_name} (paket ${order.product_code}) akan diproses.`,
+          message: `Pembayaran AJRAGAMING untuk pesanan ${tx.order_number} sudah dikonfirmasi admin. Pengiriman ${order.player_name} (paket ${order.product_code}) akan diproses.`,
           state: "PENDING",
         })), { onConflict: "order_id,event_type", ignoreDuplicates: true });
         if (outboxError) console.error("Manual payment notification queue failed", outboxError.message);

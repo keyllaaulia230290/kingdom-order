@@ -98,7 +98,7 @@ Pastikan secret di Cloudflare Worker `ajrastore-web` sudah diisi dengan nilai ya
 npm run deploy
 ```
 
-Pastikan custom domain `www.ajra.store` mengarah ke Worker `ajrastore-web`. Jangan alihkan atau hapus domain `order.ajra.store` sampai pengujian produksi selesai.
+Pastikan custom domain `ajragaming.com` mengarah ke Worker `ajrastore-web`. Jangan alihkan atau hapus domain `order.ajra.store` sampai pengujian produksi selesai.
 
 ## Catatan integrasi JualanRSS
 
@@ -116,7 +116,7 @@ Paket ini disusun dari source ZIP yang diberikan, tetapi tidak dapat diuji build
 
 ## Update bundle 2 Dec 2026 — revisions 1–8
 
-- Password-reset and registration email redirects use `NEXT_PUBLIC_SITE_URL` (set it to `https://www.ajra.store`). Add the Supabase Auth redirect URLs `https://www.ajra.store/auth/callback` and `https://www.ajra.store/**`.
+- Password-reset and registration email redirects use `NEXT_PUBLIC_SITE_URL` (set it to `https://ajragaming.com`). Add the Supabase Auth redirect URLs `https://ajragaming.com/auth/callback` and `https://ajragaming.com/**`.
 - Qolbi Ajra admin accepts the existing token session and additionally allows authenticated Supabase users listed in `AJRA_ADMIN_EMAILS`. Add `ajra12684@gmail.com` there; the account must already exist in Supabase Auth and be signed in on the same site. Existing admin token access remains supported.
 - RSS member profiles, wallets, wallet deposits, wallet ledger, products and promo codes are read/written in schema `rss`; public bot customer tables are not merged.
 - Giveaway has five admin-managed image slots. The public page displays five tilted account-image cards/placeholders.
@@ -127,17 +127,11 @@ Paket ini disusun dari source ZIP yang diberikan, tetapi tidak dapat diuji build
 Run `supabase/UPDATE-ALL-LIST-2026-12-02.sql` in the main Supabase SQL Editor after confirming the migrated `rss` tables exist. Then fill each product's three KD prices in `/qolbiajra/products`. The price values were not supplied in the update request, so the app deliberately does not invent them; blank tier values fall back to the product's existing base price.
 
 ### Required environment
-`NEXT_PUBLIC_SITE_URL=https://www.ajra.store`
+`NEXT_PUBLIC_SITE_URL=https://ajragaming.com`
 `AJRA_ADMIN_EMAILS=ajra12684@gmail.com`
 Keep `AJRA_ADMIN_API_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` server-side only. Do not put either in a `NEXT_PUBLIC_` variable.
 
 
-## Supplier JualanRSS Redeem Worker (Playwright)
+## Supplier JualanRSS API Worker
 
-Sistem supplier API order langsung telah diganti untuk order RSS dengan worker redeem-code. Setelah QRIS webhook atau JraPay mengonfirmasi pembayaran, `rss.confirm_transaction_paid` memasukkan order ke `rss.supplier_jobs`. Admin mengelola satu redeem code aktif per produk (44444, 44442, 44440, 22222) di `/qolbiajra/supplier-keys`; setiap kode memiliki kuota 20 penggunaan dan disimpan terenkripsi.
-
-Sebelum deploy aplikasi, jalankan SQL `supabase/009_supplier_redeem_worker.sql` pada Supabase utama setelah `RSS-SCHEMA-JRAPAY-FIX.sql`. Jangan menjalankan migrasi pada project database lain. Tambahkan `SUPPLIER_KEY_ENCRYPTION_SECRET` ke environment aplikasi dan worker; gunakan nilai hex 64 karakter yang sama di keduanya.
-
-Worker berada di `supplier-worker/` dan harus dijalankan pada VPS terpisah (Playwright Chromium tidak dijalankan di request web/Cloudflare). Lihat `supplier-worker/README.md` untuk instalasi. Worker memakai service-role key di VPS, membuka satu page baru per order, jeda 5 detik antar langkah, melewati field Your Name/Contact, menunggu teks `Order placed!`, mencatat nomor order supplier, lalu menutup page. Timeout/hasil ambigu masuk `MANUAL_REVIEW` dan tidak di-retry otomatis untuk mencegah redeem ganda.
-
-Setelah migrasi, masukkan redeem code supplier untuk tiap produk melalui Admin Qolbi Ajra. Uji satu order kecil dahulu. Jangan aktifkan worker produksi sebelum environment, kuota kode, dan hasil uji diverifikasi.
+Supplier order submission is performed by the web application through the authenticated JualanRSS REST API after payment confirmation. `supplier-worker/` now only polls `GET /api/v1/orders/{id}` to synchronize supplier status. It does not use Playwright/Chromium or supplier redeem keys. Stop the legacy Playwright process before starting the API status worker. See `supplier-worker/README.md` and `INSTALLATION.md`.

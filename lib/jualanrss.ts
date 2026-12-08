@@ -13,8 +13,9 @@ async function getToken() {
     body: JSON.stringify({ username, password }), cache: "no-store",
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.token) throw new Error(result.message || `Login JualanRSS gagal (${response.status}).`);
-  cachedToken = String(result.token);
+  const token = result.token || result.data?.token || result.access_token;
+  if (!response.ok || !token) throw new Error(result.message || `Login JualanRSS gagal (${response.status}).`);
+  cachedToken = String(token);
   return cachedToken;
 }
 
@@ -36,7 +37,7 @@ export async function lookupJualanRssCoordinate(input: { kingdom: number; x: num
 }
 
 /**
- * Submits one paid AJRASTORE order to the reseller API exactly once.
+ * Submits one paid AJRAGAMING order to the reseller API exactly once.
  * The giveaway/customer payment is separate: supplier Coin is deducted only here,
  * after the customer payment has already been confirmed.
  */
@@ -46,33 +47,36 @@ export async function submitPaidOrderToJualanRss(db: SupabaseClient, orderId: st
     .eq("id", orderId).single();
   if (readError || !order) throw new Error(readError?.message || "Pesanan tidak ditemukan.");
   if (order.supplier_order_id) return { duplicate: true, supplierOrderId: order.supplier_order_id };
+  const { data: transaction, error: transactionError } = await db.schema("rss").from("transactions")
+    .select("payment_status").eq("id", order.transaction_id).single();
+  if (transactionError || !transaction) throw new Error(transactionError?.message || "Transaksi pesanan tidak ditemukan.");
+  if (transaction.payment_status !== "paid") throw new Error("Pesanan belum berstatus lunas; supplier tidak boleh dipanggil.");
 
   let claimId = "";
   const { data: existingClaim, error: existingError } = await db.schema("rss").from("supplier_api_submissions")
     .select("id,status,supplier_order_id").eq("order_id", orderId).maybeSingle();
   if (existingError) throw new Error(`Gagal memeriksa status supplier: ${existingError.message}`);
-  if (existingClaim?.status === "submitted" || existingClaim?.status === "submitting") return { duplicate: true, supplierOrderId: existingClaim.supplier_order_id || undefined };
-  if (existingClaim?.status === "failed") {
-    const { data: claimed, error } = await db.schema("rss").from("supplier_api_submissions").update({ status: "submitting", error_message: null }).eq("id", existingClaim.id).eq("status", "failed").select("id").maybeSingle();
-    if (error) throw new Error(`Gagal membuka retry supplier: ${error.message}`);
-    if (!claimed) return { duplicate: true };
-    claimId = claimed.id;
-  } else {
-    const { data: claim, error: claimError } = await db.schema("rss").from("supplier_api_submissions")
-      .insert({ order_id: orderId, status: "submitting" }).select("id").single();
-    if (claimError) {
-      if (claimError.code === "23505") return { duplicate: true };
-      throw new Error(`Gagal mengunci pengiriman supplier: ${claimError.message}`);
-    }
-    claimId = claim.id;
+  if (["submitted", "submitting", "completed"].includes(String(existingClaim?.status || ""))) {
+    return { duplicate: true, supplierOrderId: existingClaim?.supplier_order_id || undefined, completed: existingClaim?.status === "completed" };
   }
+  if (existingClaim) {
+    // Any previous attempt is reconciled manually; never resubmit an ambiguous order.
+    await db.schema("rss").from("orders").update({ delivery_status: "manual_review" }).eq("id", orderId);
+    return { duplicate: true, manualReview: true };
+  }
+  const { data: claim, error: claimError } = await db.schema("rss").from("supplier_api_submissions")
+    .insert({ order_id: orderId, status: "submitting" }).select("id").single();
+  if (claimError) {
+    if (claimError.code === "23505") return { duplicate: true };
+    throw new Error(`Gagal mengunci pengiriman supplier: ${claimError.message}`);
+  }
+  claimId = claim.id;
 
   try {
     const result = await api("/api/v1/orders", { method: "POST", body: JSON.stringify({
       packageCode: String(order.product_code), kingdom: Number(order.kingdom), x: Number(order.x), y: Number(order.y),
-      guildTag: String(order.guild || ""), castleName: String(order.player_name || ""),
     }) });
-    const supplierOrder: JualanRssOrder = result.order || {};
+    const supplierOrder: JualanRssOrder = result.order || result.data?.order || result.data || result;
     const supplierId = String(supplierOrder.id || supplierOrder.orderNumber || "");
     if (!supplierId) throw new Error("JualanRSS menerima respons tetapi tidak mengembalikan ID/order number.");
     await db.schema("rss").from("supplier_api_submissions").update({ status: "submitted", supplier_order_id: supplierId, response: result, submitted_at: new Date().toISOString() }).eq("id", claimId);

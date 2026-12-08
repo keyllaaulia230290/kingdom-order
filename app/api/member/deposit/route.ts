@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const cashback = Math.floor(amount * cashbackPercent / 100);
     const { data: deposit, error } = await db.schema("rss").from("wallet_deposits").insert({ user_id: user.id, amount, cashback }).select("id").single();
     if (error) throw error;
-    const form = new URLSearchParams({ action: "api_create_qris", account_id: accountId, secret_token: secretToken, amount: String(amount), description: `JraPay ${deposit.id.slice(0, 8)}`, fee_by: "user", app_name: "AJRASTORE", app_version: "1.0.0" });
+    const form = new URLSearchParams({ action: "api_create_qris", account_id: accountId, secret_token: secretToken, amount: String(amount), description: `JraPay ${deposit.id.slice(0, 8)}`, fee_by: "user", app_name: "AJRAGAMING", app_version: "1.0.0" });
     const response = await fetch(baseUrl, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString(), cache: "no-store" });
     const result = await response.json();
     if (!response.ok || !result.success || !result.data?.transaction_id) {

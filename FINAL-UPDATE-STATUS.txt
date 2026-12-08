@@ -1,0 +1,22 @@
+AJRAGAMING CONSOLIDATED UPDATE
+
+Included in this package:
+- Bot Help feature cards, icon treatments, and distinct List Command CTA.
+- Bot War feature cards, two selectable plan cards, and relogin placeholder changed to 10 menit.
+- GB Kills information separated into individual cards and package choices changed to cards.
+- Bot Help setup additional notes separated into individual cards.
+- Bot setup package cards have distinct icons.
+- Dark-text contrast applied to the four account-benefit cards on the homepage.
+- Shared commerce styling improved for readable light text on dark panels.
+- WAHA worker and bot-notification queue migration from the WAHA notification patch are included.
+
+Important deployment notes:
+1. Back up Supabase before applying migrations.
+2. Apply supabase/migrations/202612090001_waha_bot_notification_queue.sql.
+3. Install/restart whatsapp-worker on the VPS using its README and existing environment variables.
+4. Run npm ci, npm run lint, and npm run build locally before deploying.
+
+Not represented as verified:
+- This environment did not contain node_modules, so Next.js build and lint were not executed.
+- End-to-end WhatsApp delivery, scheduled expiry reminders, and member signup/renewal flows require live Supabase/WAHA testing and confirmation of the existing bot account data schema.
+- Promo code field remains present in checkout; this package does not claim server-side promo validation/discount calculation was completed.

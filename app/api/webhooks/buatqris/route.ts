@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { sendWhatsAppText } from "@/lib/whatsapp-cloud";
+import { submitPaidTransactionToJualanRss } from "@/lib/jualanrss";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -94,7 +96,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Pembayaran belum dapat dikonfirmasi secara atomik. Webhook boleh dicoba ulang." }, { status: 500 });
     }
     paymentConfirmed = true;
-    // Paid orders are queued atomically for the Playwright redeem worker.
+    // The customer payment is confirmed first. Only then submit the paid order
+    // to JualanRSS, guarded by the one-time supplier submission ledger.
+    const supplierResults = await submitPaidTransactionToJualanRss(db, tx.id);
+    console.log("JualanRSS paid transaction submission", { transactionId: tx.id, supplierResults });
   } else {
     const nextStatus = eventName === "payment.expired" ? "expired" : "failed";
     const { error: updateError } = await db.schema("rss").from("transactions")
@@ -116,6 +121,28 @@ export async function POST(request: Request) {
   }
 
   if (paymentConfirmed) {
+    // WhatsApp RSS checkout does not create its order row until the paid customer
+    // sends the Castle location. Move the conversation forward only after the
+    // payment RPC has atomically confirmed the transaction.
+    const { data: waConversation, error: waConversationError } = await db
+      .from("whatsapp_conversations")
+      .select("wa_id,context,state,is_human_handoff")
+      .contains("context", { transactionId: tx.id })
+      .maybeSingle();
+    if (waConversationError) {
+      console.error("WhatsApp paid conversation lookup failed", waConversationError.message);
+    } else if (waConversation && !waConversation.is_human_handoff && waConversation.state === "await_payment") {
+      const { error: waStateError } = await db.from("whatsapp_conversations")
+        .update({ state: "await_location", updated_at: new Date().toISOString(), last_message_at: new Date().toISOString() })
+        .eq("wa_id", waConversation.wa_id).eq("state", "await_payment");
+      if (waStateError) console.error("WhatsApp conversation state update failed", waStateError.message);
+      try {
+        await sendWhatsAppText(String(waConversation.wa_id),
+          "Pembayaran sudah berhasil diterima. Sekarang kirim HANYA lokasi Castle dalam satu baris dengan format:\n[Guild]Nama K:1827 X:162 Y:176\n\nKetentuan: buka guild untuk proses RSS, jangan ganti nama, pastikan lokasi bersih, jangan jadikan bot RSS sebagai R5. Jika RSS kurang, jangan keluar guild atau pindah lokasi; kirim screenshot ke admin. Jika keluar guild, ganti nama, guild penuh, atau guild bubar, pesanan dianggap selesai dan tidak ada refund.");
+      } catch (sendError) {
+        console.error("WhatsApp location prompt delivery failed", sendError);
+      }
+    }
     const customer = Array.isArray(tx.customers) ? tx.customers[0] : tx.customers;
     const whatsapp = String(customer?.whatsapp || "").trim();
     if (whatsapp) {
@@ -128,7 +155,7 @@ export async function POST(request: Request) {
             order_id: order.id,
             event_type: "payment_confirmed",
             recipient: whatsapp,
-            message: `✅ *AJRASTORE — PEMBAYARAN BERHASIL*\n\nHalo ${customer?.name || "Kak"}! Pembayaran kamu sudah kami terima. 🎉\n\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${tx.order_number}*\n🎮 Player: ${order.player_name}\n📦 Paket: ${order.product_code}\n💰 Total: *Rp ${Number(tx.total || 0).toLocaleString("id-ID")}*\n💳 Metode: *QRIS*\n📌 Status: *LUNAS*\n━━━━━━━━━━━━━━━━━━\n\n⚡ Pesanan sudah masuk antrean pengiriman. Mohon tunggu proses selanjutnya.\n\n💙 Terima kasih telah mempercayai AJRASTORE!`,
+            message: `✅ *AJRAGAMING — PEMBAYARAN BERHASIL*\n\nHalo ${customer?.name || "Kak"}! Pembayaran kamu sudah kami terima. 🎉\n\n━━━━━━━━━━━━━━━━━━\n🧾 Order: *${tx.order_number}*\n🎮 Player: ${order.player_name}\n📦 Paket: ${order.product_code}\n💰 Total: *Rp ${Number(tx.total || 0).toLocaleString("id-ID")}*\n💳 Metode: *QRIS*\n📌 Status: *LUNAS*\n━━━━━━━━━━━━━━━━━━\n\n⚡ Pesanan sudah masuk antrean pengiriman. Mohon tunggu proses selanjutnya.\n\n💙 Terima kasih telah mempercayai AJRAGAMING!`,
             state: "PENDING",
           })),
           { onConflict: "order_id,event_type", ignoreDuplicates: true },

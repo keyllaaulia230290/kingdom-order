@@ -13,7 +13,7 @@ export type ProductDefinition = {
   priceLabel: string;
   popular?: boolean;
   comingSoon?: boolean;
-  checkoutType?: "rss-manual" | "bot-help" | "prison-manual" | "kills-manual";
+  checkoutType?: "rss-manual" | "bot-help" | "prison-manual" | "kills-manual" | "bot-war";
 };
 
 export const catalogProducts: ProductDefinition[] = [
@@ -21,7 +21,7 @@ export const catalogProducts: ProductDefinition[] = [
     slug: "rss-otomatis-24-jam",
     name: "RSS OTOMATIS 24 JAM",
     category: "RSS",
-    description: "Pemesanan RSS otomatis melalui layanan order AJRASTORE.",
+    description: "Pemesanan RSS otomatis melalui layanan order AJRAGAMING.",
     image: "/products/game-art-1-1.webp",
     priceLabel: "Lihat harga",
     popular: true,
@@ -37,21 +37,20 @@ export const catalogProducts: ProductDefinition[] = [
   },
   {
     slug: "bot-help",
-    name: "BOT HELP",
+    name: "SEWA 30 AKUN BOT BANYAK FITUR",
     category: "BOT",
     description: "Otomatisasi bantuan guild dan fitur pendukung.",
     image: "/products/game-art-2-2.webp",
-    priceLabel: "Mulai Rp75.000",
+    priceLabel: "Rp250.000 / bulan",
     checkoutType: "bot-help",
   },
   {
     slug: "full-prison-manual",
-    name: "FULL PRISON — ATTACK MANUAL",
+    name: "FULL PRISON — 30 HERO",
     category: "FULL PRISON",
-    description:
-      "Jasa Full In Penjara sesuai target pelanggan agar Altar tetap aktif.",
+    description: "Layanan Full Prison paket tetap 30 Hero. Pemesanan diproses bersama admin.",
     image: "/products/game-art-1-3.webp",
-    priceLabel: "Rp1.500 / kepala",
+    priceLabel: "Rp45.000 / 30 Hero",
     checkoutType: "prison-manual",
   },
   {
@@ -64,23 +63,22 @@ export const catalogProducts: ProductDefinition[] = [
     comingSoon: true,
   },
   {
-    slug: "gb-kills-manual",
-    name: "GB KILLS — ATTACK SENDIRI",
-    category: "JASA GB KILLS",
-    description: "Jasa menambah kills secara instan tanpa harus mencari musuh.",
-    image: "/products/game-art-1-4.webp",
-    priceLabel: "Rp5.000 / 100M",
-    checkoutType: "kills-manual",
+    slug: "bot-war",
+    name: "BOT WAR",
+    category: "BOT",
+    description: "Bot War dengan fitur otomatisasi lengkap. Tersedia trial gratis 1 jam, paket 1 minggu, dan 1 bulan.",
+    image: "/products/game-art-2-2.webp",
+    priceLabel: "Mulai Rp10.000",
+    checkoutType: "bot-war",
   },
   {
-    slug: "gb-kills-auto",
-    name: "GB KILLS — ATTACK OTOMATIS",
+    slug: "gb-kills-manual",
+    name: "GB KILLS",
     category: "JASA GB KILLS",
-    description:
-      "Layanan Attack Otomatis akan tersedia pada pembaruan berikutnya.",
+    description: "Paket 1B dan 10B Kills. Setelah pembayaran, koordinasi Kingdom dan proses dilakukan bersama admin.",
     image: "/products/game-art-2-4.webp",
-    priceLabel: "Coming Soon",
-    comingSoon: true,
+    priceLabel: "1B Rp40.000 · 10B Rp350.000",
+    checkoutType: "kills-manual",
   },
 ];
 
@@ -90,19 +88,25 @@ export const rssManualPackages: {
   price: number;
 }[] = [];
 export const botHelpPackages = [
-  {
-    code: "auto-help-only",
-    name: "Auto Help Only",
-    price: 75000,
-    details: "30 Bot • Semua Kingdom • Auto Help",
-  },
-  {
-    code: "full-features",
-    name: "Full Features",
-    price: 150000,
-    details: "30 Bot • Kingdom 1–1950 • Seluruh fitur Bot Help",
-  },
+  { code: "30-bot-help", name: "SEWA 30 AKUN BOT BANYAK FITUR", price: 250000, details: "30 akun • Rp250.000/bulan • KD 1–2012 • maksimal 2 migrasi/bulan" },
 ];
+
+export const botHelpFeatures = [
+  "Auto Send Help", "Auto Send Leader to Castle", "Auto Track Castle All Kingdom via Guild Chat", "Bisa pindah guild", "Maksimal 2 migrasi per bulan",
+];
+
+export const botHelpCommands = [
+  ["/pos", "Melihat posisi akun bot."],
+  ["/find {Kingdom} {Nickname}", "Mencari nickname di Kingdom. Contoh: /find 1834 Ajrastore"],
+  ["/bal", "Melihat saldo atau status layanan."],
+  ["/relocate 250 400", "Memindahkan akun ke koordinat X dan Y."],
+  ["/rand {Nama Bot}", "Mengacak atau memilih nama bot."],
+  ["/mig 346 117 255", "Menjalankan perintah migrasi sesuai parameter."],
+  ["/leader 250 400", "Mengirim leader ke koordinat."],
+  ["/revive {Nama bot}", "Menjalankan perintah revive bot."],
+  ["/rss 100M 100M 100M 100M 50M", "Mengatur perintah pengiriman RSS."],
+  ["/guild vln", "Mengatur guild tujuan."],
+] as const;
 
 export function parseTargetLine(input: string) {
   const match = input

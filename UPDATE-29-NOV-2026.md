@@ -10,7 +10,7 @@
 - Added authenticated admin API for bot notifications.
 - WhatsApp worker handles `#find <igg_id|nama_bot>` and `#list <nama_customer>`. Commands only return records belonging to the customer whose registered phone matches the sender number.
 - WhatsApp worker scans bot expiry dates and queues H-7, H-3, H-1, and expired notifications with a unique `(bot_account_id,event_key)` log key to prevent duplicate lifecycle sends.
-- Worker retries failed bot-notification log entries. Manual bot messages are also sent through the existing Baileys worker; no second WhatsApp connection was introduced.
+- Worker retries failed bot-notification log entries. Legacy WhatsApp notification transport is superseded by the official Meta WhatsApp Business Cloud API integration.
 
 ## Required Supabase step
 Run `supabase/migrations/202611290001_ajrastore_requested_updates.sql` in Supabase SQL Editor. It is additive/upsert-based and does not drop or truncate data. It creates `bot_notification_log` and adds the `message` column safely.
