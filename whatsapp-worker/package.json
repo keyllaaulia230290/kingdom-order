@@ -1,5 +1,5 @@
 {
-  "name": "ajr-agaming-waha-worker",
+  "name": "ajr-agaming-baileys-worker",
   "version": "2.0.0",
   "private": true,
   "type": "module",
@@ -11,6 +11,9 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",
-    "dotenv": "^16.4.7"
+    "dotenv": "^16.4.7",
+    "@whiskeysockets/baileys": "6.7.24",
+    "pino": "^9.6.0",
+    "qrcode": "^1.5.4"
   }
 }

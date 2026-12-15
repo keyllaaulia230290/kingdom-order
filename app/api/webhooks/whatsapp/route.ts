@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { normalizeWhatsAppPhone, sendWhatsAppButtons, sendWhatsAppList, sendWhatsAppText, verifyWahaWebhook } from "@/lib/whatsapp-cloud";
+import { normalizeWhatsAppPhone, sendWhatsAppButtons, sendWhatsAppList, sendWhatsAppText, verifyBaileysWebhook } from "@/lib/whatsapp-cloud";
 import { submitPaidOrderToJualanRss } from "@/lib/jualanrss";
 
 export const runtime = "nodejs";
@@ -15,10 +15,10 @@ const money = (value: number) => `Rp${value.toLocaleString("id-ID")}`;
 type JsonRecord = Record<string, unknown>;
 type Context = { range?: number; productCode?: string; productName?: string; amount?: number; transactionId?: string; orderNumber?: string; customerName?: string; supplierOrderId?: string };
 
-export async function GET() { return NextResponse.json({ provider: "WAHA", status: "webhook-ready" }); }
+export async function GET() { return NextResponse.json({ provider: "BAILEYS", status: "webhook-ready" }); }
 
 export async function POST(request: Request) {
-  if (!verifyWahaWebhook(request)) return NextResponse.json({ error: "Invalid webhook secret" }, { status: 401 });
+  if (!verifyBaileysWebhook(request)) return NextResponse.json({ error: "Invalid webhook secret" }, { status: 401 });
   let payload: JsonRecord;
   try { payload = await request.json() as JsonRecord; } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }); }
   if (payload.event === "session.status") return NextResponse.json({ received: true });
