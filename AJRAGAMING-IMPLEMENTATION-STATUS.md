@@ -47,3 +47,20 @@ Tanggal: 7 Desember 2026
 - Pengujian integrasi live WhatsApp Cloud API QR, BuatQRIS, Supabase produksi, dan JualanRSS belum dijalankan. QR pairing harus diuji di staging.
 - Migration belum dijalankan pada database produksi.
 - Pengiriman OTP memerlukan sesi WhatsApp Cloud API aktif; Meta webhook dan pengiriman pesan belum diuji pada akun WhatsApp live.
+
+
+## Complete System Overhaul — pass lanjutan 15 Desember 2026
+
+### Perubahan source yang diterapkan
+- Panel Admin WhatsApp diperbarui dari label WAHA menjadi Baileys; status koneksi berasal dari endpoint worker, refresh otomatis, indikator sesi, QR pairing, serta tabel percakapan responsif.
+- Tombol sambungkan dinonaktifkan saat sesi sudah `WORKING` agar admin tidak memicu pairing ulang yang tidak diperlukan.
+- Error dan feedback panel memakai status inline, bukan `alert()`.
+- Webhook inbound menolak LID yang tidak dapat dipetakan menjadi nomor secara aman (HTTP 422), alih-alih memaksakan normalisasi nomor.
+- Worker mencoba kembali startup setelah kegagalan inisialisasi dan mencegah siklus polling outbox berjalan tumpang tindih.
+- Batas ukuran request endpoint `/send` ditetapkan 64 KiB.
+- Komentar outbox diselaraskan dengan provider Baileys.
+
+### Batas verifikasi pass ini
+- Source ZIP tidak menyertakan kredensial produksi; koneksi live Supabase, BuatQRIS, JualanRSS, Vercel, dan WhatsApp tidak dapat diuji dari lingkungan ini.
+- Tidak ada migrasi database yang dijalankan dan tidak ada sesi WhatsApp produksi yang diubah.
+- Build/lint penuh harus dinyatakan berdasarkan hasil command aktual; integrasi eksternal tetap memerlukan staging/live test.

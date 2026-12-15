@@ -31,7 +31,16 @@ export async function POST(request: Request) {
   const db = getSupabaseAdmin();
   for (const message of [incomingMessage]) {
   const rawFrom = String(message.from || message.chatId || "").replace(/@c\.us$|@s\.whatsapp\.net$/g, "");
-  const waId = normalizeWhatsAppPhone(rawFrom);
+  let waId: string;
+  try {
+    if (!rawFrom || String(message.from || "").endsWith("@lid")) {
+      return NextResponse.json({ error: "Nomor pengirim tidak dapat dipetakan dengan aman." }, { status: 422 });
+    }
+    waId = normalizeWhatsAppPhone(rawFrom);
+    if (!/^62\d{8,13}$/.test(waId)) throw new Error("invalid phone");
+  } catch {
+    return NextResponse.json({ error: "Format nomor pengirim tidak valid." }, { status: 422 });
+  }
   const messageIdData = message.id && typeof message.id === "object"
     ? message.id as JsonRecord
     : {};

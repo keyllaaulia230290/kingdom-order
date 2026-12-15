@@ -212,7 +212,13 @@ async function startSocket() {
     });
   } catch (e) {
     status = "FAILED";
+    sock = null;
     console.error("[BAILEYS_START]", e);
+    if (!stopping) {
+      setTimeout(() => {
+        if (!stopping && status === "FAILED") void startSocket();
+      }, 10000).unref();
+    }
   } finally {
     starting = false;
   }
@@ -348,7 +354,10 @@ const server = createServer(async (req, res) => {
   }
   if (req.method === "POST" && url.pathname === "/send") {
     let raw = "";
-    for await (const c of req) raw += c;
+    for await (const c of req) {
+      raw += c;
+      if (raw.length > 64 * 1024) return json(413, { error: "Request body too large" });
+    }
     try {
       const b = JSON.parse(raw);
       const result = await sendText(b.to, b.text);
@@ -363,7 +372,10 @@ server.listen(port, "127.0.0.1", () =>
   console.log(`[WORKER] AJRAGAMING Baileys API listening on 127.0.0.1:${port}`),
 );
 void startSocket();
+let queueRunning = false;
 const timer = setInterval(async () => {
+  if (queueRunning) return;
+  queueRunning = true;
   try {
     await processTable(
       "public",
@@ -388,6 +400,8 @@ const timer = setInterval(async () => {
     await processBotNotifications();
   } catch (e) {
     console.error("[QUEUE_ERROR]", e.message);
+  } finally {
+    queueRunning = false;
   }
 }, pollMs);
 async function shutdown() {
