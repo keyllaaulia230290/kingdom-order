@@ -30,7 +30,9 @@ export default function TelegramProductsPage() {
   return (
     <main className="tg-catalog">
       <header>
-        <Link href="/">AJRAGAMING</Link>
+        <Link href="/" className="tg-brand">
+          AJRAGAMING
+        </Link>
         <h1>Katalog Produk</h1>
         <p>Produk langsung dari postingan resmi channel Telegram AJRASTORE.</p>
       </header>

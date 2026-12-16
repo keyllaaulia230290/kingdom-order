@@ -73,8 +73,21 @@ export async function submitPaidOrderToJualanRss(db: SupabaseClient, orderId: st
   claimId = claim.id;
 
   try {
+    // Kirim identitas target lengkap, bukan hanya koordinat. Data guild/nickname
+    // sudah disimpan terpisah di database RSS saat checkout.
+    const guildTag = String(order.guild || "").trim();
+    const playerName = String(order.player_name || "").trim();
+    const fullTarget = `${guildTag}${playerName} K:${Number(order.kingdom)} X:${Number(order.x)} Y:${Number(order.y)}`.trim();
     const result = await api("/api/v1/orders", { method: "POST", body: JSON.stringify({
-      packageCode: String(order.product_code), kingdom: Number(order.kingdom), x: Number(order.x), y: Number(order.y),
+      packageCode: String(order.product_code),
+      kingdom: Number(order.kingdom),
+      x: Number(order.x),
+      y: Number(order.y),
+      // Extra target fields preserve the exact in-game identity for supplier display.
+      target: fullTarget,
+      castleName: playerName,
+      playerName,
+      guildTag,
     }) });
     const supplierOrder: JualanRssOrder = result.order || result.data?.order || result.data || result;
     const supplierId = String(supplierOrder.id || supplierOrder.orderNumber || "");
