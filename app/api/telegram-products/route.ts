@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+export const dynamic="force-dynamic";
+export async function GET(){try{const u=process.env.NEXT_PUBLIC_SUPABASE_URL,k=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!u||!k)throw new Error("Supabase belum dikonfigurasi.");const {data,error}=await createClient(u,k,{auth:{persistSession:false}}).from("telegram_products").select("id,telegram_url,channel_username,post_id,sort_order,created_at").eq("status",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(100);if(error)throw error;return NextResponse.json({success:true,data:data||[]},{headers:{"Cache-Control":"public, s-maxage=60, stale-while-revalidate=300"}})}catch(e){return NextResponse.json({success:false,error:e instanceof Error?e.message:"Gagal memuat katalog."},{status:500})}}
