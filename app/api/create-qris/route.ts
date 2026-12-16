@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getBuatQrisConfig } from "@/lib/buatqris-config";
+import { createKipayTransaction, kipayQrPath } from "@/lib/kipay";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export async function POST(request: Request) {
@@ -40,58 +40,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const { accountId, secretToken, baseUrl } = getBuatQrisConfig();
-
-    if (!accountId || !secretToken) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Konfigurasi payment gateway belum lengkap",
-        },
-        { status: 500 },
-      );
-    }
-
-    const response = await fetch(
-      baseUrl,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type":
-            "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({
-          action: "api_create_qris",
-          account_id: accountId,
-          secret_token: secretToken,
-          amount: String(amount),
-          description:
-            body.description || "AJRAGAMING Bot Service",
-          qris_method: "qris_two",
-        }),
-      },
-    );
-
-    const result = await response.json();
-
-    console.log("BuatQris create:", result);
-
-    if (!response.ok || !result.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            result.message ||
-            result.error ||
-            "Gagal membuat QRIS",
-        },
-        { status: 500 },
-      );
-    }
-
+    const transaction = await createKipayTransaction(amount, String(body.description || "AJRAGAMING payment"));
+    const qrUrl = kipayQrPath(transaction.trx_id);
     return NextResponse.json({
       success: true,
-      data: result.data,
+      data: {
+        transaction_id: transaction.trx_id,
+        trx_id: transaction.trx_id,
+        qr_url: qrUrl,
+        amount: Number(transaction.amount),
+        total_amount: Number(transaction.amount),
+        requested_amount: Number(transaction.requested_amount ?? amount),
+        status: transaction.status,
+        expired_at: transaction.expires_at || null,
+      },
     });
   } catch (error) {
     console.error("CREATE QRIS ERROR:", error);

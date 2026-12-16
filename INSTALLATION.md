@@ -4,7 +4,7 @@
 - Node.js 22 LTS atau versi 20+ yang didukung dependency.
 - Akun Cloudflare dan Supabase project yang digunakan source.
 - VPS untuk menjalankan WAHA dengan Docker dan penyimpanan sesi persisten.
-- Akun JualanRSS API dan BuatQRIS.
+- Akun JualanRSS API dan project KiPay. BuatQRIS hanya dipertahankan sementara untuk invoice lama.
 
 ## 2. Instalasi source
 1. Extract ZIP ke folder project.
@@ -21,7 +21,8 @@
 - `WAHA_BASE_URL`, `WAHA_API_KEY`, `WAHA_SESSION`, `WAHA_WEBHOOK_SECRET`, `WAHA_WEBHOOK_URL`
 - `MEMBER_OTP_SECRET` untuk OTP member.
 - `JUALANRSS_API_URL`, `JUALANRSS_USERNAME`, `JUALANRSS_PASSWORD`
-- `BUATQRIS_BASE_URL`, `BUATQRIS_ACCOUNT_ID`, `BUATQRIS_SECRET_TOKEN`, `BUATQRIS_SIGNING_SECRET`
+- `KIPAY_BASE_URL=https://api.kipay.biz.id`, `KIPAY_API_KEY`, `KIPAY_WEBHOOK_SECRET` (server-side only).
+- Kredensial BuatQRIS lama hanya diperlukan sementara untuk pengecekan invoice lama yang belum selesai.
 - `AJRA_ADMIN_WHATSAPP`
 
 ## 4. Supabase migrations
@@ -29,7 +30,7 @@ Jalankan migration yang belum pernah diterapkan, berurutan sesuai nama file di `
 - `202612080001_ajragaming_cashback_10_and_cloud_whatsapp.sql (isinya hanya pengaturan cashback; tidak memerlukan konfigurasi Meta)`
 - `202612080002_member_optional_email.sql`
 
-Jangan menjalankan ulang migration non-idempotent tanpa memeriksa isinya. Pastikan schema `rss` tersedia dan PostgREST sudah reload.
+Jangan menjalankan ulang migration non-idempotent tanpa memeriksa isinya. Pastikan schema `rss` tersedia dan PostgREST sudah reload. Tambahkan migration `202612160001_kipay_qris_migration.sql` untuk kolom nominal provider di manual order.
 
 ## 5. WhatsApp WAHA (QR)
 Ikuti `WAHA-SETUP.md`. Jalankan WAHA pada VPS, aktifkan API key, persistent storage, HTTPS, dan webhook ke `https://ajragaming.com/api/webhooks/whatsapp`. Di Admin → WhatsApp Auto Order, klik Mulai / Refresh Koneksi lalu scan QR melalui WhatsApp → Perangkat tertaut.
@@ -54,7 +55,7 @@ Perubahan source tidak otomatis mengubah DNS atau domain Cloudflare. Sebelum cut
 3. Periksa DNS, SSL/TLS, redirects, dan callback URL.
 4. Di Supabase Authentication → URL Configuration, set Site URL `https://ajragaming.com` dan tambahkan `https://ajragaming.com/auth/callback` serta `https://ajragaming.com/**`.
 5. Pastikan WAHA mengirim webhook ke `https://ajragaming.com/api/webhooks/whatsapp`.
-6. Perbarui BuatQRIS webhook URL sesuai endpoint domain baru.
+6. Atur webhook KiPay ke `https://ajragaming.com/api/webhooks/kipay`.
 7. Uji login OTP, checkout QRIS, JraPay, notifikasi, supplier order, dan halaman admin sebelum memindahkan trafik.
 8. Pertahankan domain lama sementara sebagai redirect ke domain baru sampai semua alur diverifikasi.
 

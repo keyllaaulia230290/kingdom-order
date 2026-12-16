@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getSupabaseServer } from "@/lib/supabase-server";
-import { getBuatQrisConfig } from "@/lib/buatqris-config";
+import { createKipayTransaction, kipayQrPath } from "@/lib/kipay";
 import { submitPaidTransactionToJualanRss } from "@/lib/jualanrss";
 
 export const runtime = "nodejs";
@@ -220,9 +220,6 @@ export async function POST(request: Request) {
         { status: 401 },
       );
     }
-    const qrisConfig = paymentMethod === "qris" ? getBuatQrisConfig() : null;
-    const accountId = qrisConfig?.accountId;
-    const secretToken = qrisConfig?.secretToken;
 
     // 6. Buat nomor pesanan.
     const orderNumber =
@@ -425,62 +422,21 @@ export async function POST(request: Request) {
       });
     }
 
-    // 11. Buat QRIS hanya setelah total final hasil diskon dihitung.
-    const form = new URLSearchParams({
-      action: "api_create_qris",
-      account_id: accountId!,
-      secret_token: secretToken!,
-      amount: String(total),
-      description: `AJRAGAMING ${transaction.order_number}`,
-      fee_by: "user",
-      app_name: "AJRAGAMING",
-      app_version: "1.0.0",
-    });
-
-    const response = await fetch(
-      qrisConfig?.baseUrl || "https://api.buatqris.site",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: form.toString(),
-        cache: "no-store",
-      },
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success || !result.data?.transaction_id) {
-      await db
-        .schema("rss")
-        .from("transactions")
-        .update({ payment_status: "failed" })
-        .eq("id", transaction.id);
-
-      return NextResponse.json(
-        {
-          error: result.message || "Gagal membuat QRIS.",
-          orderNumber: transaction.order_number,
-        },
-        { status: 502 },
-      );
+    // 11. Buat QRIS KiPay hanya setelah total final hasil diskon dihitung.
+    let q: Awaited<ReturnType<typeof createKipayTransaction>>;
+    try {
+      q = await createKipayTransaction(total, `AJRAGAMING ${transaction.order_number}`);
+    } catch (providerError) {
+      await db.schema("rss").from("transactions").update({ payment_status: "failed" }).eq("id", transaction.id);
+      throw providerError;
     }
-
-    const q = result.data;
-
-    // 12. Simpan informasi pembayaran.
-    const { error: updateError } = await db
-      .schema("rss")
-      .from("transactions")
-      .update({
-        payment_reference: String(q.transaction_id),
-        payment_url: q.payment_url || q.qr_url || null,
-        payment_expires_at: q.expired_at || null,
-        payment_provider_total: Number(q.total_amount),
-      })
-      .eq("id", transaction.id);
-
+    const qrPath = kipayQrPath(q.trx_id);
+    const { error: updateError } = await db.schema("rss").from("transactions").update({
+      payment_reference: q.trx_id,
+      payment_url: qrPath,
+      payment_expires_at: q.expires_at || null,
+      payment_provider_total: Number(q.amount),
+    }).eq("id", transaction.id);
     if (updateError) throw updateError;
 
     // Notifikasi order-created dikirim setelah QRIS benar-benar berhasil dibuat.
@@ -543,13 +499,13 @@ export async function POST(request: Request) {
       paymentMethod: "qris",
       paymentReady: true,
       payment: {
-        providerTransactionId: String(q.transaction_id),
+        providerTransactionId: q.trx_id,
         amount: Number(q.amount),
-        totalAmount: Number(q.total_amount),
-        adminFee: Number(q.admin_fee || 0),
-        qrImage: q.qr_url || q.qris_image || null,
-        paymentUrl: q.payment_url || null,
-        expiresAt: q.expired_at || null,
+        totalAmount: Number(q.amount),
+        adminFee: Number(q.fee_amount || 0),
+        qrImage: qrPath,
+        paymentUrl: qrPath,
+        expiresAt: q.expires_at || null,
       },
       message: "QRIS berhasil dibuat.",
     });

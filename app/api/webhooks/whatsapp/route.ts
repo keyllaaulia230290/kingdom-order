@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { normalizeWhatsAppPhone, sendWhatsAppButtons, sendWhatsAppList, sendWhatsAppText, verifyBaileysWebhook } from "@/lib/whatsapp-cloud";
 import { submitPaidOrderToJualanRss } from "@/lib/jualanrss";
+import { createKipayTransaction, kipayQrPath } from "@/lib/kipay";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -138,19 +139,27 @@ export async function POST(request: Request) {
       if (customerError) { await sendWhatsAppText(waId, "Data pelanggan gagal disimpan. Silakan Chat Admin."); continue; }
       const { data: tx, error: txError } = await db.schema("rss").from("transactions").insert({ order_number: orderNumber, customer_id: customer.id, subtotal: amount, discount: 0, tax: 0, total: amount, payment_status: "waiting_payment", member_id: null, transaction_type: "order", payment_method: "qris" }).select("id,order_number").single();
       if (txError || !tx) { await sendWhatsAppText(waId, "Transaksi gagal dibuat. Silakan Chat Admin."); continue; }
-      const accountId = process.env.BUATQRIS_ACCOUNT_ID || process.env.BQ_ACCOUNT_ID;
-      const secretToken = process.env.BUATQRIS_SECRET_TOKEN || process.env.BQ_SECRET_TOKEN;
-      if (!accountId || !secretToken) { await sendWhatsAppText(waId, "Pembayaran belum dapat dibuat. Silakan Chat Admin."); await upsertConversation("human_handoff", context, true); continue; }
-      const form = new URLSearchParams({ action: "api_create_qris", account_id: accountId, secret_token: secretToken, amount: String(amount), description: `AJRAGAMING ${orderNumber}`, fee_by: "user", app_name: "AJRAGAMING", app_version: "1.0.0" });
-      const response = await fetch(process.env.BUATQRIS_BASE_URL || "https://api.buatqris.site", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString(), cache: "no-store" });
-      const result = await response.json().catch(() => ({})) as JsonRecord;
-      const resultData = (result.data && typeof result.data === "object" ? result.data : {}) as JsonRecord;
-      if (!response.ok || result.success !== true || !resultData.transaction_id) { await db.schema("rss").from("transactions").update({ payment_status: "failed" }).eq("id", tx.id); await sendWhatsAppText(waId, "QRIS gagal dibuat. Pesanan dialihkan ke admin."); await upsertConversation("human_handoff", context, true); continue; }
-      const q = resultData;
-      await db.schema("rss").from("transactions").update({ payment_reference: String(q.transaction_id), payment_url: q.payment_url || q.qr_url || null, payment_expires_at: q.expired_at || null, payment_provider_total: Number(q.total_amount) }).eq("id", tx.id);
+      let q: Awaited<ReturnType<typeof createKipayTransaction>>;
+      try {
+        q = await createKipayTransaction(amount, `AJRAGAMING ${orderNumber}`);
+      } catch (providerError) {
+        await db.schema("rss").from("transactions").update({ payment_status: "failed" }).eq("id", tx.id);
+        console.error("KiPay WhatsApp checkout create failed", providerError);
+        await sendWhatsAppText(waId, "QRIS gagal dibuat. Pesanan dialihkan ke admin.");
+        await upsertConversation("human_handoff", context, true);
+        continue;
+      }
+      const qrPath = kipayQrPath(q.trx_id);
+      await db.schema("rss").from("transactions").update({
+        payment_reference: q.trx_id,
+        payment_url: qrPath,
+        payment_expires_at: q.expires_at || null,
+        payment_provider_total: Number(q.amount),
+      }).eq("id", tx.id);
       context = { ...context, productCode: code, productName: String(product.name || code), amount, transactionId: tx.id, orderNumber, customerName: profileName };
       await upsertConversation("await_payment", context);
-      await sendWhatsAppText(waId, `Detail pesanan AJRAGAMING\nOrder: ${orderNumber}\nPaket: ${code}\nTotal: ${money(amount)}\n\nSilakan bayar melalui QRIS berikut: ${q.payment_url || q.qr_url || "Buka aplikasi pembayaran dan scan QRIS yang diberikan admin."}\n\nSetelah pembayaran terverifikasi, bot akan meminta lokasi Castle. Jangan kirim lokasi sebelum pembayaran berhasil.`);
+      const qrPublicUrl = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://ajragaming.com").replace(/\/$/, "")}${qrPath}`;
+      await sendWhatsAppText(waId, `Detail pesanan AJRAGAMING\nOrder: ${orderNumber}\nPaket: ${code}\nTotal: ${money(Number(q.amount))}\n\nSilakan buka gambar QRIS berikut untuk membayar: ${qrPublicUrl}\n\nSetelah pembayaran terverifikasi, bot akan meminta lokasi Castle. Jangan kirim lokasi sebelum pembayaran berhasil.`);
       continue;
     }
     if (state === "await_location") {

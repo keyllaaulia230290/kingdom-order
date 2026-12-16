@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { catalogProducts, parseTargetLine, rssManualPackages } from "@/lib/catalog";
-import { getBuatQrisConfig } from "@/lib/buatqris-config";
+import { createKipayTransaction, kipayQrPath } from "@/lib/kipay";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { queueWhatsAppNotification } from "@/lib/whatsapp";
 
@@ -155,22 +155,16 @@ export async function POST(request: Request) {
       await Promise.allSettled(notificationTasks);
       return NextResponse.json({ success: true, data: { transactionId: orderKey, paymentMethod: "jrapay", status: "paid", amount, balance: Number(paid.balance || 0) } });
     }
-    const { accountId, secretToken, baseUrl } = getBuatQrisConfig();
-    const providerResponse = await fetch(baseUrl, {
-      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ action: "api_create_qris", account_id: accountId, secret_token: secretToken, amount: String(amount), description: `AJRAGAMING ${product.name} - ${name}`, qris_method: "qris_two" }),
-      cache: "no-store",
-    });
-    const provider = await providerResponse.json();
-    if (!providerResponse.ok || !provider.success || !provider.data?.transaction_id) throw new Error(provider.message || provider.error || "Provider gagal membuat QRIS.");
+    const provider = await createKipayTransaction(amount, `AJRAGAMING ${product.name} - ${name}`);
+    const qrImage = kipayQrPath(provider.trx_id);
     const { error } = await db.from("manual_orders").insert({
       product_slug: slug, product_name: product.name, category: product.category,
       customer_name: name, whatsapp, email: email || null, promo_code: promoCode || null,
-      details, amount, discount_amount: discount, promo_id: promoId, transaction_id: String(provider.data.transaction_id),
-      payment_status: "pending", work_status: "PENDING", payment_method: "qris", member_id: null,
+      details, amount, discount_amount: discount, promo_id: promoId, transaction_id: provider.trx_id,
+      payment_provider_total: Number(provider.amount), payment_status: "pending", work_status: "PENDING", payment_method: "qris", member_id: null,
     });
     if (error) throw new Error(`Pesanan belum tersimpan: ${error.message}`);
-    return NextResponse.json({ success: true, data: { transactionId: provider.data.transaction_id, qrImage: provider.data.qr_url || provider.data.qris_image || provider.data.qr_image || undefined, checkoutUrl: provider.data.payment_url || provider.data.checkout_url || undefined, amount, subtotal, discount } });
+    return NextResponse.json({ success: true, data: { transactionId: provider.trx_id, qrImage, checkoutUrl: null, amount, providerTotal: Number(provider.amount), subtotal, discount, expiresAt: provider.expires_at || null } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Terjadi kesalahan server.";
     return NextResponse.json({ success: false, error: message }, { status: 400 });
