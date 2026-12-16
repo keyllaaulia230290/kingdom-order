@@ -7,18 +7,15 @@ import makeWASocket, {
 } from "@whiskeysockets/baileys";
 import P from "pino";
 import QRCode from "qrcode";
-import { createServer } from "node:http";
 import { mkdir } from "node:fs/promises";
 
 const {
   SUPABASE_URL,
   SUPABASE_SERVICE_ROLE_KEY,
-  BAILEYS_API_KEY,
   BAILEYS_WEBHOOK_URL,
   BAILEYS_WEBHOOK_SECRET,
 } = process.env;
 const authDir = process.env.BAILEYS_AUTH_DIR || "./auth_info";
-const port = Number(process.env.PORT || 3030);
 const pollMs = Math.max(1500, Number(process.env.POLL_INTERVAL_MS || 4000));
 const batchSize = Math.min(
   30,
@@ -27,12 +24,11 @@ const batchSize = Math.min(
 if (
   !SUPABASE_URL ||
   !SUPABASE_SERVICE_ROLE_KEY ||
-  !BAILEYS_API_KEY ||
   !BAILEYS_WEBHOOK_URL ||
   !BAILEYS_WEBHOOK_SECRET
 ) {
   console.error(
-    "Required ENV: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, BAILEYS_API_KEY, BAILEYS_WEBHOOK_URL, BAILEYS_WEBHOOK_SECRET",
+    "Required ENV: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, BAILEYS_WEBHOOK_URL, BAILEYS_WEBHOOK_SECRET",
   );
   process.exit(1);
 }
@@ -46,6 +42,12 @@ let sock = null,
   starting = false,
   stopping = false;
 const logger = P({ level: process.env.LOG_LEVEL || "warn" });
+async function persistWorkerState() {
+  try {
+    const { error } = await db.from("whatsapp_worker_state").upsert({ id: "main", status, qr_data_url: qrDataUrl, connected_phone: connectedPhone, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  } catch (e) { console.error("[WORKER_STATE]", e.message); }
+}
 function phone(value) {
   let d = String(value || "").replace(/\D/g, "");
   if (d.startsWith("0")) d = `62${d.slice(1)}`;
@@ -62,6 +64,7 @@ async function startSocket() {
   starting = true;
   status = "CONNECTING";
   qrDataUrl = null;
+  void persistWorkerState();
   try {
     await mkdir(authDir, { recursive: true });
     const { state, saveCreds } = await loadMultiFileAuthState(authDir);
@@ -81,6 +84,7 @@ async function startSocket() {
       if (u.qr) {
         qrDataUrl = await QRCode.toDataURL(u.qr);
         status = "SCAN_QR_CODE";
+        void persistWorkerState();
         try {
           console.log(
             "[BAILEYS] Scan QR berikut dengan WhatsApp Linked Devices:",
@@ -104,6 +108,7 @@ async function startSocket() {
         status = "WORKING";
         qrDataUrl = null;
         connectedPhone = next.user?.id?.split(":")[0] || null;
+        void persistWorkerState();
         console.log("[BAILEYS] connected");
       }
       if (u.connection === "close") {
@@ -213,6 +218,7 @@ async function startSocket() {
   } catch (e) {
     status = "FAILED";
     sock = null;
+    void persistWorkerState();
     console.error("[BAILEYS_START]", e);
     if (!stopping) {
       setTimeout(() => {
@@ -323,60 +329,46 @@ async function processBotNotifications() {
     }
   }
 }
-function auth(req, res) {
-  if (req.headers["x-api-key"] !== BAILEYS_API_KEY) {
-    res.writeHead(401, { "content-type": "application/json" });
-    res.end('{"error":"Unauthorized"}');
-    return false;
-  }
-  return true;
-}
-const server = createServer(async (req, res) => {
-  if (!auth(req, res)) return;
-  const url = new URL(req.url || "/", `http://127.0.0.1:${port}`);
-  const json = (code, obj) => {
-    res.writeHead(code, {
-      "content-type": "application/json",
-      "cache-control": "no-store",
-    });
-    res.end(JSON.stringify(obj));
-  };
-  if (req.method === "GET" && url.pathname === "/status")
-    return json(200, {
-      status,
-      me: connectedPhone ? { id: connectedPhone } : null,
-    });
-  if (req.method === "GET" && url.pathname === "/qr")
-    return json(200, { status, qr: qrDataUrl });
-  if (req.method === "POST" && url.pathname === "/start") {
-    void startSocket();
-    return json(202, { success: true, status });
-  }
-  if (req.method === "POST" && url.pathname === "/send") {
-    let raw = "";
-    for await (const c of req) {
-      raw += c;
-      if (raw.length > 64 * 1024) return json(413, { error: "Request body too large" });
-    }
+async function processMessageOutbox() {
+  const now = new Date().toISOString();
+  const { data: rows, error } = await db.from("whatsapp_message_outbox").select("id,recipient,message,attempt_count").eq("status", "pending").lte("available_at", now).order("created_at", { ascending: true }).limit(batchSize);
+  if (error) throw error;
+  for (const row of rows || []) {
+    const attempt = Number(row.attempt_count || 0) + 1;
+    const { data: claimed, error: claimError } = await db.from("whatsapp_message_outbox").update({ status: "sending", attempt_count: attempt, last_error: null }).eq("id", row.id).eq("status", "pending").select("id").maybeSingle();
+    if (claimError) throw claimError;
+    if (!claimed) continue;
     try {
-      const b = JSON.parse(raw);
-      const result = await sendText(b.to, b.text);
-      return json(200, { success: true, id: result.key?.id });
+      await sendText(row.recipient, row.message || "");
+      await db.from("whatsapp_message_outbox").update({ status: "sent", sent_at: new Date().toISOString(), last_error: null }).eq("id", row.id);
     } catch (e) {
-      return json(502, { error: e.message || "Send failed" });
+      const terminal = attempt >= 5;
+      const delaySeconds = Math.min(1800, 30 * (2 ** (attempt - 1)));
+      await db.from("whatsapp_message_outbox").update({ status: terminal ? "failed" : "pending", available_at: new Date(Date.now() + delaySeconds * 1000).toISOString(), last_error: e.message || "Baileys send failed" }).eq("id", row.id);
     }
   }
-  return json(404, { error: "Not found" });
-});
-server.listen(port, "127.0.0.1", () =>
-  console.log(`[WORKER] AJRAGAMING Baileys API listening on 127.0.0.1:${port}`),
-);
-void startSocket();
+}
+async function processWorkerCommands() {
+  const { data: commands, error } = await db.from("whatsapp_worker_commands").select("id,command").eq("state", "pending").order("created_at", { ascending: true }).limit(5);
+  if (error) throw error;
+  for (const command of commands || []) {
+    const { data: claimed, error: claimError } = await db.from("whatsapp_worker_commands").update({ state: "processing", last_error: null }).eq("id", command.id).eq("state", "pending").select("id").maybeSingle();
+    if (claimError) throw claimError;
+    if (!claimed) continue;
+    try {
+      if (command.command === "start") await startSocket();
+      await db.from("whatsapp_worker_commands").update({ state: "done", completed_at: new Date().toISOString() }).eq("id", command.id);
+    } catch (e) {
+      await db.from("whatsapp_worker_commands").update({ state: "failed", last_error: e.message || "Worker command failed", completed_at: new Date().toISOString() }).eq("id", command.id);
+    }
+  }
+}
 let queueRunning = false;
 const timer = setInterval(async () => {
   if (queueRunning) return;
   queueRunning = true;
   try {
+    await processWorkerCommands();
     await processTable(
       "public",
       "whatsapp_notification_outbox",
@@ -387,6 +379,7 @@ const timer = setInterval(async () => {
       "failed",
       "attempt_count",
     );
+    await processMessageOutbox();
     await processTable(
       "rss",
       "whatsapp_event_outbox",
@@ -410,7 +403,6 @@ async function shutdown() {
   try {
     sock?.end(undefined);
   } catch {}
-  server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 3000).unref();
 }
 process.on("SIGINT", shutdown);

@@ -816,7 +816,7 @@ export default function Home() {
             <b>Gabung Member AJRAGAMING</b>
             <small>Diskon RSS 10% · Cashback deposit JraPay 5%</small>
           </span>
-          <strong>Daftar Gratis →</strong>
+          <strong>Daftar Gratis </strong>
         </a>
       </section>
 

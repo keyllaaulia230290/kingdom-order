@@ -1,36 +1,34 @@
-# AJRAGAMING WhatsApp Worker — Baileys
+# AJRASTORE WhatsApp Worker — Baileys + Supabase Queue
 
-Worker WhatsApp berjalan di VPS menggunakan Baileys. Website Next.js/Vercel tetap menjadi panel admin; QR dan status dibaca melalui API worker yang hanya dapat diakses dengan API key. Kredensial sesi disimpan persisten di `BAILEYS_AUTH_DIR`.
+Worker berjalan di VPS dan terhubung langsung ke Supabase. Aplikasi Next.js tidak memanggil endpoint kirim publik, tidak memerlukan `BAILEYS_API_KEY`, dan tidak memerlukan `BAILEYS_WORKER_URL`.
 
 ## Environment VPS
 - `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `BAILEYS_API_KEY` — rahasia autentikasi API worker
+- `SUPABASE_SERVICE_ROLE_KEY` — kunci server-side, simpan hanya di `.env` VPS.
 - `BAILEYS_WEBHOOK_URL` — `https://ajragaming.com/api/webhooks/whatsapp`
-- `BAILEYS_WEBHOOK_SECRET` — rahasia untuk webhook masuk
-- `BAILEYS_AUTH_DIR` — direktori persisten, default `./auth_info`
-- `PORT` — default `3030`; API bind hanya ke `127.0.0.1`
+- `BAILEYS_WEBHOOK_SECRET` — secret untuk mengautentikasi pesan masuk ke webhook aplikasi.
+- `BAILEYS_AUTH_DIR` — direktori sesi persisten, default `./auth_info`.
+- `POLL_INTERVAL_MS` — default 4000.
+- `BATCH_SIZE` — default 10.
 
-## Environment Vercel (Production)
-- `BAILEYS_WORKER_URL` — URL HTTPS reverse proxy menuju port API worker, misalnya `https://wa-worker.ajragaming.com`
-- `BAILEYS_API_KEY` — harus sama dengan VPS
-- `BAILEYS_WEBHOOK_SECRET` — harus sama dengan VPS
+## Environment Vercel
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` — server-side only.
+- `BAILEYS_WEBHOOK_SECRET` — harus sama dengan VPS.
+
+## Cara kerja
+1. Website menulis pesan ke `public.whatsapp_message_outbox`.
+2. Worker VPS mengambil antrean langsung dari Supabase, mengirim melalui Baileys, lalu memperbarui status `pending`, `sending`, `sent`, atau `failed`.
+3. Panel admin membaca status koneksi/QR dari `public.whatsapp_worker_state`.
+4. Tombol sambungkan membuat command di `public.whatsapp_worker_commands`; worker mengambil command tersebut.
+5. Pesan masuk diteruskan ke webhook website dengan `BAILEYS_WEBHOOK_SECRET`.
 
 ## Menjalankan
 ```bash
 npm install
 npm start
 ```
+Gunakan PM2/systemd dan direktori sesi persisten. Tidak perlu Caddy/reverse proxy atau port publik untuk worker. Worker hanya perlu koneksi keluar ke Supabase dan WhatsApp.
 
-Pastikan direktori `BAILEYS_AUTH_DIR` berada pada persistent disk dan hanya dapat dibaca user worker. Buat reverse proxy HTTPS menuju `127.0.0.1:3030`; jangan expose port worker langsung ke internet. Gunakan firewall dan secret acak yang kuat. QR pairing dilakukan dari Admin → WhatsApp Auto Order. Setelah tersambung, status menjadi `WORKING`.
-
-Worker mempertahankan antrean `public.whatsapp_notification_outbox`, `public.bot_notification_log`, dan `rss.whatsapp_event_outbox`. Pesan masuk diteruskan ke endpoint webhook website menggunakan `BAILEYS_WEBHOOK_SECRET`.
-
-Catatan: Baileys adalah integrasi tidak resmi WhatsApp Web. Penggunaan dapat terkena pembatasan/putus sesi; gunakan dengan mematuhi ketentuan WhatsApp. Jangan gunakan untuk spam atau pesan massal tanpa persetujuan.
-
-
-## Catatan integrasi penting
-- Worker hanya meneruskan pesan pribadi yang berhasil dipetakan ke JID nomor telepon (`@s.whatsapp.net`). Pesan yang hanya membawa LID (`@lid`) tanpa pasangan nomor telepon dilewati dan dicatat sebagai `[INBOUND_SKIP]`; nomor tidak ditebak.
-- Respons HTTP non-2xx dari webhook dicatat sebagai `[INBOUND_FORWARD] webhook rejected message` agar kesalahan secret/deployment terlihat di log PM2.
-- QR ditampilkan di terminal VPS dan tetap tersedia melalui endpoint `/qr` untuk panel admin.
-- Endpoint worker `/status`, `/qr`, `/start`, dan `/send` semuanya memerlukan header `X-Api-Key`.
+Baileys adalah integrasi tidak resmi WhatsApp Web. Sesi dapat terputus atau terkena pembatasan; gunakan secara wajar, hanya untuk komunikasi yang diharapkan pelanggan, dan patuhi ketentuan WhatsApp.

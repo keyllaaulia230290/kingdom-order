@@ -21,14 +21,15 @@ export default function SiteFooter() {
             </Link>
             <p>{content.description}</p>
             <div className="footer-socials">
-              <a href={content.instagram} target="_blank" rel="noreferrer">INSTAGRAM <b>↗</b></a>
-              <a href={content.tiktok} target="_blank" rel="noreferrer">TIKTOK <b>↗</b></a>
+              <a href={content.instagram} target="_blank" rel="noreferrer">INSTAGRAM <b></b></a>
+              <a href={content.tiktok} target="_blank" rel="noreferrer">TIKTOK <b></b></a>
             </div>
           </div>
           <div className="footer-column"><h3>NAVIGASI</h3><a href="#layanan">Beranda & Layanan</a><a href="#keunggulan-akun">Keunggulan</a><a href="#owner">Tentang Kami</a><a href="/order-rss">Order RSS</a></div>
           <div className="footer-column"><h3>LAYANAN</h3><a href="/order-rss">RSS Otomatis</a><a href="#layanan">RSS Manual</a><a href="/pasang-bot">Bot Bank / Farm</a><a href="#keunggulan-akun">Jual Beli Akun</a></div>
-          <div className="footer-column footer-contact"><h3>KONTAK KAMI</h3><p><span>WHATSAPP CUSTOMER SERVICE</span><a href={`https://wa.me/${content.whatsapp}`} target="_blank" rel="noreferrer">+62 858-8538-5659 ↗</a></p><p><span>INSTAGRAM</span><a href={content.instagram} target="_blank" rel="noreferrer">@ajrastoree ↗</a></p><p><span>TIKTOK</span><a href={content.tiktok} target="_blank" rel="noreferrer">@ajramarketlm ↗</a></p></div>
+          <div className="footer-column footer-contact"><h3>KONTAK KAMI</h3><p><span>WHATSAPP CUSTOMER SERVICE</span><a href={`https://wa.me/${content.whatsapp}`} target="_blank" rel="noreferrer">+62 858-8538-5659 </a></p><p><span>INSTAGRAM</span><a href={content.instagram} target="_blank" rel="noreferrer">@ajrastoree </a></p><p><span>TIKTOK</span><a href={content.tiktok} target="_blank" rel="noreferrer">@ajramarketlm </a></p></div>
         </div>
+        <div className="footer-disclaimer">AjraStore is an independent seller and is not affiliated with, endorsed by, or partnered with IGG (I Got Games).</div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} AJRAGAMING. ALL RIGHTS RESERVED.</span><span>{content.footer}</span></div>
       </footer>
   );

@@ -94,7 +94,7 @@ export default function PasangBot() {
           </div>
 
           <Link href="/"  className="back-button">
-            ← HOME
+             HOME
           </Link>
         </header>
 
@@ -435,7 +435,7 @@ export default function PasangBot() {
   onClick={handleContinue}
   disabled={!selectedPackage}
 >
-  LANJUTKAN KE PEMBAYARAN →
+  LANJUTKAN KE PEMBAYARAN 
 </button>
 </section>
       </div>

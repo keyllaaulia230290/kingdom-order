@@ -115,14 +115,11 @@ export default function Home() {
 
       <section className="home-banner-shell section-shell" aria-label="Banner promosi AJRAGAMING">
         <div className="home-banner-track" style={{ transform: `translateX(-${bannerIndex * 100}%)` }}>
-          {banners.map((banner, index) => <a className={`home-banner banner-tone-${index % 3}`} href={banner.target_url || "#layanan"} key={banner.id}>
-            <Image src={banner.image_url} alt={banner.title || "Banner AJRAGAMING"} fill unoptimized sizes="(max-width: 700px) 100vw, 1160px" priority={bannerIndex === index} />
-            <span className="banner-shade" />
-            <span className="banner-copy"><small>{banner.label || "AJRAGAMING FEATURED SERVICE"}</small><strong>{banner.title}</strong><em>{banner.description || "Layanan pilihan untuk pemain Lords Mobile."}</em><b>JELAJAHI LAYANAN <i>↗</i></b></span>
-            <span className="banner-index">0{index + 1} / 0{banners.length}</span>
-          </a>)}
+          {banners.map((banner, index) => <div className="home-banner" key={banner.id} aria-label={`Banner promosi ${index + 1}`}>
+            <Image src={banner.image_url} alt="Banner promosi AJRASTORE" fill unoptimized sizes="(max-width: 700px) 100vw, 1160px" priority={bannerIndex === index} />
+          </div>)}
         </div>
-        {banners.length > 1 && <div className="home-banner-controls"><div className="banner-dots">{banners.map((item,index)=><button key={item.id} className={index===bannerIndex?"active":""} onClick={()=>setBannerIndex(index)} aria-label={`Tampilkan banner ${index+1}`} />)}</div><button className="banner-arrow" onClick={() => setBannerIndex((bannerIndex - 1 + banners.length) % banners.length)} aria-label="Banner sebelumnya">‹</button><button className="banner-arrow" onClick={() => setBannerIndex((bannerIndex + 1) % banners.length)} aria-label="Banner berikutnya">›</button></div>}
+        {banners.length > 1 && <div className="home-banner-controls"><div className="banner-dots">{banners.map((item,index)=><button key={item.id} className={index===bannerIndex?"active":""} onClick={()=>setBannerIndex(index)} aria-label={`Tampilkan banner ${index+1}`} />)}</div></div>}
       </section>
 
 
@@ -130,7 +127,7 @@ export default function Home() {
         <div className="homepage-panel popular-panel reveal-on-scroll">
           <div className="section-heading"><div><span className="section-kicker">POPULAR SERVICES</span><h2>PRODUK <em>POPULER.</em></h2></div><p>Layanan yang paling sering digunakan pelanggan AJRAGAMING.</p></div>
           <div className="popular-grid">
-            {products.filter((p) => p.popular).map((product) => <a className="popular-card reveal-item" href={product.slug === "rss-otomatis-24-jam" ? "/order-rss" : "/pasang-bot"} key={product.slug}><div className="popular-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><b>LIHAT LAYANAN ↗</b></div></a>)}
+            {products.filter((p) => p.popular).map((product) => <a className="popular-card reveal-item" href={product.slug === "rss-otomatis-24-jam" ? "/order-rss" : "/pasang-bot"} key={product.slug}><div className="popular-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><b>LIHAT LAYANAN </b></div></a>)}
           </div>
         </div>
         <div className="homepage-panel catalog-panel reveal-on-scroll">
@@ -143,13 +140,13 @@ export default function Home() {
         <div className="stock-art">
           <Image src="/art-stock.jpg" alt="Artwork Lords Mobile" fill sizes="(max-width: 700px) 90vw, 50vw" />
           <div className="stock-art-shade" />
-          <span className="stock-stamp">AJRAGAMING<br />COMMUNITY</span>
+          <span className="stock-stamp">ACCOUNT MARKETPLACE</span>
         </div>
         <div className="stock-copy">
-          <span className="section-kicker">COMMUNITY UPDATE</span>
-          <h2>{siteContent.heroTitle}<br /><em>LORDS MOBILE.</em></h2>
-          <p>{siteContent.heroSubtitle} {siteContent.description} Ikuti channel resmi AJRAGAMING untuk melihat informasi stok akun dan penawaran yang tersedia.</p>
-          <a className="primary-cta" href="https://whatsapp.com/channel/0029Vb6L7sZFy72JnilqWA1a" target="_blank" rel="noreferrer">LIHAT STOK AKUN <span></span></a>
+          <span className="section-kicker">JUAL BELI AKUN LORDS MOBILE</span>
+          <h2>JUAL BELI AKUN<br /><em>LORDS MOBILE.</em></h2>
+          <p>{siteContent.heroSubtitle} {siteContent.description} Temukan akun Lords Mobile yang tersedia, lihat detail dan galeri foto, lalu hubungi admin untuk menanyakan ketersediaan.</p>
+          <Link className="primary-cta" href="/account">LIHAT STOK AKUN</Link>
         </div>
       </section>
 
@@ -164,7 +161,7 @@ export default function Home() {
           <article className="account-benefit-card reveal-item"><span className="benefit-icon" aria-hidden="true">◇</span><div><h3>Proses Lebih Aman</h3><p>Alur transaksi dilakukan dengan konfirmasi dan panduan admin pada setiap tahap penting.</p></div></article>
           <article className="account-benefit-card reveal-item"><span className="benefit-icon" aria-hidden="true">◉</span><div><h3>Dukungan Admin</h3><p>Tim AJRAGAMING siap membantu pertanyaan seputar informasi akun dan proses transaksi.</p></div></article>
         </div>
-        <div className="account-benefit-note"><span>AJRAGAMING ACCOUNT SERVICE</span><p>Periksa detail listing dan ketentuan transaksi sebelum melakukan pembayaran. Ketersediaan akun mengikuti stok yang ditampilkan.</p><a href="https://wa.me/6285885385659?text=Halo%20AJRAGAMING%2C%20saya%20ingin%20bertanya%20tentang%20jual%20beli%20akun." target="_blank" rel="noreferrer">TANYA ADMIN <b>↗</b></a></div>
+        <div className="account-benefit-note"><span>AJRAGAMING ACCOUNT SERVICE</span><p>Periksa detail listing dan ketentuan transaksi sebelum melakukan pembayaran. Ketersediaan akun mengikuti stok yang ditampilkan.</p><a href="https://wa.me/6285885385659?text=Halo%20AJRAGAMING%2C%20saya%20ingin%20bertanya%20tentang%20jual%20beli%20akun." target="_blank" rel="noreferrer">TANYA ADMIN <b></b></a></div>
       </section>
 
       <section className="owner-section section-shell reveal-on-scroll" id="owner">
@@ -218,7 +215,7 @@ export default function Home() {
         <span className="cs-online"><i /> LIVE SUPPORT</span>
       </a>
     
-      {showPromotion && promotion && <div className="promotion-overlay" role="dialog" aria-modal="true" aria-label="Promosi AJRAGAMING" onClick={() => setShowPromotion(false)}><div className="promotion-modal" onClick={(event) => event.stopPropagation()}><button className="promotion-close" onClick={() => setShowPromotion(false)} aria-label="Tutup promosi">×</button><div className="promotion-art"><Image src={promotion.image_url} alt={promotion.title || "Promosi AJRAGAMING"} fill unoptimized sizes="(max-width: 700px) 90vw, 560px" /></div><a className="promotion-cta" href="https://ajragaming.com/" onClick={() => setShowPromotion(false)}>JELAJAHI SEKARANG <b>↗</b></a></div></div>}
+      {showPromotion && promotion && <div className="promotion-overlay" role="dialog" aria-modal="true" aria-label="Promosi AJRAGAMING" onClick={() => setShowPromotion(false)}><div className="promotion-modal" onClick={(event) => event.stopPropagation()}><button className="promotion-close" onClick={() => setShowPromotion(false)} aria-label="Tutup promosi">×</button><div className="promotion-art"><Image src={promotion.image_url} alt={promotion.title || "Promosi AJRAGAMING"} fill unoptimized sizes="(max-width: 700px) 90vw, 560px" /></div><a className="promotion-cta" href="https://ajragaming.com/" onClick={() => setShowPromotion(false)}>JELAJAHI SEKARANG <b></b></a></div></div>}
 </main>
   );
 }

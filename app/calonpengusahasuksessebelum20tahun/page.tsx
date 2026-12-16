@@ -158,7 +158,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="admin-page">
+    <main className="admin-page"><a href="/calonpengusahasuksessebelum20tahun/accounts" className="admin-card" style={{display:"inline-block",margin:"12px"}}>ACCOUNT MARKETPLACE</a>
       <div className="admin-container">
         {/* HEADER */}
         <header className="admin-header">
@@ -171,7 +171,7 @@ export default function AdminPage() {
           </div>
 
           <Link href="/"  className="admin-back">
-            ← HOME
+             HOME
           </Link>
         </header>
 

@@ -3,12 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
-  ArrowLeft,
   CheckCircle2,
   CircleAlert,
   Clock3,
   RefreshCw,
-  Send,
   ShieldCheck,
   Wifi,
   WifiOff,
@@ -21,10 +19,11 @@ type Conversation = {
   is_human_handoff: boolean;
   last_message_at: string | null;
 };
+type Outbox = { id: string; recipient: string; message: string; status: string; attempt_count: number; last_error: string | null; created_at: string };
 type Session = {
   status: string;
   session?: { me?: { id?: string } | null };
-  qr?: { data?: string; mimetype?: string } | null;
+  qr?: string | null;
 };
 
 const statusLabel: Record<string, string> = {
@@ -38,6 +37,7 @@ const statusLabel: Record<string, string> = {
 
 export default function WhatsAppAdminPage() {
   const [rows, setRows] = useState<Conversation[]>([]);
+  const [outbox, setOutbox] = useState<Outbox[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
@@ -46,6 +46,9 @@ export default function WhatsAppAdminPage() {
   const [qr, setQr] = useState("");
   const [starting, setStarting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [sendTo, setSendTo] = useState("");
+  const [sendMessage, setSendMessage] = useState("");
+  const [sending, setSending] = useState(false);
 
   const load = useCallback(async () => {
     const r = await fetch("/api/admin/whatsapp/conversations", {
@@ -54,6 +57,13 @@ export default function WhatsAppAdminPage() {
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || "Gagal memuat percakapan.");
     setRows(Array.isArray(j.data) ? j.data : []);
+  }, []);
+
+  const loadOutbox = useCallback(async () => {
+    const r = await fetch("/api/admin/whatsapp/outbox", { cache: "no-store" });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Gagal memuat antrean pesan.");
+    setOutbox(Array.isArray(j.data) ? j.data : []);
   }, []);
 
   const loadSession = useCallback(async () => {
@@ -68,20 +78,25 @@ export default function WhatsAppAdminPage() {
   const refresh = useCallback(async () => {
     setError("");
     try {
-      await Promise.all([load(), loadSession()]);
+      await Promise.all([load(), loadSession(), loadOutbox()]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memperbarui data.");
     } finally {
       setLoading(false);
     }
-  }, [load, loadSession]);
+  }, [load, loadSession, loadOutbox]);
 
   useEffect(() => {
-    void refresh();
+    const initialRefresh = window.setTimeout(() => {
+      void refresh();
+    }, 0);
     const timer = window.setInterval(() => {
       void loadSession().catch(() => undefined);
     }, 5000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(initialRefresh);
+      window.clearInterval(timer);
+    };
   }, [refresh, loadSession]);
 
   async function startSession() {
@@ -127,6 +142,26 @@ export default function WhatsAppAdminPage() {
     }
   }
 
+  async function sendManualMessage(event: React.FormEvent) {
+    event.preventDefault(); setSending(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/whatsapp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: sendTo, message: sendMessage }) });
+      const result = await response.json(); if (!response.ok) throw new Error(result.error || "Gagal mengantrekan pesan.");
+      setSendMessage(""); setNotice(result.message || "Pesan masuk antrean WhatsApp.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Gagal mengirim pesan."); }
+    finally { setSending(false); }
+  }
+
+  async function retryMessage(id: string) {
+    setBusy(id); setError(""); setNotice("");
+    try {
+      const r = await fetch("/api/admin/whatsapp/outbox", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || "Gagal mengulang pesan.");
+      await loadOutbox(); setNotice("Pesan dimasukkan kembali ke antrean.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Gagal mengulang pesan."); }
+    finally { setBusy(""); }
+  }
+
   const connected = waStatus === "WORKING";
   return (
     <main className="admin-page wa-admin">
@@ -141,7 +176,7 @@ export default function WhatsAppAdminPage() {
             </p>
           </div>
           <a className="admin-back" href="/calonpengusahasuksessebelum20tahun">
-            <ArrowLeft size={16} aria-hidden="true" /> Kembali
+            Kembali
           </a>
         </header>
 
@@ -211,7 +246,7 @@ export default function WhatsAppAdminPage() {
             {qr ? (
               <>
                 <img src={qr} alt="QR Code untuk menautkan WhatsApp" />
-                <p>Buka WhatsApp → Perangkat tertaut → Tautkan perangkat.</p>
+                <p>Buka WhatsApp, pilih Perangkat tertaut, lalu Tautkan perangkat.</p>
               </>
             ) : (
               <div
@@ -229,6 +264,20 @@ export default function WhatsAppAdminPage() {
               </div>
             )}
           </div>
+        </section>
+
+        <section className="wa-conversations wa-manual-send">
+          <div className="wa-table-heading"><div><h2>Kirim pesan dari admin</h2><p>Pesan masuk antrean Supabase dan dikirim otomatis oleh worker. Tidak memanggil endpoint kirim publik.</p></div></div>
+          <form onSubmit={sendManualMessage} className="wa-manual-form">
+            <label>Nomor WhatsApp<input required value={sendTo} onChange={e=>setSendTo(e.target.value)} placeholder="08xxxxxxxxxx" /></label>
+            <label>Isi pesan<textarea required maxLength={4000} rows={4} value={sendMessage} onChange={e=>setSendMessage(e.target.value)} placeholder="Tulis pesan untuk pelanggan..." /></label>
+            <button className="wa-button wa-button-primary" disabled={sending || !sendTo.trim() || !sendMessage.trim()}>{sending ? "Memasukkan antrean..." : "Masukkan ke antrean pengiriman"}</button>
+          </form>
+        </section>
+
+        <section className="wa-conversations">
+          <div className="wa-table-heading"><div><h2>Antrean pengiriman pesan</h2><p>Pesan otomatis dan manual, termasuk riwayat status dan percobaan ulang.</p></div><span className="wa-count">{outbox.length} pesan terbaru</span></div>
+          <div className="wa-table-wrap"><table className="customer-table"><thead><tr><th>PENERIMA</th><th>PESAN</th><th>STATUS</th><th>PERCOBAAN</th><th>AKSI</th></tr></thead><tbody>{outbox.map(row=><tr key={row.id}><td>{row.recipient}</td><td>{row.message.slice(0,100)}{row.message.length>100?'…':''}{row.last_error&&<small className="wa-date">{row.last_error}</small>}</td><td>{row.status.toUpperCase()}</td><td>{row.attempt_count}</td><td>{row.status==='failed'?<button className="wa-button wa-button-small" disabled={busy===row.id} onClick={()=>void retryMessage(row.id)}>Coba lagi</button>:'—'}</td></tr>)}</tbody></table>{!outbox.length&&<div className="wa-empty">Belum ada pesan di antrean.</div>}</div>
         </section>
 
         <section className="wa-conversations">
@@ -303,6 +352,9 @@ export default function WhatsAppAdminPage() {
         .wa-admin {
           color: #e8eef8;
         }
+        .wa-manual-form { display:grid; gap:12px; max-width:720px; }
+        .wa-manual-form label { display:grid; gap:6px; color:#aebed3; font-size:13px; }
+        .wa-manual-form input,.wa-manual-form textarea { width:100%; padding:11px 12px; border:1px solid #33445c; border-radius:8px; background:#0b1422; color:#f3f6fb; }
         .wa-alert {
           display: flex;
           align-items: center;

@@ -245,7 +245,7 @@ export default function Pembayaran() {
           </div>
 
           <a href="/pasang-bot" className="payment-back">
-            ← KEMBALI
+             KEMBALI
           </a>
         </header>
 

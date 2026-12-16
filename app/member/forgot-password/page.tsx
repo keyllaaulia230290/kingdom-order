@@ -29,14 +29,14 @@ export default function ForgotPasswordPage() {
   }
 
   return <main className="member-auth-shell"><section className="member-auth-card">
-    <Link href="/member/login" className="member-back">← Kembali ke Login</Link>
+    <Link href="/member/login" className="member-back"> Kembali ke Login</Link>
     <div className="member-orb">✉</div><p className="member-eyebrow">AJRAGAMING MEMBER CLUB</p>
     <h1>Lupa Password?</h1>
     <p className="member-muted">Masukkan email akunmu. Kami akan mengirim tautan untuk membuat password baru.</p>
     <form className="member-form" onSubmit={submit}>
       <label>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="nama@email.com" /></label>
       {message && <div className={success ? "member-auth-success" : "member-alert"}>{message}</div>}
-      <button className="member-primary" disabled={busy}>{busy ? "Mengirim..." : "Kirim Link Reset →"}</button>
+      <button className="member-primary" disabled={busy}>{busy ? "Mengirim..." : "Kirim Link Reset "}</button>
     </form>
     <p className="member-switch"><Link href="/member/login">Kembali ke Login</Link></p>
   </section></main>;

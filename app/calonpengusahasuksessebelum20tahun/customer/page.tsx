@@ -189,7 +189,7 @@ export default function CustomerPage() {
           </div>
 
           <a href="/calonpengusahasuksessebelum20tahun" className="admin-back">
-            ← ADMIN
+             ADMIN
           </a>
         </header>
 

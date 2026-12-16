@@ -18,9 +18,10 @@ export default function SiteHeader() {
       </Link>
       <nav className="site-global-nav" aria-label="Navigasi utama">
         <Link href="/#layanan">Layanan</Link>
+        <Link href="/account">Account</Link>
         <Link href="/#owner">Tentang Kami</Link>
         <Link href="/giveaway">Giveaway</Link>
-        <Link className="site-global-cta" href="/order-rss">ORDER RSS <span>↗</span></Link>
+        <Link className="site-global-cta" href="/order-rss">ORDER RSS <span></span></Link>
       </nav>
     </header>
   );

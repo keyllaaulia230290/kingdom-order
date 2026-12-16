@@ -510,7 +510,7 @@ export default function Home() {
 
         {currentRange && (
           <div className="range-info">
-            Kingdom {kingdom} → <strong>{currentRange}</strong>
+            Kingdom {kingdom}  <strong>{currentRange}</strong>
           </div>
         )}
 
@@ -841,7 +841,7 @@ export default function Home() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                REDEEM SEKARANG →
+                REDEEM SEKARANG 
               </a>
 
               <button

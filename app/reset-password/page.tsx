@@ -42,17 +42,17 @@ export default function ResetPasswordPage() {
   }
 
   return <main className="member-auth-shell"><section className="member-auth-card">
-    <Link href="/member/login" className="member-back">← AJRAGAMING</Link>
+    <Link href="/member/login" className="member-back"> AJRAGAMING</Link>
     <div className="member-orb">◆</div><p className="member-eyebrow">AJRAGAMING MEMBER CLUB</p>
     <h1>Atur Ulang Password</h1>
     <p className="member-muted">Buat password baru untuk akun AJRAGAMING kamu.</p>
-    {saved ? <><div className="member-auth-success">{message}</div><Link className="member-primary member-auth-button" href="/member/login">Login dengan Password Baru →</Link></> :
+    {saved ? <><div className="member-auth-success">{message}</div><Link className="member-primary member-auth-button" href="/member/login">Login dengan Password Baru </Link></> :
       <form className="member-form" onSubmit={submit}>
         <label>Password baru<input required type="password" minLength={8} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Minimal 8 karakter" /></label>
         <label>Konfirmasi password<input required type="password" minLength={8} autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Ulangi password baru" /></label>
         <p className="member-auth-hint">Gunakan minimal 8 karakter. Pastikan kedua kolom password sama.</p>
         {message && <div className="member-alert">{message}</div>}
-        <button className="member-primary" disabled={busy || !ready}>{busy ? "Menyimpan..." : !ready ? "Menunggu link reset..." : "Simpan Password →"}</button>
+        <button className="member-primary" disabled={busy || !ready}>{busy ? "Menyimpan..." : !ready ? "Menunggu link reset..." : "Simpan Password "}</button>
       </form>}
     <p className="member-switch"><Link href="/member/login">Kembali ke Login</Link></p>
   </section></main>;
