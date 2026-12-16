@@ -10522,3 +10522,9 @@ svg[class*="lucide-arrow"],svg[class*="lucide-chevron"],svg[class*="lucide-move-
   .site-global-nav .site-global-cta{margin-top:5px;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){.site-global-menu-button span{transition:none}}
+
+/* Telegram post is attached to each account listing detail, not managed as a separate catalog. */
+.account-telegram-post{margin:24px 0;padding:18px;border:1px solid #d9e5ee;border-radius:16px;background:#f8fbff;min-width:0;}
+.account-telegram-post h2{font-size:18px;color:#183653;margin:0 0 14px;}
+.account-telegram-post .tg-embed-card{box-shadow:none;padding:0;border:0;background:transparent;}
+.account-telegram-post .tg-embed-host{min-width:0;}

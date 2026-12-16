@@ -158,7 +158,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="admin-page"><div style={{display:"flex",gap:10,flexWrap:"wrap",margin:"12px"}}><a href="/calonpengusahasuksessebelum20tahun/accounts" className="admin-card">ACCOUNT MARKETPLACE</a><a href="/calonpengusahasuksessebelum20tahun/telegram-products" className="admin-card">TELEGRAM PRODUCT EMBED</a></div>
+    <main className="admin-page"><div style={{display:"flex",gap:10,flexWrap:"wrap",margin:"12px"}}><a href="/calonpengusahasuksessebelum20tahun/accounts" className="admin-card">ACCOUNT MARKETPLACE</a></div>
       <div className="admin-container">
         {/* HEADER */}
         <header className="admin-header">
