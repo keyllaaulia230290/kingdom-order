@@ -7,6 +7,8 @@ import { submitPaidTransactionToJualanRss } from "@/lib/jualanrss";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const PLATINUM_MIN_BALANCE = 250_000;
+const PLATINUM_DISCOUNT_PERCENT = 15;
 
 const schema = z.object({
   termsAccepted: z.literal(true),
@@ -141,9 +143,12 @@ export async function POST(request: Request) {
     // 2. Hitung subtotal.
     const subtotal = priced.reduce((sum, item) => sum + item.price, 0);
 
-    const { data: memberDiscountSetting } = await db.schema("rss").from("site_settings").select("setting_value").eq("setting_key", "member_discount_percent").maybeSingle();
-    const memberDiscountPercent = Number(memberDiscountSetting?.setting_value ?? 10);
-    const memberDiscount = memberId ? Math.round(subtotal * memberDiscountPercent / 100) : 0;
+    const { data: memberWallet, error: memberWalletError } = await db.schema("rss").from("member_wallets").select("balance").eq("user_id", memberId).maybeSingle();
+    if (memberWalletError) throw memberWalletError;
+    const memberBalance = Number(memberWallet?.balance || 0);
+    const isPlatinum = memberBalance >= PLATINUM_MIN_BALANCE;
+    const memberDiscount = isPlatinum ? Math.round(subtotal * PLATINUM_DISCOUNT_PERCENT / 100) : 0;
+    let promoDiscount = 0;
     let discount = memberDiscount;
     let normalizedPromo: string | null = null;
     let promoId: string | null = null;
@@ -191,13 +196,14 @@ export async function POST(request: Request) {
         );
       }
 
-      let promoDiscount =
+      promoDiscount =
         promo.discount_type === "percent"
           ? Math.round((subtotal * Number(promo.discount_value)) / 100)
           : Number(promo.discount_value);
       if (promo.max_discount !== null)
         promoDiscount = Math.min(promoDiscount, Number(promo.max_discount));
-      discount = Math.min(subtotal, Math.max(0, discount + promoDiscount));
+      promoDiscount = Math.max(0, Math.min(Math.max(0, subtotal - memberDiscount), promoDiscount));
+      discount = memberDiscount + promoDiscount;
 
       normalizedPromo = promoCode;
       promoId = promo.id;
@@ -413,6 +419,7 @@ export async function POST(request: Request) {
         total,
         promoCode: normalizedPromo,
         memberDiscount,
+        promoDiscount,
         paymentStatus: "paid",
         paymentReady: true,
         paymentMethod: "jrapay",
@@ -495,6 +502,7 @@ export async function POST(request: Request) {
       total,
       promoCode: normalizedPromo,
       memberDiscount,
+      promoDiscount,
       paymentStatus: "waiting_payment",
       paymentMethod: "qris",
       paymentReady: true,

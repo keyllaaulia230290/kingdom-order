@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
-const prices: Record<string, number> = { "1 Bulan": 25000, "3 Bulan": 75000, "6 Bulan": 135000, "1 Tahun": 200000, Permanent: 400000 };
+const prices: Record<string, number> = { "1 Bulan": 25000, "3 Bulan": 75000, "6 Bulan": 130000, "1 Tahun": 200000, Permanent: 400000 };
 const schema = z.object({ packageName: z.string().min(1).max(30), promo: z.string().trim().max(40).optional().default("") });
 export async function POST(request: Request) {
   try {

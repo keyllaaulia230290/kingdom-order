@@ -16,8 +16,7 @@ export async function POST(request: Request) {
     if (!parsed.success) return NextResponse.json({ error: "Minimal deposit Rp20.000." }, { status: 400 });
     const db = getSupabaseAdmin();
     const amount = parsed.data.amount;
-    const { data: cashbackSetting } = await db.schema("rss").from("site_settings").select("setting_value").eq("setting_key", "deposit_cashback_percent").maybeSingle();
-    const cashbackPercent = Number(cashbackSetting?.setting_value ?? 10);
+    const cashbackPercent = 10;
     const cashback = Math.floor(amount * cashbackPercent / 100);
     const { data: deposit, error } = await db.schema("rss").from("wallet_deposits").insert({ user_id: user.id, amount, cashback }).select("id").single();
     if (error) throw error;

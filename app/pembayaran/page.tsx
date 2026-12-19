@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 const packages = {
   "1 Bulan": 25000,
   "3 Bulan": 75000,
-  "6 Bulan": 135000,
+  "6 Bulan": 130000,
   "1 Tahun": 200000,
   Permanent: 400000,
 };

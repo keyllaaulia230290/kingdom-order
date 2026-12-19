@@ -4,7 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { catalogProducts } from "@/lib/catalog";
-import { supabase } from "@/lib/supabase";
+import FlashSale from "@/app/flash-sale";
+import LatestAccounts from "@/app/account/latest-accounts";
 
 
 
@@ -17,14 +18,12 @@ const defaultArtwork: Record<string, string> = {
   "gb-kills-manual": "/products/game-art-2-4.webp",
   "bot-war": "/products/game-art-2-2.webp",
 };
-const legacyArtwork = ["/art-order.jpg", "/art-bot.jpg", "/art-check.jpg", "/art-hero.jpg", "/art-stock.jpg"];
+const legacyArtwork = ["/art-order.jpg", "/art-bot.jpg", "/art-check.jpg", "/art-hero.jpg", "/art-stock.jpg", "/optimized/art-order.webp", "/optimized/art-bot.webp", "/optimized/art-check.webp"];
 
 export default function Home() {
-  const [chatText, setChatText] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
   const defaultBanners = [
-    { id: "default-rss", title: "RSS SERVICE", image_url: "/art-order.jpg", target_url: "https://ajragaming.com/", description: "Kebutuhan resource Lords Mobile, lebih praktis bersama AJRAGAMING.", label: "RESOURCE DELIVERY" },
-    { id: "default-bot", title: "BOT SERVICE", image_url: "/art-bot.jpg", target_url: "/pasang-bot", description: "Dukungan bot untuk membantu aktivitas kerajaan dan guild.", label: "SMART GAME SUPPORT" },
+    { id: "default-rss", title: "RSS SERVICE", image_url: "/optimized/art-order.webp", target_url: "https://ajragaming.com/", description: "Kebutuhan resource Lords Mobile, lebih praktis bersama AJRAGAMING.", label: "RESOURCE DELIVERY" },
+    { id: "default-bot", title: "BOT SERVICE", image_url: "/optimized/art-bot.webp", target_url: "/pasang-bot", description: "Dukungan bot untuk membantu aktivitas kerajaan dan guild.", label: "SMART GAME SUPPORT" },
     { id: "default-gaming", title: "GAMING SERVICE", image_url: "/art-stock.jpg", target_url: "#keunggulan-akun", description: "Temukan layanan dan dukungan untuk perjalanan gaming-mu.", label: "BUILT FOR PLAYERS" },
   ];
   const [banners, setBanners] = useState<{ id: string; title: string; image_url: string; target_url: string | null; description?: string; label?: string }[]>(defaultBanners);
@@ -32,23 +31,19 @@ export default function Home() {
   const [promotion, setPromotion] = useState<{ image_url: string; target_url: string | null; title: string } | null>(null);
   const [showPromotion, setShowPromotion] = useState(false);
   const [products, setProducts] = useState(catalogProducts);
-  const [siteContent, setSiteContent] = useState({ heroTitle: "AJRAGAMING", heroSubtitle: "Layanan Lords Mobile dalam satu ekosistem.", ownerImage: "/owner-ajra.jpg", csImage: "/art-cs.jpg", description: "Solusi kebutuhan Lords Mobile dalam satu tempat.", supportWhatsApp: "6285885385659" });
+  const [siteContent, setSiteContent] = useState({ heroTitle: "AJRAGAMING", heroSubtitle: "Layanan Lords Mobile dalam satu ekosistem.", ownerImage: "/optimized/owner-ajra.webp", csImage: "/art-cs.jpg", description: "Solusi kebutuhan Lords Mobile dalam satu tempat.", supportWhatsApp: "6285885385659" });
 
   useEffect(() => {
     let active = true;
     async function loadHomepageContent() {
-      const settingsPromise = fetch("/api/public-settings", { cache: "no-store" }).then(r=>r.json()).catch(()=>({}));
-      const [bannerResult, promoResult, productResult, settings] = await Promise.all([
-        supabase.from("site_banners").select("id,title,image_url,target_url").eq("is_active", true).order("sort_order", { ascending: true }),
-        supabase.from("site_promotions").select("title,image_url,target_url").eq("is_active", true).eq("show_on_first_visit", true).limit(1).maybeSingle(),
-        supabase.from("product_catalog").select("slug,name,category,description,image_url,price_label,is_active,is_coming_soon,sort_order,checkout_type").eq("is_active", true).order("sort_order", { ascending: true }),
-        settingsPromise,
-      ]);
+      const response = await fetch("/api/homepage", { next: { revalidate: 60 } }).catch(() => null);
+      const data = response?.ok ? await response.json().catch(() => ({})) : {};
       if (!active) return;
-      setSiteContent({ heroTitle: settings.site_hero_title || "AJRAGAMING", heroSubtitle: settings.site_hero_subtitle || "Layanan Lords Mobile dalam satu ekosistem.", ownerImage: settings.site_owner_image_url || "/owner-ajra.jpg", csImage: settings.site_cs_image_url || "/art-cs.jpg", description: settings.site_description || "Solusi kebutuhan Lords Mobile dalam satu tempat.", supportWhatsApp: String(settings.support_whatsapp || "6285885385659").replace(/\D/g, "") });
-      if (!bannerResult.error && bannerResult.data?.length) {
+      const settings = data.settings || {};
+      setSiteContent({ heroTitle: settings.site_hero_title || "AJRAGAMING", heroSubtitle: settings.site_hero_subtitle || "Layanan Lords Mobile dalam satu ekosistem.", ownerImage: settings.site_owner_image_url === "/owner-ajra.jpg" ? "/optimized/owner-ajra.webp" : (settings.site_owner_image_url || "/optimized/owner-ajra.webp"), csImage: settings.site_cs_image_url || "/art-cs.jpg", description: settings.site_description || "Solusi kebutuhan Lords Mobile dalam satu tempat.", supportWhatsApp: String(settings.support_whatsapp || "6285885385659").replace(/\D/g, "") });
+      if (data.banners?.length) {
         setBannerIndex(0);
-        setBanners(bannerResult.data.map((item, index) => ({
+        setBanners(data.banners.map((item: {id:string;title:string;image_url:string;target_url:string|null}, index:number) => ({
           ...item,
           description: [
             "Kebutuhan resource Lords Mobile, lebih praktis bersama AJRAGAMING.",
@@ -58,18 +53,18 @@ export default function Home() {
           label: ["RESOURCE DELIVERY", "SMART GAME SUPPORT", "BUILT FOR PLAYERS"][index % 3],
         })));
       }
-      if (!productResult.error && productResult.data?.length) setProducts(productResult.data.filter((p) => !["rss-manual", "gems-gift-items", "bot-tracker", "jasa-grim-reaper"].includes(p.slug)).map((p) => ({ slug: p.slug, name: p.name, category: p.category, description: p.description, image: p.image_url && !legacyArtwork.includes(p.image_url) ? p.image_url : (defaultArtwork[p.slug] || p.image_url || "/art-order.jpg"), priceLabel: p.price_label || "Hubungi admin", popular: ["rss-otomatis-24-jam", "bot-bank-farm"].includes(p.slug), comingSoon: p.is_coming_soon, checkoutType: p.checkout_type || undefined })));
+      if (data.products?.length) setProducts(data.products.filter((p: {slug:string}) => !["rss-manual", "gems-gift-items", "bot-tracker", "jasa-grim-reaper"].includes(p.slug)).map((p: {slug:string;name:string;category:string;description:string;image_url:string;price_label:string;is_coming_soon:boolean;checkout_type:string|null}) => ({ slug: p.slug, name: p.name, category: p.category, description: p.description, image: p.image_url && !legacyArtwork.includes(p.image_url) ? p.image_url : (defaultArtwork[p.slug] || p.image_url || "/art-order.jpg"), priceLabel: p.price_label || "Hubungi admin", popular: ["rss-otomatis-24-jam", "bot-bank-farm"].includes(p.slug), comingSoon: p.is_coming_soon, checkoutType: p.checkout_type || undefined })));
       const hasSeenPromo = sessionStorage.getItem("ajra-promo-seen") === "1";
       if (!hasSeenPromo) {
-        const promo = !promoResult.error && promoResult.data
-          ? promoResult.data
-          : { title: "WELCOME TO AJRAGAMING", image_url: "/art-check.jpg", target_url: "https://ajragaming.com/" };
+        const promo = data.promotion
+          ? { ...data.promotion, image_url: data.promotion.image_url === "/art-check.jpg" ? "/optimized/art-check.webp" : data.promotion.image_url }
+          : { title: "WELCOME TO AJRAGAMING", image_url: "/optimized/art-check.webp", target_url: "https://ajragaming.com/" };
         setPromotion(promo);
         window.setTimeout(() => setShowPromotion(true), 1100);
         sessionStorage.setItem("ajra-promo-seen", "1");
       }
     }
-    loadHomepageContent();
+    void loadHomepageContent().catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -78,13 +73,6 @@ export default function Home() {
     const id = window.setInterval(() => setBannerIndex((index) => (index + 1) % banners.length), 5000);
     return () => window.clearInterval(id);
   }, [banners.length]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setChatText((value) => (value + 1) % 3);
-    }, 2600);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>(".reveal-on-scroll, .reveal-item");
@@ -116,11 +104,13 @@ export default function Home() {
       <section className="home-banner-shell section-shell" aria-label="Banner promosi AJRAGAMING">
         <div className="home-banner-track" style={{ transform: `translateX(-${bannerIndex * 100}%)` }}>
           {banners.map((banner, index) => <div className="home-banner" key={banner.id} aria-label={`Banner promosi ${index + 1}`}>
-            <Image src={banner.image_url} alt="Banner promosi AJRASTORE" fill unoptimized sizes="(max-width: 700px) 100vw, 1160px" priority={bannerIndex === index} />
+            <Image src={banner.image_url === "/art-order.jpg" ? "/optimized/art-order.webp" : banner.image_url === "/art-bot.jpg" ? "/optimized/art-bot.webp" : banner.image_url} alt="Banner promosi AJRASTORE" fill unoptimized sizes="(max-width: 700px) 100vw, 1160px" priority={bannerIndex === index} />
           </div>)}
         </div>
         {banners.length > 1 && <div className="home-banner-controls"><div className="banner-dots">{banners.map((item,index)=><button key={item.id} className={index===bannerIndex?"active":""} onClick={()=>setBannerIndex(index)} aria-label={`Tampilkan banner ${index+1}`} />)}</div></div>}
       </section>
+
+      <FlashSale />
 
 
       <section className="service-section section-shell reveal-on-scroll" id="layanan">
@@ -128,6 +118,7 @@ export default function Home() {
           <div className="section-heading"><div><span className="section-kicker">POPULAR SERVICES</span><h2>PRODUK <em>POPULER.</em></h2></div><p>Layanan yang paling sering digunakan pelanggan AJRAGAMING.</p></div>
           <div className="popular-grid">
             {products.filter((p) => p.popular).map((product) => <a className="popular-card reveal-item" href={product.slug === "rss-otomatis-24-jam" ? "/order-rss" : "/pasang-bot"} key={product.slug}><div className="popular-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><b>LIHAT LAYANAN </b></div></a>)}
+            <a className="popular-card reveal-item" href="https://topup.ajragaming.com" target="_blank" rel="noreferrer"><div className="popular-image"><Image src="/products/game-art-4-1.webp" alt="Ilustrasi top up game" fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>TOP UP</span><h3>TOP UP ALL GAME</h3><p>Top up game favoritmu dengan proses praktis.</p><b>BUKA TOP UP </b></div></a>
           </div>
         </div>
         <div className="homepage-panel catalog-panel reveal-on-scroll">
@@ -163,6 +154,8 @@ export default function Home() {
         </div>
         <div className="account-benefit-note"><span>AJRAGAMING ACCOUNT SERVICE</span><p>Periksa detail listing dan ketentuan transaksi sebelum melakukan pembayaran. Ketersediaan akun mengikuti stok yang ditampilkan.</p><a href="https://wa.me/6285885385659?text=Halo%20AJRAGAMING%2C%20saya%20ingin%20bertanya%20tentang%20jual%20beli%20akun." target="_blank" rel="noreferrer">TANYA ADMIN <b></b></a></div>
       </section>
+
+      <LatestAccounts />
 
       <section className="owner-section section-shell reveal-on-scroll" id="owner">
         <div className="owner-photo-wrap">
@@ -209,7 +202,7 @@ export default function Home() {
 
 
       <a className="floating-cs" href={`https://wa.me/${siteContent.supportWhatsApp}?text=${encodeURIComponent("Halo AJRAGAMING, saya butuh bantuan.")}`} target="_blank" rel="noreferrer" aria-label="Chat customer service AJRAGAMING">
-        <span className="cs-bubble">{chatMessages[chatText]}</span>
+        <span className="cs-bubble">{chatMessages[1]}</span>
         <span className="cs-glow" />
         <Image src={siteContent.csImage} alt="Maskot customer service AJRAGAMING dengan headset" width={190} height={190} />
         <span className="cs-online"><i /> LIVE SUPPORT</span>

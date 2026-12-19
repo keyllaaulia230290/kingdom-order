@@ -52,7 +52,7 @@ export default function PasangBot() {
     );
   }
 
-  const packagePrices: Record<string, number> = { "1 Bulan": 25000, "3 Bulan": 75000, "6 Bulan": 135000, "1 Tahun": 200000, Permanent: 400000 };
+  const packagePrices: Record<string, number> = { "1 Bulan": 25000, "3 Bulan": 75000, "6 Bulan": 130000, "1 Tahun": 200000, Permanent: 400000 };
   const selectedPrice = packagePrices[selectedPackage] || 0;
   const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 

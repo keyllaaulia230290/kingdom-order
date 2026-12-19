@@ -7,9 +7,9 @@ import { useEffect, useState } from "react";
 
 export default function SiteHeader() {
   const path = usePathname();
-  const [logo, setLogo] = useState("/ajra-mark.png");
+  const [logo, setLogo] = useState("/optimized/ajra-mark.webp");
   const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => { fetch("/api/public-settings", { cache: "no-store" }).then(r=>r.json()).then(v=>{ if(v.site_logo_url) setLogo(v.site_logo_url); if(v.site_favicon_url){let icon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');if(!icon){icon=document.createElement("link");icon.rel="icon";document.head.appendChild(icon);}icon.href=v.site_favicon_url;} }).catch(()=>{}); }, []);
+  useEffect(() => { fetch("/api/public-settings", { cache: "no-store" }).then(r=>r.json()).then(v=>{ if(v.site_logo_url) setLogo(v.site_logo_url === "/ajra-mark.png" ? "/optimized/ajra-mark.webp" : v.site_logo_url); if(v.site_favicon_url){let icon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');if(!icon){icon=document.createElement("link");icon.rel="icon";document.head.appendChild(icon);}icon.href=v.site_favicon_url;} }).catch(()=>{}); }, []);
   if (path.startsWith("/order-rss") || path.startsWith("/member") || path.startsWith("/track") || path.startsWith("/qolbiajra") || path.startsWith("/auth") || path.startsWith("/reset-password") || path.startsWith("/calonpengusahasuksessebelum20tahun")) return null;
   return (
     <header className="site-global-header">
@@ -32,6 +32,8 @@ export default function SiteHeader() {
         <Link onClick={() => setMenuOpen(false)} href="/account">Account</Link>
         <Link onClick={() => setMenuOpen(false)} href="/#owner">Tentang Kami</Link>
         <Link onClick={() => setMenuOpen(false)} href="/giveaway">Giveaway</Link>
+        <Link onClick={() => setMenuOpen(false)} href="/member/login">Masuk Member Portal</Link>
+        <Link onClick={() => setMenuOpen(false)} href="/member/register">Daftar Member Portal</Link>
         <Link onClick={() => setMenuOpen(false)} className="site-global-cta" href="/order-rss">ORDER RSS <span></span></Link>
       </nav>
     </header>

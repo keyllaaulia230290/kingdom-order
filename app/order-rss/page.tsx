@@ -139,6 +139,8 @@ export default function Home() {
   const [promo, setPromo] = useState("");
   const [appliedPromo, setAppliedPromo] = useState("");
   const [checkoutDiscount, setCheckoutDiscount] = useState(0);
+  const [checkoutMemberDiscount, setCheckoutMemberDiscount] = useState(0);
+  const [checkoutPromoDiscount, setCheckoutPromoDiscount] = useState(0);
   const [checkoutTotal, setCheckoutTotal] = useState<number | null>(null);
   const [checkoutSubtotal, setCheckoutSubtotal] = useState<number | null>(null);
   const [checkoutTax, setCheckoutTax] = useState<number | null>(null);
@@ -392,6 +394,8 @@ export default function Home() {
       if (!items.length) {
         const resetTimer = window.setTimeout(() => {
           setCheckoutDiscount(0);
+          setCheckoutMemberDiscount(0);
+          setCheckoutPromoDiscount(0);
           setCheckoutTotal(null);
           setCheckoutSubtotal(null);
           setCheckoutTax(null);
@@ -425,6 +429,8 @@ export default function Home() {
           throw new Error(result.error || "Gagal menghitung diskon.");
         if (!active) return;
         setCheckoutDiscount(Number(result.discount) || 0);
+        setCheckoutMemberDiscount(Number(result.memberDiscount) || 0);
+        setCheckoutPromoDiscount(Number(result.promoDiscount) || 0);
         setCheckoutSubtotal(Number(result.subtotal) || 0);
         setCheckoutTax(Number(result.tax) || 0);
         setCheckoutTotal(Number(result.total) || 0);
@@ -437,6 +443,8 @@ export default function Home() {
           error instanceof Error ? error.message : "Gagal menghitung diskon.",
         );
         setCheckoutDiscount(0);
+        setCheckoutMemberDiscount(0);
+        setCheckoutPromoDiscount(0);
         setCheckoutTotal(null);
         setCheckoutSubtotal(null);
         setCheckoutTax(null);
@@ -610,6 +618,8 @@ export default function Home() {
       const serverTotal = Number(result.total) || 0;
 
       setCheckoutDiscount(serverDiscount);
+      setCheckoutMemberDiscount(Number(result.memberDiscount) || 0);
+      setCheckoutPromoDiscount(Number(result.promoDiscount) || 0);
       setCheckoutSubtotal(Number(result.subtotal) || subtotal);
       setCheckoutTax(Number(result.tax) || tax);
       setCheckoutTotal(serverTotal);
@@ -780,12 +790,6 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="water-drops" aria-hidden="true">
-        {Array.from({ length: 36 }, (_, i) => (
-          <i key={i} style={{ "--i": i } as React.CSSProperties} />
-        ))}
-      </div>
-
       <div className="ambient-art" aria-hidden="true" />
 
       <section className="hero">
@@ -814,7 +818,7 @@ export default function Home() {
           <span className="member-promo-icon">✦</span>
           <span>
             <b>Gabung Member AJRAGAMING</b>
-            <small>Diskon RSS 10% · Cashback deposit JraPay 5%</small>
+            <small>Diskon Platinum 15% mulai saldo Rp250.000 · Cashback JraPay 10%</small>
           </span>
           <strong>Daftar Gratis </strong>
         </a>
@@ -1118,13 +1122,16 @@ export default function Home() {
               <b>{formatIDR(checkoutSubtotal ?? subtotal)}</b>
             </div>
 
-            {checkoutDiscount > 0 && (
+            {checkoutMemberDiscount > 0 && (
               <div className="summary-line text-emerald-300">
-                <span>
-                  Diskon {isMember ? "Member" : ""}
-                  {appliedPromo ? ` + ${appliedPromo}` : ""}
-                </span>
-                <b>- {formatIDR(checkoutDiscount)}</b>
+                <span>Diskon Member Platinum 15%</span>
+                <b>- {formatIDR(checkoutMemberDiscount)}</b>
+              </div>
+            )}
+            {checkoutPromoDiscount > 0 && (
+              <div className="summary-line text-emerald-300">
+                <span>Diskon promo {appliedPromo}</span>
+                <b>- {formatIDR(checkoutPromoDiscount)}</b>
               </div>
             )}
 

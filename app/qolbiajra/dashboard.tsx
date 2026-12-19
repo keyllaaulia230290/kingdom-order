@@ -26,6 +26,7 @@ import {
   Activity,
   Wallet,
   Settings,
+  TicketCheck,
 } from "lucide-react";
 
 // Dashboard rows are heterogeneous Supabase records; keep the dynamic row shape localized.
@@ -59,6 +60,7 @@ const nav = [
   { href: "/qolbiajra/payments", label: "Pembayaran", icon: CreditCard },
   { href: "/qolbiajra/customers", label: "Pelanggan", icon: Users },
   { href: "/qolbiajra/products", label: "Produk & Harga", icon: Package },
+  { href: "/qolbiajra/flash-sale", label: "Flash Sale", icon: TicketCheck },
   { href: "/qolbiajra/promos", label: "Kode Diskon", icon: TicketPercent },
   { href: "/qolbiajra/maintenance", label: "Maintenance Mode", icon: Wrench },
   { href: "/qolbiajra/worker", label: "Worker Monitor", icon: Activity },
@@ -105,7 +107,7 @@ export default function QolbiAjraDashboard({
   const [heartbeats, setHeartbeats] = useState<Row[]>([]);
   const [workerLogs, setWorkerLogs] = useState<Row[]>([]);
   const [financeTransactions, setFinanceTransactions] = useState<Row[]>([]);
-  const [generalSettings, setGeneralSettings] = useState({ store_name: "AJRAGAMING", support_whatsapp: "", max_kingdom: 2011, bot_help_max_kingdom: 2012, bot_help_monthly_price: 250000, bot_war_price_week: 10000, bot_war_price_month: 30000, bot_war_trial_duration_minutes: 60, member_enabled: true, member_registration_enabled: true, member_discount_percent: 10, deposit_cashback_percent: 10, minimum_deposit: 20000, member_popup_enabled: true, member_popup_title: "Gabung Member AJRAGAMING", member_popup_message: "Nikmati diskon RSS member dan cashback deposit JraPay.", site_logo_url: "/ajra-mark.png", site_favicon_url: "/ajra-favicon.png", site_description: "Solusi kebutuhan Lords Mobile dalam satu tempat.", site_hero_title: "AJRAGAMING", site_hero_subtitle: "Layanan Lords Mobile dalam satu ekosistem.", site_owner_image_url: "/owner-ajra.jpg", site_cs_image_url: "/art-cs.jpg", site_footer_text: "Layanan RSS, bot, jual beli akun, dan dukungan pelanggan.", site_instagram_url: "https://www.instagram.com/ajrastoree/", site_tiktok_url: "https://www.tiktok.com/@ajramarketlm/" });
+  const [generalSettings, setGeneralSettings] = useState({ store_name: "AJRAGAMING", support_whatsapp: "", max_kingdom: 2011, bot_help_max_kingdom: 2012, bot_help_monthly_price: 250000, bot_war_price_week: 10000, bot_war_price_month: 30000, bot_war_trial_duration_minutes: 60, member_enabled: true, member_registration_enabled: true, member_discount_percent: 15, deposit_cashback_percent: 10, minimum_deposit: 20000, member_popup_enabled: true, member_popup_title: "Gabung Member AJRAGAMING", member_popup_message: "Saldo JraPay Rp250.000 membuka diskon RSS Platinum 15%. Cashback deposit 10%.", site_logo_url: "/optimized/ajra-mark.webp", site_favicon_url: "/ajra-favicon.png", site_description: "Solusi kebutuhan Lords Mobile dalam satu tempat.", site_hero_title: "AJRAGAMING", site_hero_subtitle: "Layanan Lords Mobile dalam satu ekosistem.", site_owner_image_url: "/optimized/owner-ajra.webp", site_cs_image_url: "/art-cs.jpg", site_footer_text: "Layanan RSS, bot, jual beli akun, dan dukungan pelanggan.", site_instagram_url: "https://www.instagram.com/ajrastoree/", site_tiktok_url: "https://www.tiktok.com/@ajramarketlm/" });
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [mediaAssets, setMediaAssets] = useState<Row[]>([]);
   const [mediaBusy, setMediaBusy] = useState(false);
@@ -910,8 +912,8 @@ export default function QolbiAjraDashboard({
                 <p className="mt-1 text-sm text-slate-400">Atur benefit dan popup promosi member. Perubahan disimpan ke Supabase.</p>
                 {[ ["Sistem member aktif", "member_enabled"], ["Pendaftaran member dibuka", "member_registration_enabled"], ["Tampilkan popup saat kunjungan pertama", "member_popup_enabled"] ].map(([label,key]) => <label key={key} className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm"><span>{label}</span><input type="checkbox" checked={Boolean((generalSettings as Record<string, boolean | string | number | null>)[key])} onChange={e=>setGeneralSettings({...generalSettings,[key]:e.target.checked})} className="h-5 w-5 accent-cyan-400" /></label>)}
                 <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                  <label className="text-sm">Diskon RSS member (%)<input type="number" min="0" max="50" value={generalSettings.member_discount_percent} onChange={e=>setGeneralSettings({...generalSettings,member_discount_percent:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
-                  <label className="text-sm">Cashback deposit (%)<input type="number" min="0" max="30" value={generalSettings.deposit_cashback_percent} onChange={e=>setGeneralSettings({...generalSettings,deposit_cashback_percent:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
+                  <label className="text-sm">Diskon RSS Member Platinum (tetap 15%)<input type="number" value={15} readOnly aria-readonly="true" className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 opacity-70" /></label>
+                  <label className="text-sm">Cashback deposit member (tetap 10%)<input type="number" value={10} readOnly aria-readonly="true" className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 opacity-70" /></label>
                   <label className="text-sm">Minimum deposit (Rp)<input type="number" min="1000" value={generalSettings.minimum_deposit} onChange={e=>setGeneralSettings({...generalSettings,minimum_deposit:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>
                 </div>
                 <label className="mt-4 block text-sm">Judul popup<input value={generalSettings.member_popup_title} onChange={e=>setGeneralSettings({...generalSettings,member_popup_title:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3" /></label>

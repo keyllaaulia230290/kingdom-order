@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap');
 @import "tailwindcss";
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -196,12 +195,6 @@ body { background:#0754a8; color:#f6fbff; }
 .cs-bubble { background:linear-gradient(135deg,#fff,#d8f6ff);color:#07325e;border-color:#8be3ff; }
 .cs-bubble:after { background:#d8f6ff;border-color:#8be3ff; }
 .leader-avatar { border-color:#8fffe5;box-shadow:0 0 0 5px #54dffb33,0 0 34px #38c9ff88,0 14px 38px #00153cbb; }
-.water-drops { position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8; }
-.water-drops i { position:absolute;left:calc(var(--i)*2.78%);top:-35px;width:4px;height:16px;border-radius:80% 20% 70% 30%;transform:rotate(18deg);background:linear-gradient(180deg,rgba(239,255,255,.95),rgba(102,220,255,.78) 48%,rgba(30,145,235,.16));box-shadow:0 0 8px 2px rgba(110,220,255,.55),0 0 17px rgba(45,157,255,.4);opacity:0;animation:waterFall 5.2s linear infinite;animation-delay:calc(var(--i)*-.43s); }
-.water-drops i:nth-child(3n) { width:6px;height:21px;filter:blur(.15px); }
-.water-drops i:nth-child(4n) { width:2px;height:11px;opacity:.8; }
-.water-drops i:nth-child(5n) { animation-duration:5.8s; }
-@keyframes waterFall { 0%{transform:translate3d(0,-5vh,0) rotate(18deg) scale(.65);opacity:0} 8%{opacity:.8} 78%{opacity:.75} 100%{transform:translate3d(20px,112vh,0) rotate(18deg) scale(1.05);opacity:0} }
 @media(max-width:650px) {
  .topbar { margin:10px 10px 0;padding:11px 12px;border-radius:18px; }
  .brand-emblem { width:48px;height:48px; }
@@ -210,17 +203,16 @@ body { background:#0754a8; color:#f6fbff; }
  .top-link { padding:10px 11px;font-size:12px; }
  .hero { margin:16px 12px 0;padding:24px 19px 20px; }
  .hero h1 { font-size:36px; }
- .water-drops i { width:3px;height:12px; }
 }
 
 /* V4 — brighter rounded emblem + premium typography */
 html, body, button, input, textarea, select {
-  font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  font-family: var(--font-geist-sans), 'Segoe UI', sans-serif;
   font-weight: 600;
   letter-spacing: -0.018em;
 }
 h1, h2, h3, .brand-name, .panel-title, .product-price, .top-link, .primary, .secondary {
-  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-oxanium), var(--font-geist-sans), sans-serif;
   font-weight: 800;
   letter-spacing: -0.025em;
 }
@@ -234,7 +226,7 @@ h1, h2, h3, .brand-name, .panel-title, .product-price, .top-link, .primary, .sec
 }
 .brand-name { font-size:clamp(22px,2.5vw,30px);font-weight:900;letter-spacing:-.035em; }
 .brand-sub { font-weight:800;letter-spacing:.17em; }
-.hero h1 { font-family:'Outfit','Plus Jakarta Sans',sans-serif;font-weight:900;letter-spacing:-.045em;line-height:1.02; }
+.hero h1 { font-family:var(--font-oxanium),var(--font-geist-sans),sans-serif;font-weight:900;letter-spacing:-.045em;line-height:1.02; }
 .hero p,.panel-desc { font-weight:600;letter-spacing:-.012em; }
 .panel-title { font-weight:800;letter-spacing:-.025em; }
 .step-label,.field-label { font-weight:800; }

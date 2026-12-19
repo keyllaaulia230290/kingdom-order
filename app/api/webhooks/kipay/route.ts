@@ -47,6 +47,23 @@ export async function POST(request: Request) {
     }
   const db = getSupabaseAdmin();
 
+  const { data: renewal, error: renewalLookupError } = await db.from("bot_subscription_renewals")
+    .select("id,payment_status,payment_provider_total")
+    .eq("payment_reference", providerId).maybeSingle();
+  if (renewalLookupError) return NextResponse.json({ error: "Gagal memeriksa transaksi perpanjangan bot." }, { status: 500 });
+  if (renewal) {
+    if (normalizedEvent === "payment.success") {
+      if (Number(event.total_amount) !== Number(renewal.payment_provider_total)) return NextResponse.json({ error: "Nominal perpanjangan bot tidak cocok." }, { status: 409 });
+      const { data: result, error } = await db.rpc("confirm_bot_subscription_renewal_paid", { p_renewal_id: renewal.id, p_paid_at: typeof event.paid_at === "string" ? event.paid_at : new Date().toISOString() });
+      if (error || !result?.success) return NextResponse.json({ error: "Perpanjangan belum dapat dikonfirmasi. Webhook dapat dicoba ulang." }, { status: 500 });
+    } else {
+      const nextStatus = normalizedEvent === "payment.expired" ? "expired" : "failed";
+      const { error } = await db.from("bot_subscription_renewals").update({ payment_status: nextStatus }).eq("id", renewal.id).eq("payment_status", "waiting_payment");
+      if (error) return NextResponse.json({ error: "Gagal memperbarui status perpanjangan." }, { status: 500 });
+    }
+    return NextResponse.json({ received: true, type: "bot_subscription_renewal" });
+  }
+
   // JraPay deposits use the same QRIS webhook, but are credited through a
   // separate idempotent RPC so a retry can never award cashback twice.
   const { data: deposit, error: depositLookupError } = await db
