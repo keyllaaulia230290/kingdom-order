@@ -285,7 +285,7 @@ export default function CustomerPage() {
       {(modal === "add" || modal === "edit") && (
         <div
           className="customer-modal-overlay"
-          onMouseDown={(event) => {
+          onClick={(event) => {
             if (event.target === event.currentTarget) {
               closeModal();
             }

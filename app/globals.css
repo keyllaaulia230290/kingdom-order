@@ -10553,3 +10553,73 @@ svg[class*="lucide-arrow"],svg[class*="lucide-chevron"],svg[class*="lucide-move-
 @media(max-width:760px){.member-info-page{width:calc(100% - 24px);margin:18px auto 45px}.member-info-hero{padding:28px 18px;border-radius:22px}.member-info-hero>p{font-size:14px}.member-info-threshold{align-items:flex-start;text-align:left;font-size:13px}.member-info-benefits>div{grid-template-columns:repeat(2,minmax(0,1fr))}.member-info-benefits article{padding:14px}.member-info-benefits article p{font-size:12px}.renewal-modal{padding:22px 18px}}
 @media(max-width:420px){.member-info-benefits>div{grid-template-columns:1fr}.member-info-benefits article{display:grid;grid-template-columns:30px 1fr;column-gap:9px}.member-info-benefits article svg{grid-row:span 2}.member-info-benefits h3{margin:0 0 5px}}
 @media(prefers-reduced-motion:reduce){.global-snow-canvas{display:none}}
+
+/* Keep admin controls above their decorative layers and reliable on touch browsers. */
+.admin-page::before,
+.admin-page::after,
+.admin-card::before,
+.admin-stat::before,
+.admin-stat::after,
+.admin-menu-grid button::before {
+  pointer-events: none;
+}
+
+.admin-card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.admin-page :is(button, a, [role="button"]),
+.qolbi-admin-shell :is(button, a, [role="button"]) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.admin-page :is(input, select, textarea),
+.qolbi-admin-shell :is(input, select, textarea) {
+  pointer-events: auto;
+  scroll-margin-block: 16px;
+}
+
+.qolbi-admin-shell {
+  min-width: 0;
+  isolation: isolate;
+}
+
+@media (max-width: 760px) {
+  /* iOS Safari zooms focused fields below 16px, which shifts the viewport on tap. */
+  .admin-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .admin-page select,
+  .admin-page textarea,
+  .admin-auth-screen input,
+  .qolbi-admin-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .qolbi-admin-shell select,
+  .qolbi-admin-shell textarea {
+    font-size: 16px;
+  }
+
+  .customer-modal-overlay {
+    align-items: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .customer-modal {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* Touch devices keep :hover after a tap; avoid moving targets under the next tap. */
+  .admin-page :is(a, button, [role="button"]):hover,
+  .qolbi-admin-shell :is(a, button, [role="button"]):hover,
+  .admin-page .admin-stat:hover {
+    transform: none;
+  }
+}
