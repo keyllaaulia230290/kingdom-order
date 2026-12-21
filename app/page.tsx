@@ -53,7 +53,7 @@ export default function Home() {
           label: ["RESOURCE DELIVERY", "SMART GAME SUPPORT", "BUILT FOR PLAYERS"][index % 3],
         })));
       }
-      if (data.products?.length) setProducts(data.products.filter((p: {slug:string}) => !["rss-manual", "gems-gift-items", "bot-tracker", "jasa-grim-reaper"].includes(p.slug)).map((p: {slug:string;name:string;category:string;description:string;image_url:string;price_label:string;is_coming_soon:boolean;checkout_type:string|null}) => ({ slug: p.slug, name: p.name, category: p.category, description: p.description, image: p.image_url && !legacyArtwork.includes(p.image_url) ? p.image_url : (defaultArtwork[p.slug] || p.image_url || "/art-order.jpg"), priceLabel: p.price_label || "Hubungi admin", popular: ["rss-otomatis-24-jam", "bot-bank-farm"].includes(p.slug), comingSoon: p.is_coming_soon, checkoutType: p.checkout_type || undefined })));
+      if (data.products?.length) setProducts(data.products.filter((p: {slug:string}) => !["rss-manual", "gems-gift-items", "bot-tracker", "jasa-grim-reaper"].includes(p.slug)).map((p: {slug:string;name:string;category:string;description:string;image_url:string;price_label:string;is_coming_soon:boolean;checkout_type:string|null;is_popular?:boolean;target_url?:string|null}) => ({ slug: p.slug, name: p.name, category: p.category, description: p.description, image: p.image_url && !legacyArtwork.includes(p.image_url) ? p.image_url : (defaultArtwork[p.slug] || p.image_url || "/art-order.jpg"), priceLabel: p.price_label || "Hubungi admin", popular: p.is_popular ?? ["rss-otomatis-24-jam", "bot-bank-farm"].includes(p.slug), comingSoon: p.is_coming_soon, checkoutType: p.checkout_type || undefined, targetUrl:p.target_url || undefined })));
       const hasSeenPromo = sessionStorage.getItem("ajra-promo-seen") === "1";
       if (!hasSeenPromo) {
         const promo = data.promotion
@@ -112,13 +112,15 @@ export default function Home() {
 
       <FlashSale />
 
+      <LatestAccounts />
+
 
       <section className="service-section section-shell reveal-on-scroll" id="layanan">
         <div className="homepage-panel popular-panel reveal-on-scroll">
           <div className="section-heading"><div><span className="section-kicker">POPULAR SERVICES</span><h2>PRODUK <em>POPULER.</em></h2></div><p>Layanan yang paling sering digunakan pelanggan AJRAGAMING.</p></div>
           <div className="popular-grid">
-            {products.filter((p) => p.popular).map((product) => <a className="popular-card reveal-item" href={product.slug === "rss-otomatis-24-jam" ? "/order-rss" : "/pasang-bot"} key={product.slug}><div className="popular-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><b>LIHAT LAYANAN </b></div></a>)}
-            <a className="popular-card reveal-item" href="https://topup.ajragaming.com" target="_blank" rel="noreferrer"><div className="popular-image"><Image src="/products/game-art-4-1.webp" alt="Ilustrasi top up game" fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>TOP UP</span><h3>TOP UP ALL GAME</h3><p>Top up game favoritmu dengan proses praktis.</p><b>BUKA TOP UP </b></div></a>
+            {products.filter((p) => p.popular && ["rss-otomatis-24-jam", "bot-bank-farm"].includes(p.slug)).map((product) => <a className="popular-card reveal-item" href={product.targetUrl || (product.slug === "rss-otomatis-24-jam" ? "/order-rss" : "/pasang-bot")} key={product.slug}><div className="popular-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><b>LIHAT LAYANAN </b></div></a>)}
+            {products.filter((p) => p.popular && !["rss-otomatis-24-jam", "bot-bank-farm"].includes(p.slug)).map((product) => <a className="popular-card reveal-item" href={product.targetUrl || `/produk/${product.slug}`} key={product.slug}><div className="popular-image"><Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width:700px) 90vw, 45vw" /></div><div><span>{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><b>LIHAT LAYANAN </b></div></a>)}
           </div>
         </div>
         <div className="homepage-panel catalog-panel reveal-on-scroll">
@@ -154,8 +156,6 @@ export default function Home() {
         </div>
         <div className="account-benefit-note"><span>AJRAGAMING ACCOUNT SERVICE</span><p>Periksa detail listing dan ketentuan transaksi sebelum melakukan pembayaran. Ketersediaan akun mengikuti stok yang ditampilkan.</p><a href="https://wa.me/6285885385659?text=Halo%20AJRAGAMING%2C%20saya%20ingin%20bertanya%20tentang%20jual%20beli%20akun." target="_blank" rel="noreferrer">TANYA ADMIN <b></b></a></div>
       </section>
-
-      <LatestAccounts />
 
       <section className="owner-section section-shell reveal-on-scroll" id="owner">
         <div className="owner-photo-wrap">

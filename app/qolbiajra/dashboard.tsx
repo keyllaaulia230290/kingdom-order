@@ -60,6 +60,7 @@ const nav = [
   { href: "/qolbiajra/payments", label: "Pembayaran", icon: CreditCard },
   { href: "/qolbiajra/customers", label: "Pelanggan", icon: Users },
   { href: "/qolbiajra/products", label: "Produk & Harga", icon: Package },
+  { href: "/qolbiajra/homepage-products", label: "Pengaturan Produk Populer", icon: Package },
   { href: "/qolbiajra/flash-sale", label: "Flash Sale", icon: TicketCheck },
   { href: "/qolbiajra/promos", label: "Kode Diskon", icon: TicketPercent },
   { href: "/qolbiajra/maintenance", label: "Maintenance Mode", icon: Wrench },

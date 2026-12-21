@@ -396,3 +396,5 @@
     transition: none;
   }
 }
+.section{margin-block:14px;padding:clamp(14px,2vw,22px);border-radius:20px}.stage{height:390px}.tile{width:min(40%,420px);height:350px;grid-template-rows:166px minmax(0,1fr);background:linear-gradient(180deg,#102a4b,#081a33);border-color:#29486a;color:#f5faff;box-shadow:0 20px 44px #00102b66}.tile::before,.tile::after{display:none!important;content:none!important}.info h3{color:#f5faff}.listingId{color:#afc6dd}.listingId b{color:#7bdcff}.price{color:#8be5ff}.specs>span{border-color:#29486a;background:#153250}.specs small{color:#bed1e2}.specs b{color:#fff}.detail{color:#cad9e8}.image{background:#0a1c34}.image img{object-fit:cover;object-position:center 40%}.center{box-shadow:0 24px 52px #00102b88}.left,.right{opacity:.68;filter:saturate(.78)}
+@media(max-width:760px){.stage{height:350px}.tile{width:min(76%,340px);height:320px;grid-template-rows:132px minmax(0,1fr)}}@media(max-width:380px){.stage{height:340px}.tile{height:312px;grid-template-rows:125px minmax(0,1fr)}}

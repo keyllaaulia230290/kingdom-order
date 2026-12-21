@@ -1,4 +1,5 @@
 import { verifyAdminSession } from "@/lib/admin-auth";
+import { isQolbiAjraAuthorized } from "@/lib/qolbiajra-auth";
 import { catalogProducts } from "@/lib/catalog";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -10,8 +11,8 @@ function db() {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-function auth(request: Request) {
-  return verifyAdminSession(request);
+async function auth(request: Request) {
+  return verifyAdminSession(request) || await isQolbiAjraAuthorized();
 }
 
 // Jika katalog Supabase masih kosong, masukkan produk bawaan yang selama ini
@@ -34,7 +35,8 @@ async function ensureDefaultCatalog(client: ReturnType<typeof db>) {
     is_active: true,
     is_coming_soon: Boolean(product.comingSoon),
     sort_order: index + 1,
-    checkout_type: product.checkoutType || null,
+      checkout_type: product.checkoutType || null,
+    is_popular: ["rss-otomatis-24-jam", "bot-bank-farm"].includes(product.slug),
   }));
 
   const { error } = await client.from("product_catalog").insert(defaults);
@@ -42,7 +44,7 @@ async function ensureDefaultCatalog(client: ReturnType<typeof db>) {
 }
 
 export async function GET(request: Request) {
-  if (!auth(request)) {
+  if (!await auth(request)) {
     return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
   }
   try {
@@ -63,7 +65,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
+  if (!await auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
   try {
     const body = await request.json();
     const payload = {
@@ -77,6 +79,8 @@ export async function POST(request: Request) {
       is_coming_soon: Boolean(body.is_coming_soon),
       sort_order: Number(body.sort_order || 0),
       checkout_type: body.checkout_type || null,
+      is_popular: Boolean(body.is_popular),
+      target_url: body.target_url ? String(body.target_url) : null,
     };
     if (!payload.slug || !payload.name || !payload.category) throw new Error("Slug, nama, dan kategori wajib diisi.");
     const { data, error } = await db().from("product_catalog").insert(payload).select().single();
@@ -88,11 +92,11 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
+  if (!await auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
   try {
     const body = await request.json();
     const id = String(body.id || "");
-    const fields = ["slug", "name", "category", "description", "image_url", "price_label", "is_active", "is_coming_soon", "sort_order", "checkout_type"];
+    const fields = ["slug", "name", "category", "description", "image_url", "price_label", "is_active", "is_coming_soon", "sort_order", "checkout_type", "is_popular", "target_url"];
     const patch: Record<string, unknown> = {};
     for (const field of fields) if (field in body) patch[field] = body[field];
     if (!id) throw new Error("ID produk tidak ditemukan.");
@@ -105,7 +109,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
+  if (!await auth(request)) return NextResponse.json({ success: false, error: "Akses admin ditolak." }, { status: 401 });
   try {
     const body = await request.json();
     const id = String(body.id || "");

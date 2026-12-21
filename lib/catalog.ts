@@ -12,6 +12,7 @@ export type ProductDefinition = {
   image: string;
   priceLabel: string;
   popular?: boolean;
+  targetUrl?: string;
   comingSoon?: boolean;
   checkoutType?: "rss-manual" | "bot-help" | "prison-manual" | "kills-manual" | "bot-war";
 };
