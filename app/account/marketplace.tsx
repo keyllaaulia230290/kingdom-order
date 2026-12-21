@@ -140,7 +140,7 @@ export default function AccountMarketplace({ status }: { status: 'available' | '
                 <Link className={styles.card} href={`/account/${item.id}`} key={item.id}>
                   <div className={styles.image}>
                     {item.image_urls?.[0] ? (
-                      <Image src={item.image_urls[0]} alt={item.title} fill sizes="(max-width:700px) 90vw, 25vw" loading="lazy" unoptimized />
+                      <Image src={item.image_urls[0]} alt={item.title} width={1200} height={900} sizes="(max-width:700px) 50vw, 25vw" loading="lazy" unoptimized />
                     ) : <span>Foto belum tersedia</span>}
                   </div>
                   <div className={styles.cardBody}>

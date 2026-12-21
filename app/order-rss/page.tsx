@@ -757,7 +757,7 @@ export default function Home() {
   }
 
   return (
-    <main className="site-shell">
+    <main className="site-shell order-rss-page">
       <header className="topbar">
         <div className="brand">
           <div className="brand-lockup">
