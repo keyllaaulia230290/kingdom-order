@@ -1364,7 +1364,7 @@ export default function Home() {
                 </p>
 
                 {payment.qrImage ? (
-                  <div className="mt-5 rounded-2xl bg-white p-4">
+                  <div className="mt-5 rounded-2xl border border-slate-700 bg-slate-900 p-4">
                     <img
                       src={payment.qrImage}
                       alt="QRIS AJRAGAMING"
