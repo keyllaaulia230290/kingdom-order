@@ -43,9 +43,10 @@ export async function lookupJualanRssCoordinate(input: { kingdom: number; x: num
  */
 export async function submitPaidOrderToJualanRss(db: SupabaseClient, orderId: string) {
   const { data: order, error: readError } = await db.schema("rss").from("orders")
-    .select("id,product_code,kingdom,x,y,guild,player_name,transaction_id,supplier_order_id,delivery_status")
+    .select("id,supplier,product_code,kingdom,x,y,guild,player_name,transaction_id,supplier_order_id,delivery_status")
     .eq("id", orderId).single();
   if (readError || !order) throw new Error(readError?.message || "Pesanan tidak ditemukan.");
+  if (order.supplier && order.supplier !== "jualanrss") return { skipped: true, supplier: order.supplier };
   if (order.supplier_order_id) return { duplicate: true, supplierOrderId: order.supplier_order_id };
   const { data: transaction, error: transactionError } = await db.schema("rss").from("transactions")
     .select("payment_status").eq("id", order.transaction_id).single();

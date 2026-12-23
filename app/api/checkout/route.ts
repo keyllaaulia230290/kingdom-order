@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { createKipayTransaction, kipayQrPath } from "@/lib/kipay";
 import { submitPaidTransactionToJualanRss } from "@/lib/jualanrss";
+import { resolveNewOrderSupplier } from "@/lib/supplier-routing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -227,6 +228,8 @@ export async function POST(request: Request) {
       );
     }
 
+    const newOrderSupplier = await resolveNewOrderSupplier(db, priced.map((item) => item.product.code));
+
     // 6. Buat nomor pesanan.
     const orderNumber =
       `AJR-${Date.now().toString(36).toUpperCase()}-` +
@@ -270,6 +273,7 @@ export async function POST(request: Request) {
     // 9. Simpan setiap pesanan dengan screenshot masing-masing.
     const orderRows = priced.map((item) => ({
       transaction_id: transaction.id,
+      supplier: newOrderSupplier,
       product_code: item.product.code,
       player_name: item.data.player,
       guild: item.data.guild,

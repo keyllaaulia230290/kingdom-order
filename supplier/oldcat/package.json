@@ -1,0 +1,13 @@
+{
+  "name": "kingdom-order-oldcat-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.0.0" },
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.4",
+    "dotenv": "^16.4.7",
+    "playwright": "^1.66.1"
+  }
+}

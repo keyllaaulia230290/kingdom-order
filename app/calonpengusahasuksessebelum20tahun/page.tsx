@@ -223,6 +223,7 @@ export default function AdminPage() {
           <div className="admin-menu-grid">
             <Link href="/calonpengusahasuksessebelum20tahun/giveaway" className="admin-menu-item"><span className="text-icon">GW</span><strong>Giveaway</strong><small>Kelola tiket Tahun Baru</small></Link>
             <Link href="/qolbiajra" className="admin-menu-item"><span className="text-icon">RSS</span><strong>Order RSS Admin</strong><small>Kelola member, pesanan dan JraPay</small></Link>
+            <Link href="/calonpengusahasuksessebelum20tahun/suppliers" className="admin-menu-item"><span className="text-icon">SUP</span><strong>Supplier & OldCat</strong><small>Supplier settings, voucher dan worker</small></Link>
             <Link href="/calonpengusahasuksessebelum20tahun/whatsapp" className="admin-menu-item"><span className="text-icon">WA</span><strong>WhatsApp Auto Order</strong><small>Percakapan RSS dan handoff admin</small></Link>
             <Link href="/calonpengusahasuksessebelum20tahun/bot-war-trials" className="admin-menu-item"><span className="text-icon">BW</span><strong>Bot War Trial</strong><small>Aktifkan trial gratis 1 jam</small></Link>
             <a

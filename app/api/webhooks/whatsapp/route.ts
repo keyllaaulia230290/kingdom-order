@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { normalizeWhatsAppPhone, sendWhatsAppButtons, sendWhatsAppList, sendWhatsAppText, verifyBaileysWebhook } from "@/lib/whatsapp-cloud";
 import { submitPaidOrderToJualanRss } from "@/lib/jualanrss";
+import { resolveNewOrderSupplier } from "@/lib/supplier-routing";
 import { createKipayTransaction, kipayQrPath } from "@/lib/kipay";
 
 export const runtime = "nodejs";
@@ -14,7 +15,7 @@ const RANGES = [
 ];
 const money = (value: number) => `Rp${value.toLocaleString("id-ID")}`;
 type JsonRecord = Record<string, unknown>;
-type Context = { range?: number; productCode?: string; productName?: string; amount?: number; transactionId?: string; orderNumber?: string; customerName?: string; supplierOrderId?: string };
+type Context = { range?: number; productCode?: string; productName?: string; amount?: number; transactionId?: string; orderNumber?: string; customerName?: string; supplierOrderId?: string; supplier?: "jualanrss" | "oldcat" };
 
 export async function GET() { return NextResponse.json({ provider: "BAILEYS", status: "webhook-ready" }); }
 
@@ -134,6 +135,13 @@ export async function POST(request: Request) {
       const productRow = product as unknown as JsonRecord;
       const amount = Number(productRow[`price_kd_${range}`] ?? product.price);
       if (!Number.isSafeInteger(amount) || amount <= 0) { await sendWhatsAppText(waId, "Harga produk belum diatur. Silakan Chat Admin."); await upsertConversation("human_handoff", context, true); continue; }
+      let selectedSupplier: "jualanrss" | "oldcat";
+      try { selectedSupplier = await resolveNewOrderSupplier(db, [code]); }
+      catch (error) {
+        await sendWhatsAppText(waId, error instanceof Error ? error.message : "Supplier sedang tidak tersedia. Silakan Chat Admin.");
+        await upsertConversation("human_handoff", context, true);
+        continue;
+      }
       const orderNumber = `AJR-WA-${Date.now().toString(36).toUpperCase()}`;
       const { data: customer, error: customerError } = await db.schema("rss").from("customers").insert({ name: profileName, whatsapp: waId }).select("id").single();
       if (customerError) { await sendWhatsAppText(waId, "Data pelanggan gagal disimpan. Silakan Chat Admin."); continue; }
@@ -156,7 +164,7 @@ export async function POST(request: Request) {
         payment_expires_at: q.expires_at || null,
         payment_provider_total: Number(q.amount),
       }).eq("id", tx.id);
-      context = { ...context, productCode: code, productName: String(product.name || code), amount, transactionId: tx.id, orderNumber, customerName: profileName };
+      context = { ...context, productCode: code, productName: String(product.name || code), amount, transactionId: tx.id, orderNumber, customerName: profileName, supplier: selectedSupplier };
       await upsertConversation("await_payment", context);
       const qrPublicUrl = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://ajragaming.com").replace(/\/$/, "")}${qrPath}`;
       await sendWhatsAppText(waId, `Detail pesanan AJRAGAMING\nOrder: ${orderNumber}\nPaket: ${code}\nTotal: ${money(Number(q.amount))}\n\nSilakan buka gambar QRIS berikut untuk membayar: ${qrPublicUrl}\n\nSetelah pembayaran terverifikasi, bot akan meminta lokasi Castle. Jangan kirim lokasi sebelum pembayaran berhasil.`);
@@ -169,8 +177,14 @@ export async function POST(request: Request) {
       const range = Number(context.range || 0);
       const validRange = range === 1 ? kingdom >= 1 && kingdom <= 1959 : range === 2 ? kingdom >= 1960 && kingdom <= 1999 : range === 3 ? kingdom >= 2001 && kingdom <= 2011 : false;
       if (!validRange || kingdom === 2000 || x > 999 || y > 999) { await sendWhatsAppText(waId, "Kingdom atau koordinat tidak sesuai pilihan range. Kirim ulang lokasi dengan format yang benar."); continue; }
-      const { data: order, error: orderError } = await db.schema("rss").from("orders").insert({ transaction_id: context.transactionId, product_code: context.productCode, player_name: player, guild: `[${guild}]`, kingdom, x, y, terms_agreed: true, terms_agreed_at: new Date().toISOString(), delivery_status: "queued" }).select("id").single();
+      const selectedSupplier = context.supplier || await resolveNewOrderSupplier(db, [String(context.productCode || "")]);
+      const { data: order, error: orderError } = await db.schema("rss").from("orders").insert({ transaction_id: context.transactionId, product_code: context.productCode, player_name: player, guild: `[${guild}]`, kingdom, x, y, supplier: selectedSupplier, terms_agreed: true, terms_agreed_at: new Date().toISOString(), delivery_status: "queued" }).select("id").single();
       if (orderError || !order) { await sendWhatsAppText(waId, "Lokasi diterima tetapi order gagal disimpan. Admin akan memeriksa pembayaran dan pesanan."); await upsertConversation("human_handoff", context, true); continue; }
+      if (selectedSupplier === "oldcat") {
+        await sendWhatsAppText(waId, "Pesanan diterima dan masuk antrean OldCat. Admin akan menghubungi kamu jika worker membutuhkan pemeriksaan manual.");
+        await upsertConversation("completed", context);
+        continue;
+      }
       try {
         const submitted = await submitPaidOrderToJualanRss(db, order.id);
         if (submitted.manualReview) { await sendWhatsAppText(waId, "Pesanan diterima dan sedang diperiksa admin. Jangan kirim ulang lokasi."); await upsertConversation("human_handoff", { ...context }, true); continue; }

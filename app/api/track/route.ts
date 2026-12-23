@@ -17,11 +17,11 @@ export async function GET(request: NextRequest) {
     if (txError) throw txError;
     if (!tx) return NextResponse.json({ error: "Pesanan tidak ditemukan." }, { status: 404 });
     const { data: orders, error: orderError } = await db.schema("rss").from("orders")
-      .select("id,product_code,player_name,guild,kingdom,x,y,delivery_status,supplier_status,supplier_order_id,created_at")
+      .select("id,supplier,product_code,player_name,guild,kingdom,x,y,delivery_status,supplier_status,supplier_order_id,created_at")
       .eq("transaction_id", tx.id).order("created_at", { ascending: true });
     if (orderError) throw orderError;
     const refreshed = await Promise.all((orders || []).map(async (order) => {
-      if (!order.supplier_order_id) return order;
+      if (!order.supplier_order_id || order.supplier === "oldcat") return order;
       try {
         const supplier = await getJualanRssOrder(String(order.supplier_order_id));
         const detail = supplier.order || {};
@@ -48,6 +48,8 @@ export async function GET(request: NextRequest) {
         x: order.x,
         y: order.y,
         product_code: order.product_code,
+        supplier: order.supplier,
+        supplier_order_id: order.supplier_order_id,
         delivery_status: order.delivery_status,
         supplier_status: order.supplier_status,
         delivery: ("supplier_detail" in order && order.supplier_detail && typeof order.supplier_detail === "object" ? (order.supplier_detail as { delivery?: unknown }).delivery : null) || null,
