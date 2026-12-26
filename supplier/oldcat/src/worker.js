@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, rpc, setWorkerState } from "./database.js";
+import { rpc, setWorkerState } from "./database.js";
 import { createLogger } from "./logger.js";
 import { placeOldcatOrder } from "./browser.js";
 
@@ -17,7 +17,6 @@ async function processClaim(claimed) {
   const voucher = { id: voucherId, code: String(order.voucher_code) };
   const logger = createLogger(orderId);
   let placementStarted = false;
-  let needsManualCaptchaHandling = false;
   try {
     await logger.info(`Order claimed; matching ${order.product_code} voucher reserved`);
     await setWorkerState(instanceId, { chromium_status: "launching", current_order_id: orderId });
@@ -43,7 +42,6 @@ async function processClaim(claimed) {
     placementStarted = result.placementStarted;
   } catch (error) {
     const message = error instanceof Error ? error.message : "OldCat worker gagal memproses pesanan.";
-    needsManualCaptchaHandling = /captcha|verifikasi manual/i.test(message);
     placementStarted = placementStarted || Boolean(error?.placementStarted);
     await logger.error(message);
     const failed = await rpc("fail_oldcat_order", {
@@ -62,7 +60,6 @@ async function processClaim(claimed) {
       console.error("Worker status update failed:", error.message);
     });
   }
-  return needsManualCaptchaHandling;
 }
 
 export async function runWorker() {
@@ -70,23 +67,27 @@ export async function runWorker() {
   if (!started) throw new Error("Worker OldCat lain masih online. Pastikan hanya satu proses worker aktif.");
   const logger = createLogger();
   await logger.info("Worker started");
+  await logger.info("Worker ready and waiting for paid RSS SLOW orders");
   const heartbeat = setInterval(() => {
     void setWorkerState(instanceId, {}).catch((error) => console.error("Worker heartbeat failed:", error.message));
   }, 15000);
   heartbeat.unref?.();
   try {
     while (!stopping) {
-      const claim = await rpc("claim_oldcat_order", { p_instance_id: instanceId });
-      if (claim?.success && claim.order) {
-        if (await processClaim(claim)) {
-          await logger.error("Worker stopped; CAPTCHA or manual verification needs admin handling.");
-          stopping = true;
+      try {
+        const claim = await rpc("claim_oldcat_order", { p_instance_id: instanceId });
+        if (claim?.success && claim.order) {
+          await processClaim(claim);
+        } else {
+          if (claim?.reason === "NO_MATCHING_VOUCHER") {
+            console.log(`[${new Date().toISOString()}] INFO Paid OldCat order ${claim.order_id} waits for a matching unused voucher`);
+          }
+          await pause(pollMs);
         }
-      } else {
-        if (claim?.reason === "NO_MATCHING_VOUCHER") {
-          console.log(`[${new Date().toISOString()}] INFO Paid OldCat order ${claim.order_id} waits for a matching unused voucher`);
-        }
-        await pause(pollMs);
+      } catch (error) {
+        await logger.error(`Worker loop error; continuing after delay: ${error instanceof Error ? error.message : "unknown error"}`);
+        await setWorkerState(instanceId, { chromium_status: "stopped", current_order_id: null }).catch(() => {});
+        await pause(Math.max(pollMs, 10000));
       }
     }
   } finally {

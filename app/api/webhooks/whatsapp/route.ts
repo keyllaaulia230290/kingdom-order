@@ -8,11 +8,6 @@ import { createKipayTransaction, kipayQrPath } from "@/lib/kipay";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const RANGES = [
-  { id: "range:1", title: "KD 1–1959", description: "Kingdom 1 sampai 1959" },
-  { id: "range:2", title: "KD 1960–1999", description: "Kingdom 1960 sampai 1999" },
-  { id: "range:3", title: "KD 2001–2011", description: "Kingdom 2001 sampai 2011" },
-];
 const money = (value: number) => `Rp${value.toLocaleString("id-ID")}`;
 type JsonRecord = Record<string, unknown>;
 type Context = { range?: number; productCode?: string; productName?: string; amount?: number; transactionId?: string; orderNumber?: string; customerName?: string; supplierOrderId?: string; supplier?: "jualanrss" | "oldcat" };
@@ -91,6 +86,12 @@ export async function POST(request: Request) {
     };
 
     if (current?.is_human_handoff) continue;
+    if (["await_range", "await_product", "await_payment", "await_location"].includes(state)) {
+      await upsertConversation("completed", {}, false);
+      const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://ajragaming.com").replace(/\/$/, "");
+      await sendWhatsAppText(waId, `Pemesanan RSS kini tersedia melalui dua pilihan layanan dengan paket dan harga terbaru. Silakan lanjutkan di sini: ${siteUrl}/order-rss. Jika pembayaran untuk pesanan sebelumnya sudah dilakukan, hubungi admin sebelum membuat pesanan baru.`);
+      continue;
+    }
     if (selectedId === "chat_admin" || /^admin$/i.test(incomingText)) {
       await upsertConversation("human_handoff", context, true);
       const admin = process.env.AJRA_ADMIN_WHATSAPP;
@@ -106,8 +107,9 @@ export async function POST(request: Request) {
       continue;
     }
     if (state === "await_service" && (selectedId === "order_rss" || ["order", "order rss", "harga", "cek harga"].includes(incomingText.toLowerCase()))) {
-      await upsertConversation("await_range", {});
-      await sendWhatsAppButtons(waId, "Pilih rentang Kingdom untuk melihat daftar harga RSS.", RANGES.map((range) => ({ id: range.id, title: range.title })));
+      await upsertConversation("completed", {}, false);
+      const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://ajragaming.com").replace(/\/$/, "");
+      await sendWhatsAppText(waId, `Pemesanan RSS kini tersedia melalui dua pilihan layanan dengan paket dan harga terbaru. Silakan lanjutkan di sini: ${siteUrl}/order-rss`);
       continue;
     }
     if (state === "await_range" && selectedId.startsWith("range:")) {

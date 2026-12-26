@@ -173,7 +173,7 @@ export async function placeOldcatOrder(order, voucher, { onBeforePlace, onChromi
   let placementStarted = false;
   const rawGuild = String(order.guild || "").trim();
   const guildTag = rawGuild && !rawGuild.startsWith("[") ? `[${rawGuild}]` : rawGuild;
-  const details = `${guildTag}${order.player_name} K:${order.kingdom} X:${order.x} Y:${order.y}`;
+  const details = String(order.target_text || `${guildTag}${order.player_name} K:${order.kingdom} X:${order.x} Y:${order.y}`).trim();
   try {
     await onChromium("launching");
     browser = await chromium.launch({

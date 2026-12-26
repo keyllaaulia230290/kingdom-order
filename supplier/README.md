@@ -1,17 +1,21 @@
 # Supplier workers
 
-Folder `supplier/` menyimpan aplikasi worker supplier yang dapat dipindahkan dan dijalankan di server terpisah. Worker membaca dan memperbarui database Kingdom Order; proses Next.js tidak perlu berjalan di VPS worker.
+Folder `supplier/` contains independent VPS workers that read and update the Kingdom Order Supabase `rss` schema. The Next.js application does not need to run on a worker VPS.
 
-## Folder
+## Workers
 
-- `oldcat/` — worker Playwright + Chromium yang membaca order dan voucher dari schema Supabase `rss`, lalu menyimpan hasil serta log ke database yang sama.
-- `supplier-worker/` di root project — worker pemantau status API JualanRSS yang sudah ada; bukan bagian dari OldCat.
+- `oldcat/` — Playwright Chromium worker for RSS SLOW. It uses OldCat vouchers and saves dispatch results and logs to Supabase.
+- `winkyshop/` — Playwright Chromium worker for RSS FAST. It uses a separate WinkyShop voucher database and supports independent PM2 operation.
+- `../supplier-worker/` — existing JualanRSS integration worker. JualanRSS is disabled for new orders by default; keep its source, configuration, database records, and history.
 
-## Menambahkan supplier berikutnya
+RSS FAST always routes to WinkyShop. RSS SLOW always routes to OldCat. A supplier that is offline, under maintenance, or out of matching voucher stock never receives another service's orders.
 
-1. Buat folder mandiri di `supplier/<nama-supplier>/` dengan `package.json`, `src/`, `.env.example`, `.gitignore`, dan README yang menjelaskan dependensi serta perintah VPS.
-2. Pakai tabel dan status order yang sudah ada di `rss.orders`. Tambahkan migration additive untuk pengaturan supplier, data spesifik supplier, penguncian order, dan log bila diperlukan.
-3. Pastikan order menyimpan nama supplier saat checkout. Jangan mengubah supplier pada order yang sudah berjalan.
-4. Buat claim database yang atomik agar satu order atau stok supplier tidak dipakai bersamaan. Jika ada tindakan eksternal dengan hasil yang tidak jelas, tandai manual review dan jangan kirim ulang otomatis.
-5. Batasi akses perubahan dari aplikasi utama melalui API admin yang memakai sesi admin. Worker VPS terhubung dengan service-role database key dari `.env` lokal.
-6. Uji migration, routing pesanan baru, kondisi supplier nonaktif, dan error worker tanpa mengubah alur pembayaran atau supplier yang sudah ada.
+## Deployment notes
+
+1. Apply the additive RSS migration in `../supabase/014_rss_fast_slow_winkyshop.sql` after the existing RSS migrations.
+2. Upload the whole `oldcat/` and `winkyshop/` directories separately to their VPS folders, including package lock files and README.
+3. Configure each worker with the same Supabase URL and service-role key in its private `.env` file.
+4. Install dependencies with `npm ci`, then Chromium with `npx playwright install --with-deps chromium`.
+5. Use the PM2 commands in each worker README. Each order uses atomic supplier-specific voucher reservation and each worker continues after an individual order error.
+
+The screenshot and HTML artifacts in each `logs/` folder can contain voucher codes and customer game information. Keep those files private and do not upload them into source control.

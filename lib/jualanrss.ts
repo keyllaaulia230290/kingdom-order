@@ -52,6 +52,10 @@ export async function submitPaidOrderToJualanRss(db: SupabaseClient, orderId: st
     .select("payment_status").eq("id", order.transaction_id).single();
   if (transactionError || !transaction) throw new Error(transactionError?.message || "Transaksi pesanan tidak ditemukan.");
   if (transaction.payment_status !== "paid") throw new Error("Pesanan belum berstatus lunas; supplier tidak boleh dipanggil.");
+  const { data: supplierSetting, error: supplierSettingError } = await db.schema("rss").from("supplier_settings")
+    .select("is_active").eq("supplier", "jualanrss").maybeSingle();
+  if (supplierSettingError) throw new Error("Status integrasi supplier tidak dapat diperiksa; pesanan tidak dikirim.");
+  if (!supplierSetting?.is_active) return { skipped: true, supplier: "jualanrss", reason: "supplier_disabled" };
 
   let claimId = "";
   const { data: existingClaim, error: existingError } = await db.schema("rss").from("supplier_api_submissions")
