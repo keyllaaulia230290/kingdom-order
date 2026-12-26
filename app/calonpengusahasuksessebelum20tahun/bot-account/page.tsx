@@ -411,9 +411,14 @@ export default function BotAccountPage() {
             <p>Kelola bot, customer, IGG ID, paket dan masa aktif.</p>
           </div>
 
-          <a href="/calonpengusahasuksessebelum20tahun" className="admin-back">
-             ADMIN
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <a href="/calonpengusahasuksessebelum20tahun/bot-renewals" className="admin-back">
+              PAKET PERPANJANGAN
+            </a>
+            <a href="/calonpengusahasuksessebelum20tahun" className="admin-back">
+              ADMIN
+            </a>
+          </div>
         </header>
 
         {/* BOT MANAGEMENT */}

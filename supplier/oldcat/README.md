@@ -84,7 +84,9 @@ Kemudian jalankan ulang dengan perintah background di atas. Untuk memulai di for
 5. Sebelum **PLACE ORDER**, worker menyimpan tanda bahwa pengiriman dimulai. Worker hanya menyimpan Order Code dan mengubah voucher ke `Used` setelah heading **Order Placed!** dan kode terbaca.
 6. Jika hasil Place Order tidak jelas, worker mengarahkan order ke pemeriksaan manual dan tidak mencoba klik ulang otomatis. Jika error terjadi sebelum Place Order dimulai, reservasi voucher dilepas. CAPTCHA/verifikasi manual menghentikan pesanan dan dicatat sebagai error.
 
-Selector Playwright menggunakan role tombol, heading, dan placeholder yang tampil pada halaman OldCat. Jika OldCat mengubah teks atau form, worker akan gagal tertutup, mencatat error, dan tidak menekan Place Order.
+Worker memakai ID DOM OldCat `#submit-btn` untuk tombol pengiriman. Halaman saat ini memberi tombol itu teks `⚔ Place Order` setelah voucher berhasil divalidasi; sebelumnya tombol menampilkan `⚔ Enter Voucher to Continue` dan disabled. Worker memeriksa label, status disabled, dan status layanan OldCat sebelum menekan tombol. Setelah submit, worker menunggu sedikitnya lima detik, lalu menunggu modal `#success-overlay` menampilkan judul `Order Placed!` dan bagian `ORDER CODE` yang valid. Worker tidak membaca teks dari container halaman lain seperti `#pay-success` atau statistik header.
+
+Saat error, worker menyimpan screenshot dan HTML terakhir ke `logs/oldcat-error-<waktu>-<order>.png` serta `.html`. File dapat memuat kode voucher dan informasi target game dari halaman. Folder `logs/` tidak ikut Git.
 
 ## Troubleshooting Chromium
 

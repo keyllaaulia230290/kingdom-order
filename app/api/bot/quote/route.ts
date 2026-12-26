@@ -3,17 +3,24 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
-const prices: Record<string, number> = { "1 Bulan": 25000, "3 Bulan": 75000, "6 Bulan": 130000, "1 Tahun": 200000, Permanent: 400000 };
-const schema = z.object({ packageName: z.string().min(1).max(30), promo: z.string().trim().max(40).optional().default("") });
+const schema = z.object({
+  packageId: z.string().uuid().optional(),
+  packageName: z.string().min(1).max(80).optional(),
+  promo: z.string().trim().max(40).optional().default(""),
+}).refine((value) => Boolean(value.packageId || value.packageName), { message: "Paket wajib dipilih." });
 export async function POST(request: Request) {
   try {
     const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Data paket atau promo tidak valid." }, { status: 400 });
-    const subtotal = prices[parsed.data.packageName];
-    if (!subtotal) return NextResponse.json({ error: "Paket bot tidak dikenal." }, { status: 400 });
+    const db = getSupabaseAdmin();
+    let planQuery = db.from("bot_renewal_packages").select("price,is_active").eq("is_active", true).gt("price", 0);
+    planQuery = parsed.data.packageId ? planQuery.eq("id", parsed.data.packageId) : planQuery.eq("name", parsed.data.packageName || "");
+    const { data: plan, error: planError } = await planQuery.maybeSingle();
+    if (planError) throw planError;
+    const subtotal = Number(plan?.price || 0);
+    if (!plan || subtotal <= 0) return NextResponse.json({ error: "Paket bot tidak tersedia atau belum memiliki harga." }, { status: 400 });
     const code = parsed.data.promo.trim().toUpperCase();
     if (!code) return NextResponse.json({ subtotal, discount: 0, total: subtotal, promoCode: null });
-    const db = getSupabaseAdmin();
     const { data: promo, error } = await db.schema("rss").from("promo_codes").select("code,is_active,discount_type,discount_value,max_discount,min_purchase,usage_limit,usage_count,starts_at,ends_at,product_slugs").eq("code", code).maybeSingle();
     if (error) throw error;
     if (!promo || !promo.is_active) throw new Error("Kode promo tidak valid atau tidak aktif.");

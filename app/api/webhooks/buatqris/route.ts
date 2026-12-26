@@ -33,6 +33,29 @@ export async function POST(request: Request) {
 
   const db = getSupabaseAdmin();
 
+  const { data: publicRenewal, error: publicRenewalLookupError } = await db.from("bot_renewal_transactions")
+    .select("id,payment_status,payment_provider_total")
+    .eq("payment_reference", providerId).maybeSingle();
+  if (publicRenewalLookupError) return NextResponse.json({ error: "Gagal memeriksa transaksi perpanjangan bot." }, { status: 500 });
+  if (publicRenewal) {
+    if (eventName === "payment.success") {
+      if (Number(event.total_amount) !== Number(publicRenewal.payment_provider_total)) {
+        return NextResponse.json({ error: "Nominal perpanjangan bot tidak cocok." }, { status: 409 });
+      }
+      const { data: result, error } = await db.rpc("confirm_bot_renewal_transaction_paid", {
+        p_transaction_id: publicRenewal.id,
+        p_paid_at: typeof event.paid_at === "string" ? event.paid_at : new Date().toISOString(),
+      });
+      if (error || !result?.success) return NextResponse.json({ error: "Perpanjangan belum selesai. Webhook dapat dicoba ulang." }, { status: 500 });
+    } else {
+      const nextStatus = eventName === "payment.expired" ? "expired" : "failed";
+      const { error } = await db.from("bot_renewal_transactions").update({ payment_status: nextStatus })
+        .eq("id", publicRenewal.id).eq("payment_status", "waiting_payment");
+      if (error) return NextResponse.json({ error: "Gagal memperbarui status perpanjangan." }, { status: 500 });
+    }
+    return NextResponse.json({ received: true, type: "public_bot_renewal" });
+  }
+
   const { data: renewal, error: renewalLookupError } = await db.from("bot_subscription_renewals")
     .select("id,payment_status,payment_provider_total")
     .eq("payment_reference", providerId).maybeSingle();
